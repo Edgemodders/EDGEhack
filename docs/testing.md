@@ -6,7 +6,9 @@ title: Tests
 
 Every test run on EDGEhack: how to run it again, what to expect, and what it showed. Each phase ends with a hand test by the owner ([design, "Phases"](design.html#phases)); new tests are added here when they are first run, and their later runs' results too.
 
-Last updated 2026-11-11.
+Last updated 2026-12-07.
+
+A step whose result is something to look at (the owner's rule, 2026-12-07) says **Look:** with one yes or no question. When EDGEweb's session runs a test by script, it takes a picture at that step and the owner answers the question on the night's results page; the answer is recorded here in the owner's words.
 
 ## At a glance
 
@@ -67,7 +69,7 @@ EDGEhack 0.1.4, in VS Code only: no game. The EDGE tools' Project view (2026-12-
 | 3 | In the Quickhacks view, right-click **Overheat** > **Clone and Modify...**, name it `Project View Test` | The quickhack opens in the editor. Within a second the Project view lists **Project View Test**, "new, from Overheat", with an arrow, and a **Shared files** group under it, with a count |
 | 4 | Expand **Project View Test** | Its files: **TweakXL records** (`source/resources/r6/tweaks/<mod>/<id>.yaml`). Own icons and their texture and atlas show only once it has own icons |
 | 5 | Expand **Shared files** | **Texts (onscreens)** (when REDbridge is running), **New quickhacks' script** (`source/resources/r6/scripts/EDGEhack/NewQuickhacks.reds`); **REDnode package (scripts)** only once a quickhack has a script |
-| 6 | Click **TweakXL records**; then hover it and click the folder icon on its right | The YAML opens in a VS Code tab; then File Explorer opens with the file selected |
+| 6 | Click **TweakXL records**; then hover it and click the folder icon on its right | The YAML opens in a VS Code tab. **Look:** after the folder icon, is a File Explorer window open on the tweaks folder, with the quickhack's `.yaml` file selected? |
 | 7 | Right-click **Project View Test** | **Add to Library**, **Reveal in File Explorer**, **Copy Path**, **Remove from Project...**; the trash can is also on the row on hover. **Copy Path**, then paste somewhere: the document's full path, ending `.quickhack.json` |
 | 8 | Close the editor tab, then click **Project View Test** | The editor opens again |
 | 9 | In File Explorer, copy the `.quickhack.json` in `source/raw/edgehack` to a new name in the same folder, such as `by_hand.quickhack.json` | Within a second the Project view lists a second row for it, with no other step: the view reads the project's folder, not EDGEhack's own record |
