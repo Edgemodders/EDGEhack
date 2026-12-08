@@ -12,6 +12,7 @@ import { bridge, redcode } from "./redcode";
 import type { ProjectRef } from "./types";
 import { newerInLibrary, readLibraryRoot } from "./library";
 import { projectQuickhacks, sharedFiles, type ProjectFileRow, type ProjectQuickhack } from "./projectTree";
+import { textsFileFor } from "./projectFiles";
 
 type Node =
   | { kind: "doc"; entry: ProjectQuickhack; newer?: { from?: number; to: number }; twin?: boolean }
@@ -118,7 +119,8 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
       t.asked = true;
       void (async () => {
         try {
-          const file = (await (await bridge()).locProjectFiles(project.dir, "en-us")).find((f) => f.exists)?.file;
+          const rel = (await textsFileFor(project, await bridge(), false)).file;
+          const file = rel ? path.join(project.dir, rel) : undefined;
           if (this.texts === t && file) {
             t.file = file;
             this.refresh();

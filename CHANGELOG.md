@@ -19,6 +19,7 @@ How to keep it (the Edgemodders convention):
 
 - The open project's quickhacks moved from the Desk's and the Quickhacks view's **Project** groups to the Project view. The Desk lists only the Desk's quickhacks, and the Quickhacks view only the game's.
 - Remove from Project and the Desk's Remove offer **Delete Permanently** when the Recycle Bin refuses the files, as on a network share or a subst drive. Before, nothing was removed. The Remove question says a copy on the Desk stays only when there is one.
+- In a project another tool made files in (EDGEquest's `.edgequest/*.made.json` lists them), EDGEhack keeps its texts in an onscreens file of its own, `source/archive/<mod>/edgehack/onscreens.en-us.json`, loaded by its own `<mod>.edgehack.archive.xl`, and never writes EDGEquest's files. Before, it added its texts to the quest's onscreens file, so EDGEquest's make kept that file as changed by hand. Texts it wrote there before are taken out at the next save (EDGEhack #4).
 
 ## 0.1.3 (2026-11-22)
 
