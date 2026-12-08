@@ -111,7 +111,10 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
     return out;
   }
 
-  /** The texts file if REDbridge has named it; else asks it once in the background and lists again when it answers. */
+  /**
+   * The texts file as REDbridge last named it. Each listing asks again in the background, since a save may make
+   * the file or move EDGEhack's texts into a file of its own (#4), and lists again only when the answer changed.
+   */
   private textsFile(project: ProjectRef): string | undefined {
     if (this.texts?.dir !== project.dir) this.texts = { dir: project.dir, asked: false };
     const t = this.texts;
@@ -121,12 +124,14 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
         try {
           const rel = (await textsFileFor(project, await bridge(), false)).file;
           const file = rel ? path.join(project.dir, rel) : undefined;
-          if (this.texts === t && file) {
+          if (this.texts !== t) return;
+          t.asked = false;
+          if (file !== t.file) {
             t.file = file;
             this.refresh();
           }
         } catch {
-          // REDbridge not running: the texts file is left out; a Refresh asks again
+          // REDbridge not running: the texts file is left out until a later listing finds it
           if (this.texts === t) t.asked = false;
         }
       })();
