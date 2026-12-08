@@ -14,7 +14,7 @@ import { newerInLibrary, readLibraryRoot } from "./library";
 import { projectQuickhacks, sharedFiles, type ProjectFileRow, type ProjectQuickhack } from "./projectTree";
 
 type Node =
-  | { kind: "doc"; entry: ProjectQuickhack; newer?: { from?: number; to: number } }
+  | { kind: "doc"; entry: ProjectQuickhack; newer?: { from?: number; to: number }; twin?: boolean }
   | { kind: "file"; row: ProjectFileRow; parent: string }
   | { kind: "shared"; files: ProjectFileRow[] };
 
@@ -24,6 +24,10 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
   private project: ProjectRef | undefined;
   private watcher: vscode.FileSystemWatcher | undefined;
   private timer: NodeJS.Timeout | undefined;
+  /** The project's texts file, asked of REDbridge once per project, off the listing's path: REDbridge may take
+   * 30 s or more to start, and the view lists the quickhacks without waiting for it. */
+  private texts: { dir: string; file?: string; asked: boolean } | undefined;
+  private awaitingCatalog = false;
   view?: vscode.TreeView<Node>;
 
   constructor(private readonly hub: Hub) {
@@ -90,18 +94,42 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
         // the Library cannot be read: no marks
       }
     }
-    const out: Node[] = docs.map((entry) => ({ kind: "doc", entry, newer: newer.get(path.resolve(entry.file).toLowerCase()) }));
+    // Two documents with the same name (a copy made by hand) are told apart by their file names.
+    const names = new Map<string, number>();
+    for (const d of docs) if (d.doc) names.set(d.doc.name ?? "", (names.get(d.doc.name ?? "") ?? 0) + 1);
+    const out: Node[] = docs.map((entry) => ({
+      kind: "doc",
+      entry,
+      newer: newer.get(path.resolve(entry.file).toLowerCase()),
+      twin: !!entry.doc && (names.get(entry.doc.name ?? "") ?? 0) > 1,
+    }));
     // Empty, the view's welcome text says the project has no quickhack and where they are looked for.
     if (!docs.length) return out;
-    let texts: string | undefined;
-    try {
-      texts = (await (await bridge()).locProjectFiles(project.dir, "en-us")).find((f) => f.exists)?.file;
-    } catch {
-      // REDbridge not running: the texts file is left out
-    }
-    const shared = sharedFiles(project, texts);
+    const shared = sharedFiles(project, this.textsFile(project));
     if (shared.length) out.push({ kind: "shared", files: shared });
     return out;
+  }
+
+  /** The texts file if REDbridge has named it; else asks it once in the background and lists again when it answers. */
+  private textsFile(project: ProjectRef): string | undefined {
+    if (this.texts?.dir !== project.dir) this.texts = { dir: project.dir, asked: false };
+    const t = this.texts;
+    if (!t.asked) {
+      t.asked = true;
+      void (async () => {
+        try {
+          const file = (await (await bridge()).locProjectFiles(project.dir, "en-us")).find((f) => f.exists)?.file;
+          if (this.texts === t && file) {
+            t.file = file;
+            this.refresh();
+          }
+        } catch {
+          // REDbridge not running: the texts file is left out; a Refresh asks again
+          if (this.texts === t) t.asked = false;
+        }
+      })();
+    }
+    return t.file;
   }
 
   async getTreeItem(node: Node): Promise<vscode.TreeItem> {
@@ -127,8 +155,18 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
         : { command: "vscode.open", title: "Open", arguments: [vscode.Uri.file(r.file)] };
       return item;
     }
-    const item = await docTreeItem(this.hub, node.entry, "project-doc:", "edgehack.doc");
+    // Listed at once: names and icons come with the game's catalog, which waits for REDbridge (its start and
+    // TweakDB, 15 s or more), and the view lists again when it is loaded.
+    const item = await docTreeItem(this.hub, node.entry, "project-doc:", "edgehack.doc", false);
+    if (!this.hub.catalogNow && !this.awaitingCatalog) {
+      this.awaitingCatalog = true;
+      this.hub.catalog().then(
+        () => this.refresh(),
+        () => undefined,
+      ).finally(() => (this.awaitingCatalog = false));
+    }
     if (node.entry.files.length) item.collapsibleState = vscode.TreeItemCollapsibleState.Collapsed;
+    if (node.twin) item.description = `${item.description ?? ""} · ${path.basename(node.entry.file)}`;
     if (node.newer) {
       item.description = `${item.description ?? ""} · newer in the Library (v${node.newer.to})`;
       item.tooltip = `${item.tooltip ?? ""}\nThe EDGE Library has version ${node.newer.to}; this project took ${node.newer.from ?? "an older one"}. Refresh from Library takes it again.`;

@@ -23,6 +23,8 @@ export interface CoreOptions {
 
 export class HackCore {
   private catalogP: Promise<Catalog> | undefined;
+  /** The catalog once loaded, for views that list at once and name rows when it comes (the Project view). */
+  catalogNow: Catalog | undefined;
   private uiIcons: Promise<IconRef[]> | undefined;
   private pool: Promise<PoolEntry[]> | undefined;
   private saleIndex: Promise<SaleIndex> | undefined;
@@ -71,6 +73,10 @@ export class HackCore {
     if (!this.catalogP) {
       const started = Date.now();
       this.catalogP = (async () => readCatalog(await this.bridge()))();
+      const p = this.catalogP;
+      p.then((c) => {
+        if (this.catalogP === p) this.catalogNow = c;
+      }, () => undefined);
       this.catalogP.then(
         (c) => this.note(`Catalog: ${c.families.length} families, ${c.devices.length} device and ${c.vehicles.length} vehicle hacks, in ${Date.now() - started} ms`),
         () => (this.catalogP = undefined),
@@ -198,6 +204,7 @@ export class HackCore {
     this.saleIndex = undefined;
     this.salesOf.clear();
     this.catalogP = undefined;
+    this.catalogNow = undefined;
     this.records = this.newRecords();
     this.families.clear();
     for (const listener of [...this.refreshed]) listener();

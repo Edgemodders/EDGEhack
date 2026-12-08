@@ -11,7 +11,7 @@ import { DeskView } from "./deskView";
 import { LibraryView } from "./libraryView";
 import { ProjectView } from "./projectView";
 import { registerLibrary } from "./libraryCommands";
-import { copyName, deskRoot, duplicateDeskItem, deskNewHackProblem } from "./desk";
+import { copyName, deskItems, deskRoot, duplicateDeskItem, deskNewHackProblem } from "./desk";
 import { projectFilesOf, scriptEntries } from "./projectDocs";
 import { writeScriptPackage } from "./scripts";
 import { removeTexts } from "./projectFiles";
@@ -160,7 +160,7 @@ export function activate(context: vscode.ExtensionContext): void {
           const uri = (tab.input as { uri?: vscode.Uri } | undefined)?.uri;
           if (uri && uri.fsPath.startsWith(item.folder)) await vscode.window.tabGroups.close(tab);
         }
-        await vscode.workspace.fs.delete(vscode.Uri.file(item.folder), { recursive: true, useTrash: true });
+        if (!(await toRecycleBin([item.folder], `Move ${shown} off the Desk`))) return false;
         desk.refresh();
         return true;
       } catch (err) {
@@ -180,7 +180,7 @@ export function activate(context: vscode.ExtensionContext): void {
           const list = files.map((f) => path.relative(project.dir, f).split(path.sep).join("/"));
           const choice = await vscode.window.showWarningMessage(
             `Remove ${shown} from ${project.name}?`,
-            { modal: true, detail: `These go to the Recycle Bin:\n${list.join("\n")}\n\nIts texts are taken out of the project's onscreens file${entry.doc?.scripts ? ", and it out of the mod's REDnode package; its script file stays" : ""}. A copy on the Desk stays.` },
+            { modal: true, detail: `These go to the Recycle Bin:\n${list.join("\n")}\n\nIts texts are taken out of the project's onscreens file${entry.doc?.scripts ? ", and it out of the mod's REDnode package; its script file stays" : ""}.${onTheDesk(entry.doc) ? " A copy on the Desk stays." : ""}` },
             "Remove from Project",
           );
           if (choice !== "Remove from Project") return false;
@@ -189,7 +189,7 @@ export function activate(context: vscode.ExtensionContext): void {
           const uri = (tab.input as { uri?: vscode.Uri } | undefined)?.uri;
           if (uri && files.some((f) => uri.fsPath === f || uri.fsPath.startsWith(f + path.sep))) await vscode.window.tabGroups.close(tab);
         }
-        for (const f of files) await vscode.workspace.fs.delete(vscode.Uri.file(f), { recursive: true, useTrash: true });
+        if (!(await toRecycleBin(files, `Remove ${shown} from ${project.name}`))) return false;
         try {
           await removeTexts(project, await bridge(), id);
         } catch (err) {
@@ -253,3 +253,39 @@ export function activate(context: vscode.ExtensionContext): void {
 }
 
 export function deactivate(): void {}
+
+/**
+ * Moves files and folders to the Recycle Bin. A drive with none (a network share, a subst drive) refuses the move:
+ * then one question offers to delete them for good. False when the player keeps them.
+ */
+async function toRecycleBin(files: string[], what: string): Promise<boolean> {
+  let permanent = false;
+  for (const f of files) {
+    const uri = vscode.Uri.file(f);
+    try {
+      await vscode.workspace.fs.delete(uri, { recursive: true, useTrash: !permanent });
+    } catch (err) {
+      if (permanent) throw err;
+      if (err instanceof vscode.FileSystemError && err.code === "FileNotFound") continue; // gone already
+      const choice = await vscode.window.showWarningMessage(
+        `${what}: the Recycle Bin is not available for these files`,
+        { modal: true, detail: `${f}\n\n${err instanceof Error ? err.message : String(err)}\n\nThis happens on network and subst drives. Delete them permanently instead? They cannot be brought back.` },
+        "Delete Permanently",
+      );
+      if (choice !== "Delete Permanently") return false;
+      permanent = true;
+      await vscode.workspace.fs.delete(uri, { recursive: true, useTrash: false });
+    }
+  }
+  return true;
+}
+
+/** A Desk copy of the same quickhack (same name and family), for the Remove question. */
+function onTheDesk(doc: { name?: string; family?: string } | undefined): boolean {
+  if (!doc) return false;
+  try {
+    return deskItems().some((d) => d.doc && d.doc.family === doc.family && (d.doc.name ?? "") === (doc.name ?? ""));
+  } catch {
+    return false;
+  }
+}

@@ -166,7 +166,14 @@ export async function treeIcon(hub: Hub, uiIcon: string | undefined, fallback: s
 }
 
 /** A quickhack document's row, in a project or on the Desk: its name, what it starts from, a click opens it. */
-export async function docTreeItem(hub: Hub, entry: { file: string; doc?: QuickhackDoc; error?: string }, idPrefix: string, contextValue: string): Promise<vscode.TreeItem> {
+export async function docTreeItem(
+  hub: Hub,
+  entry: { file: string; doc?: QuickhackDoc; error?: string },
+  idPrefix: string,
+  contextValue: string,
+  /** False: name the row from the catalog only if it is loaded, and leave the icon plain, so the row shows at once. */
+  wait = true,
+): Promise<vscode.TreeItem> {
   const open = { command: "vscode.openWith", title: "Open", arguments: [vscode.Uri.file(entry.file), EditorViewType] };
   if (!entry.doc) {
     const item = new vscode.TreeItem(path.basename(entry.file), vscode.TreeItemCollapsibleState.None);
@@ -179,13 +186,14 @@ export async function docTreeItem(hub: Hub, entry: { file: string; doc?: Quickha
     return item;
   }
   const doc = entry.doc;
-  const family = await hub.catalog().then((c) => c.families.find((f) => f.key === doc.family), () => undefined);
+  const catalog = wait ? await hub.catalog().then((c) => c, () => undefined) : hub.catalogNow;
+  const family = catalog?.families.find((f) => f.key === doc.family);
   const from = family?.name ?? doc.family;
   const item = new vscode.TreeItem(doc.name || from, vscode.TreeItemCollapsibleState.None);
   item.id = `${idPrefix}${entry.file}`;
   item.description = doc.newHack ? `new, from ${from}` : `changes ${from}`;
   item.tooltip = `${doc.name || from}\n${item.description}\n${entry.file}`;
-  item.iconPath = await treeIcon(hub, doc.itemIcon ?? family?.icon, "zap");
+  item.iconPath = wait || catalog ? await treeIcon(hub, doc.itemIcon ?? family?.icon, "zap") : new vscode.ThemeIcon("zap");
   item.contextValue = doc.newHack ? `${contextValue}.new` : `${contextValue}.change`;
   item.command = open;
   return item;
