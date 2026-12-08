@@ -1,5 +1,5 @@
-// EDGEhack's entry point: the side bar's views (the Desk from H3.7, the Library still empty, the
-// Quickhacks view from H1), the quickhack page, and edgehack.openQuickhack, which any tool can call with any record
+// EDGEhack's entry point: the side bar's views (the Desk from H3.7, the Project view, the Library from H5,
+// the Quickhacks view from H1), the quickhack page, and edgehack.openQuickhack, which any tool can call with any record
 // of a quickhack (docs/design.md, "Opening a quickhack from anywhere").
 import * as vscode from "vscode";
 import { Hub } from "./hub";
@@ -9,6 +9,7 @@ import { recordOfArg } from "./quickhack";
 import { QuickhackEditor } from "./editor";
 import { DeskView } from "./deskView";
 import { LibraryView } from "./libraryView";
+import { ProjectView } from "./projectView";
 import { registerLibrary } from "./libraryCommands";
 import { copyName, deskRoot, duplicateDeskItem, deskNewHackProblem } from "./desk";
 import { projectFilesOf, scriptEntries } from "./projectDocs";
@@ -30,15 +31,20 @@ export function activate(context: vscode.ExtensionContext): void {
   const quickhacks = new QuickhacksView(hub);
   const view = vscode.window.createTreeView("edgehack.quickhacks", { treeDataProvider: quickhacks, showCollapseAll: true });
   quickhacks.view = view;
-  // Without REDcode the view says so itself, when it reads the catalog.
-  void quickhacks.watchProject().then((d) => context.subscriptions.push(d), () => undefined);
 
   const editor = new QuickhackEditor(hub);
   const desk = new DeskView(hub);
   const deskTree = vscode.window.createTreeView("edgehack.desk", { treeDataProvider: desk });
   editor.onDeskChanged = () => desk.refresh();
+  // The Project view (2026-12-07): the open REDcode project's quickhacks and their files.
+  const projectView = new ProjectView(hub);
+  const projectTree = vscode.window.createTreeView("edgehack.project", { treeDataProvider: projectView, showCollapseAll: true });
+  projectView.view = projectTree;
+  void projectView.watch().then((d) => context.subscriptions.push(d), (e: unknown) => log.appendLine(`Project: not watched: ${e instanceof Error ? e.message : String(e)}`));
   // The EDGE Library (H5): its view, and its commands in libraryCommands.ts.
   const library = new LibraryView(hub);
+  // A Library item's new version marks the project's copy as newer.
+  context.subscriptions.push(library.onDidChangeTreeData(() => projectView.refresh()));
   void desk.watch().then((d) => context.subscriptions.push(d), (e: unknown) => log.appendLine(`Desk: not watched: ${e instanceof Error ? e.message : String(e)}`));
   const failed = (err: unknown): void => void vscode.window.showErrorMessage(err instanceof Error ? err.message : String(err));
 
@@ -70,6 +76,18 @@ export function activate(context: vscode.ExtensionContext): void {
     log,
     view,
     deskTree,
+    projectTree,
+    vscode.commands.registerCommand("edgehack.project.refresh", () => projectView.refresh()),
+    // Reveal in File Explorer and Copy Path, on the Project view's rows.
+    vscode.commands.registerCommand("edgehack.project.reveal", async (arg?: unknown) => {
+      const file = ProjectView.fileOf(arg);
+      if (file) await vscode.commands.executeCommand("revealFileInOS", vscode.Uri.file(file));
+    }),
+    vscode.commands.registerCommand("edgehack.project.copyPath", async (arg?: unknown) => {
+      const file = ProjectView.fileOf(arg);
+      if (file) await vscode.env.clipboard.writeText(file);
+      return file;
+    }),
     ...registerWithEditor(version, (line) => log.appendLine(line)),
     vscode.commands.registerCommand("edgehack.connectAssistant", () => connectAssistant(context, log)),
     // Clone and Modify straight onto the Desk, whether a project is open or not.
@@ -96,7 +114,7 @@ export function activate(context: vscode.ExtensionContext): void {
         const item = DeskView.itemOf(arg);
         if (!item) return undefined;
         const file = await editor.addToProject(item.file);
-        quickhacks.refreshProject();
+        projectView.refresh();
         desk.refresh();
         return file;
       } catch (err) {
@@ -184,7 +202,7 @@ export function activate(context: vscode.ExtensionContext): void {
           void vscode.window.showWarningMessage(`EDGEhack removed ${shown}, but could not write the mod's REDnode package again: ${err instanceof Error ? err.message : String(err)}`);
         }
         hub.log.appendLine(`Removed ${id} from ${project.name}: ${files.join(", ")}`);
-        desk.refresh();
+        projectView.refresh();
         return true;
       } catch (err) {
         failed(err);
@@ -211,7 +229,7 @@ export function activate(context: vscode.ExtensionContext): void {
         const key = typeof from === "string" ? from : QuickhacksView.familyOf(from as never);
         if (!key) return undefined;
         const file = await editor.makeNew(key, name);
-        quickhacks.refreshProject();
+        projectView.refresh();
         return file;
       } catch (err) {
         void vscode.window.showErrorMessage(err instanceof Error ? err.message : String(err));

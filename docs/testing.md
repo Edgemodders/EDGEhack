@@ -19,6 +19,7 @@ Last updated 2026-11-11.
 | [H2c Edit](#h2c-edit) | By hand, then in the game | H2 | 2026-11-05 | Pass, Parts A and B (EDGEhack 0.0.4). The Hacking tab's upload and duration differ from the inventory's: the game's own doing |
 | [H3.1 and H3c.1 Spikes](#h31-and-h3c1-spikes) | By hand, in the game | H3, H3c | 2026-12-04 | Pass, all steps, on game 2.5: a new quickhack beside Overheat, both functions, a status effect from a function, and On land for an enemy the hack spread to |
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
+| [Project view](#project-view) | By script in an editor, no game | EDGE Project views | | Not run (EDGEhack 0.1.4) |
 | [Shared keys (#3)](#shared-keys-3) | By hand, F5 with REDcode main and REDbridge 0.18.0, an OpenAI key | K4d | 2026-11-22 | **Pass**, all 5 steps and 2b (owner) |
 | [0.1.1 The key in VS Code's secret storage](#011-the-key-in-vs-codes-secret-storage) | By hand, in VS Code | H6 | 2026-11-11 | Pass, all 4 steps (EDGEhack 0.1.1) |
 | [H6.1 The last game check](#h61-the-last-game-check) | In the game, with REDagent | H6 | 2026-11-11 | Pass, all 5 steps (EDGEhack 0.0.31, REDnode 0.63.0, REDagent 0.4.3): one ask for one request's changes, and Try Live's note on a new quickhack |
@@ -51,7 +52,33 @@ Last updated 2026-11-11.
 
 ## Waiting for a hand test
 
-Nothing.
+- [Project view](#project-view) (EDGEhack 0.1.4): editor only, run by script.
+
+## Project view
+
+EDGEhack 0.1.4, in VS Code only: no game. The EDGE tools' Project view (2026-12-07, as EDGEwave's and EDGEdirector's): the open REDcode project's quickhacks, each with the files EDGEhack wrote for it, and the files they share. The project's quickhacks leave the Desk's and the Quickhacks view's **Project** groups.
+
+**Build:** in the EDGEhack repo, `npm install`, `npm run build`, then `npx vsce package --no-dependencies` for `edgehack-0.1.4.vsix` (or F5, **Run EDGEhack**). **The window needs:** REDcode 0.10.10 or later with REDbridge running (the Quickhacks view and the texts file need it), EDGEhack 0.1.4, and a REDcode project to open: a scratch copy of any project, since steps 4 and 9 change its files. A project that already has EDGEhack quickhacks shows more at step 3; a new one works too.
+
+| # | Do | Expect |
+|---|---|---|
+| 1 | With no folder open, open EDGEhack's side bar | Four views in this order: **Desk**, **Project**, **Library**, **Quickhacks**. Project says "No REDcode project is open…" with **Open REDcode's Side Bar**. The Quickhacks view has no **Project:** group, only People, Devices and Vehicles |
+| 2 | Open the scratch REDcode project (File > Open Folder, the folder with its `.cpmodproj`) | The Project view's title shows the project's name. With no `source/raw/edgehack/*.quickhack.json` in it, the view says "This project has no quickhacks yet. EDGEhack looks for them in source/raw/edgehack/*.quickhack.json." |
+| 3 | In the Quickhacks view, right-click **Overheat** > **Clone and Modify...**, name it `Project View Test` | The quickhack opens in the editor. Within a second the Project view lists **Project View Test**, "new, from Overheat", with an arrow, and a **Shared files** group under it, with a count |
+| 4 | Expand **Project View Test** | Its files: **TweakXL records** (`source/resources/r6/tweaks/<mod>/<id>.yaml`). Own icons and their texture and atlas show only once it has own icons |
+| 5 | Expand **Shared files** | **Texts (onscreens)** (when REDbridge is running), **New quickhacks' script** (`source/resources/r6/scripts/EDGEhack/NewQuickhacks.reds`); **REDnode package (scripts)** only once a quickhack has a script |
+| 6 | Click **TweakXL records**; then hover it and click the folder icon on its right | The YAML opens in a VS Code tab; then File Explorer opens with the file selected |
+| 7 | Right-click **Project View Test** | **Add to Library**, **Reveal in File Explorer**, **Copy Path**, **Remove from Project...**; the trash can is also on the row on hover. **Copy Path**, then paste somewhere: the document's full path, ending `.quickhack.json` |
+| 8 | Close the editor tab, then click **Project View Test** | The editor opens again |
+| 9 | In File Explorer, copy the `.quickhack.json` in `source/raw/edgehack` to a new name in the same folder, such as `by_hand.quickhack.json` | Within a second the Project view lists a second row for it, with no other step: the view reads the project's folder, not EDGEhack's own record |
+| 10 | Delete `by_hand.quickhack.json` in File Explorer, then press **Remove from Project...** on **Project View Test** and confirm | Its row goes after each; with no quickhack left the view says the project has none |
+| 11 | Close the folder (File > Close Folder) | The Project view says no project is open again |
+
+### Results
+
+| Run | Result |
+|---|---|
+| 2026-12-07, by script, dev PC: the unit tests and the smoke test (real VS Code and REDbridge 0.23.0, a stand-in REDcode) | Unit tests pass (191, 3 new in `test/projectTree.test.ts`). The smoke test passes with 5 new checks: the side bar's views are Desk, Project (named after the project), Library, Quickhacks; the Quickhacks view has no Project group; the Project view lists the new quickhack, the change to a game one, and the shared files. The hand steps above are not run yet |
 
 ## Shared keys (#3)
 

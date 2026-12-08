@@ -683,13 +683,16 @@ check(/already has/.test(refusal), `the same name is refused: ${refusal}`);
 await press("Escape", 27);
 await sleep(300);
 
-// The view's Project group lists both, and opens them.
+// The Project view lists both, and the files the project's quickhacks share.
 await step({ command: "workbench.view.extension.edgehack" });
 await sleep(2500);
 const rows = await main(`[...document.querySelectorAll('.monaco-list-row')].map((r) => r.getAttribute("aria-label") ?? r.textContent)`);
-check(rows.some((r) => /Project: smoke/.test(r)), "the Quickhacks view has a Project group");
+const headers = await main(`[...document.querySelectorAll('.pane-header')].map((h) => h.textContent)`);
+check(headers.some((h) => /Project/.test(h) && /smoke/.test(h)), `the Project view names the project: ${headers.join(" | ")}`);
+check(!rows.some((r) => /Project: smoke/.test(r)), "and the Quickhacks view has no Project group now");
 check(rows.some((r) => /Smoke Static/.test(r) && /new, from Overheat/.test(r)), "listing the new quickhack");
 check(rows.some((r) => /Smoke Heat|Overheat/.test(r) && /changes Overheat/.test(r)), "and the change to the game's");
+check(rows.some((r) => /Shared files/.test(r) || /New quickhacks' script/.test(r)), "and the shared files");
 await shot("view.png");
 log("new document:", fs.readFileSync(newFile, "utf8").replace(/\s+/g, " ").slice(0, 300));
 

@@ -134,11 +134,12 @@ The editor also shows **notes**, apart from the warnings. A warning means someth
 
 ## Views
 
-The activity bar container **EDGEhack** (icon: a quickhack shard in the HUD brackets) with three views:
+The activity bar container **EDGEhack** (icon: a quickhack shard in the HUD brackets) with four views:
 
 | View | What it lists | Actions |
 |---|---|---|
-| **Desk** | Quickhacks being worked on that are not in a project yet, newest first; then a **Project** group with the open REDcode project's quickhacks | Open, Add to Project, Add to Library, Duplicate, Remove |
+| **Desk** | Quickhacks being worked on that are not in a project yet, newest first | Open, Add to Project, Add to Library, Duplicate, Remove |
+| **Project** | The open REDcode project's quickhacks, read from its folder (`source/raw/edgehack/*.quickhack.json`), each opening out to the files EDGEhack wrote for it (TweakXL file, own icons, texture, atlas); then **Shared files** (the onscreens texts, the new quickhacks' script, the mod's REDnode package). Since 2026-12-07 (EDGEhack 0.1.4), the EDGE tools' Project view as EDGEwave's and EDGEdirector's; it replaced the Desk's and the Quickhacks view's Project groups | Open (the editor, or the file), Add to Library, Refresh from Library, Remove from Project, Reveal in File Explorer, Copy Path, Refresh |
 | **Library** | The shared EDGE Library's `quickhack` items | Open, Add to Project, Copy to the Desk |
 | **Quickhacks** | The game's quickhacks: People (by category, then family, then tier), Devices, Vehicles. A filter as REDcode's. Each family shows its icon and name | Open (read-only view), Edit, Clone and Modify, Open in REDcode (the record page) |
 
@@ -267,6 +268,7 @@ Built on 2026-11-04 in EDGEhack 0.0.2, with 0.0.3 fixing the page's broken icons
 | Catalog | `src/catalog.ts` | Two `tweakdb.records` calls: the families (items of `ItemType.Prt_Program` with a name and an action of their own), and the device and vehicle hacks (captions from their wheel entries) |
 | Icons | `src/icons.ts`, `src/png.ts` | The atlas as JSON (`cr2w.toJson`), its texture as PNG (`texture.toPng`), the part cut out in EDGEhack and kept in its storage folder; never shipped |
 | Quickhacks view | `src/quickhacksView.ts` | People (by category, family, tier), Devices, Vehicles; the game's icons; Filter, Refresh, Open the Record in REDcode |
+| Project view (2026-12-07) | `src/projectView.ts`, `src/projectTree.ts` | The open project's quickhacks and their files, and the shared files; `projectTree.ts` has no VS Code and its unit tests (`test/projectTree.test.ts`); a watcher on the project's `source/**`, one refresh per burst |
 | The page | `src/page.ts`, `src/pageHtml.ts`, `media/page.css` | One panel per family: tier tabs, the Numbers table with a column per tier, and the tier's Texts, Icons, Effects, Works on, Spread, While equipped, Get it and Advanced; record links open REDcode's record page |
 | Open from anywhere | `edgehack.openQuickhack` | Takes a record path or id, a family key, a REDcode TweakDB view node, or `{ record }`; finds the family from any record of it. **Open in EDGEhack** on every record in REDcode's TweakDB view |
 

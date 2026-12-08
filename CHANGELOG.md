@@ -11,6 +11,14 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+**New**
+
+- A **Project** view in EDGEhack's side bar, between the Desk and the Library: the open REDcode project's quickhacks, read from the project's own folder (`source/raw/edgehack/*.quickhack.json`), so a quickhack put there by hand or by another tool shows too. Each opens out to the files EDGEhack wrote for it (its TweakXL file, its own icons, their texture and atlas), and **Shared files** lists the project's texts, the script new quickhacks need and the mod's REDnode package. A click opens a quickhack in the editor, or a file in VS Code; Remove from Project, Add to Library and Refresh from Library are where they were, with **Reveal in File Explorer** and **Copy Path** on every row. It says when no project is open, or when the project has no quickhack, and follows REDcode's open project.
+
+**Changed**
+
+- The open project's quickhacks moved from the Desk's and the Quickhacks view's **Project** groups to the Project view. The Desk lists only the Desk's quickhacks, and the Quickhacks view only the game's.
+
 ## 0.1.3 (2026-11-22)
 
 <!-- nexus
