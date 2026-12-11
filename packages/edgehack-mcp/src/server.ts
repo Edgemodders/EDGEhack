@@ -83,7 +83,9 @@ const run = <A>(fn: (a: A) => Promise<unknown>) => async (a: A): Promise<CallToo
 };
 
 const READ = { readOnlyHint: true, openWorldHint: false };
-const WRITE = { readOnlyHint: false, destructiveHint: false, openWorldHint: false };
+// destructiveHint true: these write over a quickhack and its script, and clients that ask from
+// annotations alone (Codex) ask before each call, as Claude Code does from ASK_FIRST (#5).
+const WRITE = { readOnlyHint: false, destructiveHint: true, openWorldHint: false };
 // Claude Code asks the player before every call of a tool with this, in every permission mode.
 const ASK_FIRST = { "anthropic/requiresUserInteraction": true };
 
