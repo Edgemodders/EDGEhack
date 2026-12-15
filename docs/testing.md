@@ -21,6 +21,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H2c Edit](#h2c-edit) | By hand, then in the game | H2 | 2026-11-05 | Pass, Parts A and B (EDGEhack 0.0.4). The Hacking tab's upload and duration differ from the inventory's: the game's own doing |
 | [H3.1 and H3c.1 Spikes](#h31-and-h3c1-spikes) | By hand, in the game | H3, H3c | 2026-12-04 | Pass, all steps, on game 2.5: a new quickhack beside Overheat, both functions, a status effect from a function, and On land for an enemy the hack spread to |
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
+| [The wiki from each view (#6)](#the-wiki-from-each-view-6) | By hand in VS Code, no game; its pages checked by script | EDGEhack #6 | 2026-12-14 | Not run (EDGEhack 0.1.5). `npm run check:wiki` passed, 17 of 17 |
 | [Project view](#project-view) | By script in an editor, no game | EDGE Project views | 2026-12-12 | **Passed** (EDGEhack 0.1.4, f9f7c42 and b0868a4): every step as expected by script on the fixed build; the owner answered step 6's Look "Yes" on 2026-12-12 |
 | [Shared keys (#3)](#shared-keys-3) | By hand, F5 with REDcode main and REDbridge 0.18.0, an OpenAI key | K4d | 2026-11-22 | **Pass**, all 5 steps and 2b (owner) |
 | [0.1.1 The key in VS Code's secret storage](#011-the-key-in-vs-codes-secret-storage) | By hand, in VS Code | H6 | 2026-11-11 | Pass, all 4 steps (EDGEhack 0.1.1) |
@@ -54,7 +55,42 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 
 ## Waiting for a hand test
 
-- [Project view](#project-view) (EDGEhack 0.1.4): editor only, run by script.
+- [The wiki from each view (#6)](#the-wiki-from-each-view-6) (EDGEhack 0.1.5): in VS Code, no game.
+
+## The wiki from each view (#6)
+
+EDGEhack 0.1.5, in VS Code only: no game. EDGEhack #6, as REDcode has (its WK1 to WK7). A book button on each EDGEhack view's title bar, and on EDGEhack's editor tabs, opens the wiki page on it in an editor tab, through VS Code's Simple Browser, or in the browser when that cannot be done. **EDGEhack: Open the Wiki** opens EDGEhack's front page. The map from views and tabs to pages is `src/wikiPages.ts`:
+
+| Where | Page |
+|---|---|
+| Desk view | The Desk and the Library, at The Desk |
+| Project view | The Desk and the Library, at The Project group (the wiki has no heading for the Project view yet) |
+| Library view | The Desk and the Library, at The Library view |
+| Quickhacks view | Install and set up EDGEhack, at Where it shows |
+| The editor (a `.quickhack.json` document) | The EDGEhack editor, at the top |
+| A game quickhack's read-only page | The EDGEhack editor, at Two kinds of quickhack |
+| **EDGEhack: Open the Wiki** | EDGEhack's front page |
+
+**Check, passed** (`npm run check:wiki`, 2026-12-14, 17 of 17): the page for each kind of editor tab (the editor, the read-only page, a panel type with VS Code's prefix, a tab with no page, no tab), a page for every view, then every page and heading the buttons can open, on the live wiki. Run it again when the wiki's EDGEhack pages change. The unit tests (`test/wikiPages.test.ts`, 3) check that every view in package.json has a page, a command, a button on its title bar and no palette entry.
+
+**Build:** in the EDGEhack repo, `npm install`, `npm run build`, then F5 with **Run EDGEhack** (or `npm run package` for `edgehack-0.1.5.vsix`). **The window needs:** an internet connection; REDcode with REDbridge running for steps 6 and 7 (the Quickhacks view reads the game). A REDcode project open or not: Edit... works either way.
+
+| # | Do | Expect |
+|---|---|---|
+| 1 | Open EDGEhack's side bar and point at the Desk view's title bar | A book icon at the right end of its buttons, its tooltip "Open the Desk in the Wiki" |
+| 2 | Click it | An editor tab opens on the wiki's "The Desk and the Library" page, at The Desk |
+| 3 | The same on the Project, Library and Quickhacks views | Tooltips "Open the Project View in the Wiki", "Open the Library in the Wiki", "Open Quickhacks in the Wiki"; they open The Project group and The Library view on the same page, and the Install page at Where it shows |
+| 4 | Command palette: type `EDGEhack: Open the Wiki` | One entry; it opens the wiki's EDGEhack front page in an editor tab. No view's own wiki command is listed in the palette |
+| 5 | In the tab, follow a link to another wiki page | It opens in the same tab |
+| 6 | In the Quickhacks view, open People, then Damage Hack, and click **Overheat**; point at the read-only page's tab title bar, then click the book | Its tooltip "Open This Editor in the Wiki"; the wiki's "The EDGEhack editor" page at Two kinds of quickhack |
+| 7 | On Overheat's page press **Edit...**; in the editor that opens, click the book on its tab title bar | The wiki's "The EDGEhack editor" page, at its top |
+| 8 | Open any other file, such as a `.yaml` or a `.md` | No book icon in that tab's title bar |
+
+### Results
+
+| Run | Result |
+|---|---|
+| 2026-12-14, by Claude: the build | Type check, build and unit tests pass (199, 3 new); `npm run check:wiki` passes, 17 of 17; the smoke test passes (152 checks, REDbridge 0.23.0, game 2.51), so the extension still starts with the new commands. The hand steps above are not run yet |
 
 ## Project view
 
