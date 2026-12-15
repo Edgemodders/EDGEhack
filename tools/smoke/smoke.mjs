@@ -8,7 +8,7 @@
 //
 // Environment: EH_BRIDGE (REDbridge.exe, default %LOCALAPPDATA%\REDnode\bridge\REDbridge.exe), EH_GAME
 // (the game folder), EH_CODE (Code.exe, default the per-user install).
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import * as fs from "node:fs";
 import * as http from "node:http";
 import * as zlib from "node:zlib";
@@ -106,6 +106,30 @@ const env = {
 };
 // Started from a VS Code terminal, these would attach it to that VS Code, or run it as Node.
 for (const k of Object.keys(env)) if (/^(VSCODE_|ELECTRON_)/.test(k)) delete env[k];
+// A VS Code started from another folder registers itself as the player's vscode:// link handler
+// (HKCU\Software\Classes\vscode\shell\open\command): kept here and put back when the test ends.
+const LINK_KEY = "HKCU\\Software\\Classes\\vscode\\shell\\open\\command";
+const readLinkHandler = () => {
+  try {
+    const out = execFileSync("reg", ["query", LINK_KEY, "/ve"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    const m = /REG_(?:EXPAND_)?SZ\s+(.*)$/m.exec(out);
+    return m ? m[1].trim() : null;
+  } catch {
+    return null;
+  }
+};
+const linkHandler = process.platform === "win32" ? readLinkHandler() : null;
+const restoreLinkHandler = () => {
+  if (!linkHandler || readLinkHandler() === linkHandler) return;
+  try {
+    execFileSync("reg", ["add", LINK_KEY, "/ve", "/t", "REG_SZ", "/d", linkHandler, "/f"], { stdio: "ignore" });
+    log("note", "put the vscode:// link handler back to the VS Code it was before the test");
+  } catch (err) {
+    log("FAIL", `could not put the vscode:// link handler back (${err.message}); open the installed VS Code once to fix it`);
+  }
+};
+// Also when the test dies on an error before finish() (a sync call, so it runs at exit).
+process.on("exit", restoreLinkHandler);
 const code = spawn(CODE, ["--new-window", "--user-data-dir", path.join(T, "ud"), "--extensions-dir", path.join(T, "ex"), "--disable-extensions", "--extensionDevelopmentPath", repo, "--extensionDevelopmentPath", path.join(T, "stub"), "--remote-debugging-port=9347", "--skip-welcome", "--skip-release-notes", "--disable-workspace-trust", path.join(T, "proj")], { env, stdio: "ignore" });
 
 let failed = 0;
@@ -116,6 +140,7 @@ const check = (ok, what) => {
 const finish = (msg) => {
   log(failed ? `FAILED: ${failed} check(s)` : "PASS", msg ?? "");
   code.kill();
+  restoreLinkHandler();
   openai.close();
   rednodeChannel.close();
   process.exit(failed ? 1 : 0);
