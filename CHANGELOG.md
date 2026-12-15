@@ -13,6 +13,7 @@ How to keep it (the Edgemodders convention):
 
 **New**
 
+- **The wiki from each view:** a book button on the title bar of every EDGEhack view (Desk, Project, Library, Quickhacks) opens that view's page of the EDGE wiki in an editor tab, through VS Code's Simple Browser (or the browser when that cannot be done). The same button on EDGEhack's editor tabs opens the page on what the tab shows: the editor, or a game quickhack's read-only page. **EDGEhack: Open the Wiki** opens EDGEhack's front page. A view's buttons show when the pointer is over the view, as VS Code shows every view's buttons (EDGEhack #6).
 - A **Project** view in EDGEhack's side bar, between the Desk and the Library: the open REDcode project's quickhacks, read from the project's own folder (`source/raw/edgehack/*.quickhack.json`), so a quickhack put there by hand or by another tool shows too. Each opens out to the files EDGEhack wrote for it (its TweakXL file, its own icons, their texture and atlas), and **Shared files** lists the project's texts, the script new quickhacks need and the mod's REDnode package. A click opens a quickhack in the editor, or a file in VS Code; Remove from Project, Add to Library and Refresh from Library are where they were, with **Reveal in File Explorer** and **Copy Path** on every row. It says when no project is open, or when the project has no quickhack, and follows REDcode's open project.
 
 **Changed**

@@ -18,6 +18,7 @@ import { removeTexts } from "./projectFiles";
 import { bridge, redcode } from "./redcode";
 import { clearOpenAIKey, initKeys, setOpenAIKey, watchKeys } from "./openaiKey";
 import { connectAssistant, installServer, registerWithEditor } from "./mcp";
+import { registerWiki } from "./wiki";
 import * as path from "node:path";
 
 /** An empty tree, so a view shows its welcome text until its phase fills it. */
@@ -27,6 +28,8 @@ export function activate(context: vscode.ExtensionContext): void {
   initKeys(context, (line) => log.appendLine(line));
   // The OpenAI key in REDcode's Keys (EDGEhack #3): its changes heard, and EDGEhack's own copy moved there once.
   void watchKeys().then((d) => context.subscriptions.push(...d), (e: unknown) => log.appendLine(`OpenAI: key changes not watched: ${e instanceof Error ? e.message : String(e)}`));
+  // The wiki's book buttons on each view and editor tab, and EDGEhack: Open the Wiki (EDGEhack #6).
+  registerWiki(context);
   const hub = new Hub(context.extensionUri, context.globalStorageUri, log);
   const quickhacks = new QuickhacksView(hub);
   const view = vscode.window.createTreeView("edgehack.quickhacks", { treeDataProvider: quickhacks, showCollapseAll: true });

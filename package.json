@@ -90,6 +90,37 @@
     ],
     "commands": [
       {
+        "command": "edgehack.wiki",
+        "title": "Open the Wiki",
+        "category": "EDGEhack",
+        "icon": "$(book)"
+      },
+      {
+        "command": "edgehack.wiki.desk",
+        "title": "Open the Desk in the Wiki",
+        "icon": "$(book)"
+      },
+      {
+        "command": "edgehack.wiki.project",
+        "title": "Open the Project View in the Wiki",
+        "icon": "$(book)"
+      },
+      {
+        "command": "edgehack.wiki.library",
+        "title": "Open the Library in the Wiki",
+        "icon": "$(book)"
+      },
+      {
+        "command": "edgehack.wiki.quickhacks",
+        "title": "Open Quickhacks in the Wiki",
+        "icon": "$(book)"
+      },
+      {
+        "command": "edgehack.wiki.editor",
+        "title": "Open This Editor in the Wiki",
+        "icon": "$(book)"
+      },
+      {
         "command": "edgehack.openQuickhack",
         "title": "Open a Quickhack...",
         "category": "EDGEhack",
@@ -264,7 +295,34 @@
       }
     },
     "menus": {
+      "editor/title": [
+        {
+          "command": "edgehack.wiki.editor",
+          "when": "activeCustomEditorId =~ /^edgehack\\./ || activeWebviewPanelId =~ /edgehack\\./",
+          "group": "navigation@99"
+        }
+      ],
       "view/title": [
+        {
+          "command": "edgehack.wiki.desk",
+          "when": "view == edgehack.desk",
+          "group": "navigation@9"
+        },
+        {
+          "command": "edgehack.wiki.project",
+          "when": "view == edgehack.project",
+          "group": "navigation@9"
+        },
+        {
+          "command": "edgehack.wiki.library",
+          "when": "view == edgehack.library",
+          "group": "navigation@9"
+        },
+        {
+          "command": "edgehack.wiki.quickhacks",
+          "when": "view == edgehack.quickhacks",
+          "group": "navigation@9"
+        },
         {
           "command": "edgehack.desk.new",
           "when": "view == edgehack.desk",
@@ -425,6 +483,26 @@
       ],
       "commandPalette": [
         {
+          "command": "edgehack.wiki.desk",
+          "when": "false"
+        },
+        {
+          "command": "edgehack.wiki.project",
+          "when": "false"
+        },
+        {
+          "command": "edgehack.wiki.library",
+          "when": "false"
+        },
+        {
+          "command": "edgehack.wiki.quickhacks",
+          "when": "false"
+        },
+        {
+          "command": "edgehack.wiki.editor",
+          "when": "false"
+        },
+        {
           "command": "edgehack.newQuickhack",
           "when": "false"
         },
@@ -528,7 +606,8 @@
     "nexus:pull": "node ../EDGErepo/tools/nexus/nexus.mjs pull",
     "nexus:status": "node ../EDGErepo/tools/nexus/nexus.mjs status",
     "release:notes": "node tools/release-notes.mjs",
-    "smoke": "node tools/smoke/smoke.mjs"
+    "smoke": "node tools/smoke/smoke.mjs",
+    "check:wiki": "node tools/wiki-check.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",
