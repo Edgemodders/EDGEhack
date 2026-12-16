@@ -118,9 +118,15 @@ const readLinkHandler = () => {
     return null;
   }
 };
-const linkHandler = process.platform === "win32" ? readLinkHandler() : null;
+// Another repo's test may have the handler on its own copy while this one starts (EDGEdeck saw it,
+// 2026-12-15): a test copy's path is never kept, and the key is written only while it holds one.
+const isTestCopy = (v) => /[\\/]\.vscode-test[\\/]|[\\/]Te?mp[\\/]/i.test(v ?? "");
+const foundHandler = process.platform === "win32" ? readLinkHandler() : null;
+const linkHandler = isTestCopy(foundHandler) ? null : foundHandler;
+if (foundHandler && !linkHandler) log("note", "the vscode:// link handler is on a test copy already (another test running?): left alone");
 const restoreLinkHandler = () => {
-  if (!linkHandler || readLinkHandler() === linkHandler) return;
+  const now = linkHandler ? readLinkHandler() : null;
+  if (!now || now === linkHandler || !isTestCopy(now)) return;
   try {
     execFileSync("reg", ["add", LINK_KEY, "/ve", "/t", "REG_SZ", "/d", linkHandler, "/f"], { stdio: "ignore" });
     log("note", "put the vscode:// link handler back to the VS Code it was before the test");
