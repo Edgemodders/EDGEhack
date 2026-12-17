@@ -11,6 +11,18 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+## 0.1.5 (2026-12-17)
+
+<!-- nexus
+New: A Project view lists the open project's quickhacks, each with the files EDGEhack wrote for it
+New: A book button on every EDGEhack view and editor tab opens that page of the wiki
+New: Show a quickhack's files in File Explorer, or copy their paths, from the Project view
+Changed: The Desk lists only the Desk's quickhacks, and the Quickhacks view only the game's
+Changed: Remove offers Delete Permanently when the Recycle Bin refuses the files
+Changed: EDGEhack's texts stay out of EDGEquest's files when both work in one project
+Changed: More assistants ask before each change to your quickhacks
+-->
+
 **New**
 
 - **The wiki from each view:** a book button on the title bar of every EDGEhack view (Desk, Project, Library, Quickhacks) opens that view's page of the EDGE wiki in an editor tab, through VS Code's Simple Browser (or the browser when that cannot be done). The same button on EDGEhack's editor tabs opens the page on what the tab shows: the editor, or a game quickhack's read-only page. **EDGEhack: Open the Wiki** opens EDGEhack's front page. A view's buttons show when the pointer is over the view, as VS Code shows every view's buttons (EDGEhack #6).
