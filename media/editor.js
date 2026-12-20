@@ -208,7 +208,7 @@
     cap.textContent = `${look.label} ${look.width} x ${look.height} `;
     const keep = document.createElement("button");
     keep.textContent = "Keep";
-    keep.className = "primary";
+    keep.className = "primary main";
     keep.dataset.generateKeep = m.which;
     const again = document.createElement("button");
     again.textContent = "Try Again";
@@ -626,3 +626,11 @@
   for (const el of all("[data-set], [data-field], [data-added]")) mark(el);
   pick(selected);
 })();
+
+// Each click shows on its button for 0.1 s, a script's too (EDGEfx's buttons.css).
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  b.classList.add('hit');
+  setTimeout(() => b.classList.remove('hit'), 100);
+}, true);

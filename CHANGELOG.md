@@ -11,6 +11,10 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+**Changed**
+
+- Buttons answer as in EDGEfx: yellow when pointed at, a short flash on each click, flat (the EDGE tools' shared `media/buttons.css`).
+
 ## 0.1.5 (2026-12-17)
 
 <!-- nexus

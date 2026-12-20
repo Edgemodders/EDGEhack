@@ -714,11 +714,12 @@ export class QuickhackEditor implements vscode.CustomTextEditorProvider {
 
   private shell(w: vscode.Webview, body: string): string {
     const css = w.asWebviewUri(vscode.Uri.joinPath(this.hub.extensionUri, "media", "page.css"));
+    const buttons = w.asWebviewUri(vscode.Uri.joinPath(this.hub.extensionUri, "media", "buttons.css"));
     const js = w.asWebviewUri(vscode.Uri.joinPath(this.hub.extensionUri, "media", "editor.js"));
     const card = w.asWebviewUri(vscode.Uri.joinPath(this.hub.extensionUri, "media", "card.js"));
     return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${w.cspSource} data:; style-src ${w.cspSource}; script-src ${w.cspSource};">
-<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${css}"></head>
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${css}"><link rel="stylesheet" href="${buttons}"></head>
 <body>${body}${body.includes("<main") ? `<script src="${card}"></script><script src="${js}"></script>` : ""}</body></html>`;
   }
 }

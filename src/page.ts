@@ -67,11 +67,18 @@ export class QuickhackPage {
     const w = this.panel.webview;
     const nonce = Array.from({ length: 24 }, () => Math.floor(Math.random() * 36).toString(36)).join("");
     const css = w.asWebviewUri(vscode.Uri.joinPath(this.hub.extensionUri, "media", "page.css"));
+    const buttons = w.asWebviewUri(vscode.Uri.joinPath(this.hub.extensionUri, "media", "buttons.css"));
     return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${w.cspSource}; style-src ${w.cspSource}; script-src 'nonce-${nonce}';">
-<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${css}"></head>
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${css}"><link rel="stylesheet" href="${buttons}"></head>
 <body>${body}
 <script nonce="${nonce}">
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  b.classList.add('hit');
+  setTimeout(() => b.classList.remove('hit'), 100);
+}, true);
 const vscode = acquireVsCodeApi();
 function pick(i) {
   document.body.dataset.tier = i;
