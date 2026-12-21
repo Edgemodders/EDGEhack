@@ -627,10 +627,32 @@
   pick(selected);
 })();
 
-// Each click shows on its button for 0.1 s, a script's too (EDGEfx's buttons.css).
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (!b || b.disabled) return;
-  b.classList.add('hit');
-  setTimeout(() => b.classList.remove('hit'), 100);
-}, true);
+// Each click shows on its button for 0.1 s, a script's too (EDGEfx's buttons.css). Some clicks draw their part of
+// the page anew within that time (Add a line, a few milliseconds later): the flash then goes on to the button that
+// takes the clicked one's place, the first with the same data attributes and words, for the rest of the 0.1 s.
+(() => {
+  let last = null; // { key, until } of the button clicked last
+  const keyOf = (b) => [...b.attributes].filter((a) => a.name.startsWith('data-')).map((a) => `${a.name}=${a.value}`).sort().join('&') + '|' + b.textContent.trim();
+  const flash = (b, ms) => {
+    b.classList.add('hit');
+    setTimeout(() => b.classList.remove('hit'), ms);
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    flash(b, 100);
+    last = { key: keyOf(b), until: Date.now() + 100, button: b };
+  }, true);
+  new MutationObserver(() => {
+    if (!last) return;
+    const left = last.until - Date.now();
+    if (left <= 0 || last.button.isConnected) {
+      if (left <= 0) last = null;
+      return;
+    }
+    const again = [...document.querySelectorAll('button')].find((b) => !b.disabled && keyOf(b) === last.key);
+    if (!again) return;
+    flash(again, left);
+    last = null;
+  }).observe(document.body, { childList: true, subtree: true });
+})();

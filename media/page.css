@@ -90,8 +90,17 @@ button:hover { background: var(--vscode-button-secondaryHoverBackground, transpa
 [data-status].bad { color: var(--vscode-errorForeground); }
 [data-status] { font-weight: normal; }
 main.edit table.numbers input { width: 76px; }
-main.edit table.numbers th button:not(.all) { border: 0; background: transparent; color: var(--dim); padding: 0; }
+main.edit table.numbers th button:not(.all) { border: 1px solid transparent; background: transparent; color: var(--dim); padding: 0 4px; }
 main.edit table.numbers th.on button { color: var(--yellow); }
+/* The tier's name answers as every button does (buttons.css): this rule's weight would keep the shared hover and press off it. */
+main.edit table.numbers th button:not(.all):hover:not(:disabled) {
+  color: var(--edge-accent); border-color: var(--edge-accent);
+  background-color: color-mix(in srgb, var(--edge-accent) 12%, var(--vscode-editor-background));
+}
+main.edit table.numbers th button:not(.all):active:not(:disabled), main.edit table.numbers th button:not(.all).hit:not(:disabled) {
+  color: var(--edge-accent); border-color: var(--edge-accent);
+  background-color: color-mix(in srgb, var(--edge-accent) 32%, var(--vscode-editor-background));
+}
 button.all { display: block; font-size: .8em; padding: 0 6px; margin-top: 2px; color: var(--dim); background: transparent; }
 .family { margin: 6px 0 10px; }
 .family input { width: 90px; }

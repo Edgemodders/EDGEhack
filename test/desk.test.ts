@@ -165,4 +165,7 @@ test("on the Desk the page offers Add to Project, and Get it waits with its Cons
   const inProject = renderEditor(fam, doc, { all: new Map() }, 1);
   assert.match(inProject, /data-pack/);
   assert.doesNotMatch(inProject, /data-desk|data-add-to-project/);
+  // The filled buttons are main ones, so pointing at them keeps their fill (buttons.css; EDGEweb's run, 2026-12-20).
+  for (const [page, first] of [[html, "data-add-to-project"], [inProject, "data-pack"]] as const)
+    for (const b of [first, "data-try-live", "data-try-stop"]) assert.match(page, new RegExp(`<button class="main" ${b}`), b);
 });

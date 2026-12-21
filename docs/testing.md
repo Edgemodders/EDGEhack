@@ -57,6 +57,28 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 ## Waiting for a hand test
 
 - [Search and Filter](#search-and-filter): built 2026-12-21 in EDGEhack 0.1.6, not run.
+- [Button states](#button-states): EDGEfx's newer file and the three fixes from EDGEweb's run, 2026-12-21, not run again.
+
+## Button states
+
+EDGEhack 0.1.6, the editor's pages; no game needed for steps 1 to 5. The EDGE tools' buttons answer as EDGEfx's do (the owner, 2026-12-19): EDGEfx's `media/buttons.css`, taken as it is, after the page's own styles, and its click flash. 395dc00 took the file at EDGEfx's 06cac81; 2026-12-21 takes it again at f48c8db (sha256 `014031eb…a5`), for the cyan keyboard focus ring (the owner, n1219-q2) and the main button's "on" ring.
+
+**Build:** `npm run build`, then F5 with **Run EDGEhack**. A Desk clone of Overheat (Clone and Modify on the Desk), and the game's own Overheat page.
+
+| # | Do | Should see |
+|---|---|---|
+| 1 | On the Desk clone's page, click **Add a line** (Texts) | A new line box, and the button shows its press for a tenth of a second, on the button that stands there after the page drew its lines again |
+| 2 | Point at **Add to Project**, then **Try Live** | Each stays filled, with a yellow border and a thin yellow ring; back as it was when the pointer leaves |
+| 3 | Point at a tier's name in the Numbers table (Uncommon, Rare), then hold the mouse button on one | Pointed at: yellow words, a yellow border and a faint fill. Held: a stronger fill. The tier picked stays yellow |
+| 4 | Press Tab until a button has the keyboard on it | A thin cyan outline set off by a small gap, never the yellow |
+| 5 | The game's own Overheat page: point at a tier button, hold it, click it | As before: yellow border and words with a faint fill, a stronger fill while held, yellow after the click |
+
+### Results
+
+| Run | Result |
+|---|---|
+| 2026-12-20, by script, EDGEweb's session (2a4056a, with 395dc00; a development build in EDGEkit, the REDnode HUD theme) | 33 as expected, 5 not, 2 not run (Try Live held and clicked: it sends to the game; Generate held and clicked: paid). Not as expected: **Add a line** showed no flash, since the page draws its lines anew 4 to 15 ms after the click and the new button never got it; a tier's name in the Numbers table did not change when pointed at or held (its own rule outweighed the shared file's); **Try Live** and **Add to Project** lost their fill when pointed at (they did not carry `main`). The owner's Look, "Do EDGEhack's buttons answer as EDGEfx's do?", is on that night's results page |
+| 2026-12-21, by Claude: the fixes | The flash goes on to the button that takes the clicked one's place within its 0.1 s (`media/editor.js`); the Numbers table's tier names get the shared states in their own rule (`media/page.css`); Add to Project, Pack and Play, Try Live and Stop carry `main` (`src/editorHtml.ts`, a unit test in `test/desk.test.ts`); EDGEfx's file taken again. Unit tests 208 pass. Not run on screen: steps 1 to 5 to run again |
 
 ## Search and Filter
 

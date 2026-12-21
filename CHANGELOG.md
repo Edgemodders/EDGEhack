@@ -18,10 +18,16 @@ How to keep it (the Edgemodders convention):
 
 **Changed**
 
-- Buttons answer as in EDGEfx: yellow when pointed at, a short flash on each click, flat (the EDGE tools' shared `media/buttons.css`).
+- Buttons answer as in EDGEfx: yellow when pointed at, a short flash on each click, flat (the EDGE tools' shared `media/buttons.css`). The keyboard's place on a button is a thin cyan outline, not the yellow that means switched on.
 - Search and Filter work the same in every EDGE tool's side bar: a line above the rows says what each one keeps and how many, and a list either one empties says which. Clearing one keeps the other.
 - The Quickhacks view's Filter narrows a quickhack to the tiers it keeps ("lvl4" shows only the Lvl4 tiers), and its funnel stays on the title bar so a filter can be changed without clearing it.
 - Folders and quickhacks you opened in a view are open again after a filter or a search is cleared.
+
+**Fixed**
+
+- **Add a line** shows its click like every other button, though the page draws its lines anew at once.
+- **Add to Project**, **Pack and Play** and **Try Live** keep their fill when pointed at.
+- The tiers' names in the Numbers table light up when pointed at and pressed, as the other buttons do.
 
 ## 0.1.5 (2026-12-17)
 
