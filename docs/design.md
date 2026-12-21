@@ -253,6 +253,7 @@ Each phase ends with a hand test by the owner (and an in-game test where marked)
 | **H4 Try Live and MCP** | Try Live through REDnode (after its spike and REDnode's editor channel work); the MCP server, running without VS Code, and Connect an Assistant, with tools for scripts and packing; EDGEchat's plugin and REDnode's attached servers as its two routes (see [MCP tools](#mcp-tools)) | Hand test and in-game test, with REDagent making a quickhack in the game |
 | **H5 Library** | Add to Library and the Library view (after EDGEbuilder agrees the `quickhack` kind) | Hand test |
 | **H6 First release** | 0.1.0 on the Marketplace, Open VSX, GitHub and Nexus Mods; the player guide; the README rule; the Nexus page. The owner chose on 2026-11-08 to release only after every phase above, as planned | The release gate: every hand test passed |
+| **H7 Visuals from EDGEfx** | Proposed on 2026-12-20, not agreed: an effect made in EDGEfx plays when the quickhack lands, through H3c's On land (see [H7 Visuals from EDGEfx: proposed](#h7-visuals-from-edgefx-proposed)) | Spike in the game, then a hand test and in the game |
 
 Device and vehicle quickhacks are read in H1 and edited after H3, once the people's ones work.
 
@@ -919,6 +920,78 @@ Written on 2026-11-11 after H5 passed. **Agreed with the owner on 2026-11-11**, 
 | Pictures | The smoke test's screenshots now (it already takes the Quickhacks view, the Desk and the Library); the owner swaps in their own where they want, as with Sound Tools' page |
 | The Nexus page's files | The Nexus zip only (the vsix inside, with install steps), as EDGEdeck's and EDGEwave's pages have; Mod Manager Download off, since it is a VS Code extension |
 | Version | 0.1.0, still marked preview on the Marketplace (`"preview": true`), since the phases are done but the tool is new |
+
+## H7 Visuals from EDGEfx: proposed
+
+Asked for by the owner on 2026-12-20: an effect a modder made in EDGEfx plays when their quickhack lands on an enemy or a device. Written the same day for the owner to agree; nothing here has run in the game.
+
+### How the game shows a quickhack's look
+
+A status effect's look is a name, not a file. Overheat's Rare burn (`BaseStatusEffect.OverheatLevel2`) lists one `StatusEffectFX` record, `BaseStatusEffect.BaseOverheat_inline6`, which holds only `name: hacks_overheat_lvl2` (read on game 2.5 through REDbridge). The game plays the effect that the target's own entity knows by that name. A modder's `.effect` file has no such name on any enemy. Where those names live (the enemies' entity templates, most likely) was not read.
+
+| Route | How | Verdict |
+|---|---|---|
+| **TweakDB only** | A status effect whose `VFX` names the modder's effect | No: every enemy's entity would have to learn the name. That means patching thousands of entity templates, and it would miss other mods' characters, as with `objectActions` in [H3](#h3-plan) |
+| **Replace the game's own** | EDGEfx's **Replace the Game's Own** puts a copy at the game's path, for example Overheat's burn | Changes that look everywhere the game plays it, not on one quickhack. Fine for a mod that restyles a game quickhack. EDGEfx does it already, so EDGEhack needs nothing |
+| **REDnode, on land** | H3c's **On land** already runs when the upload completes, once on each enemy that spread reaches (passed in the game). EDGEfx's app already plays any `.effect` path in the running game, and can stop it (passed in the game). The mod's REDnode package plays the chosen effect at the target from `onLand` | **Recommended.** Both halves have passed in the game, and the effect is a plain file the project packs |
+
+The cost of the recommended route: a mod with a visual needs REDnode in the player's game, as a mod with a script does. EDGEhack's own requirements do not change.
+
+### Who plays it
+
+EDGEfx's tests learned that an effect's handle is lost before REDnode's next call unless the game's own script operation (`PlayEffectDeviceOperation`) spawns the effect and keeps the handle. That should be written once, not copied into each mod.
+
+| Option | Verdict |
+|---|---|
+| **REDnode:** `target.playEffect(path, { attach, seconds })` in the `quickhacks` API, or a general `world.playEffect` | **Recommended.** One place keeps the handle, stops the effect when the package stops or a save loads, and serves any mod, EDGEfx's own app included. A `request` issue on REDnode after the spike |
+| EDGEhack's `main.mjs` carrying a copy of EDGEfx's app code | For the spike only |
+
+### What the modder sees
+
+The page already has a section called **Effects** (buffs and debuffs), so this one is called **Visuals**, to keep the two apart.
+
+| Where | What |
+|---|---|
+| **Visuals** on the page | An **On land** row: a dropdown of the project's EDGEfx effects (each `.effect` under the project's `source/archive`, read from the folder, as EDGEfx's Project view reads it), and **None**. Beside it: **Where** (on the target, following it; or at the spot it landed), **How long** (once; or as long as the hack's main effect lasts on that tier, a number the page already reads), and the tier it starts from (Common by default, as Feature lines do). **Open** opens it in EDGEfx, and **Play** plays it in the game without the hack, both through EDGEfx's own commands (`edgefx.openEffect` and `edgefx.play` take a project file, read in EDGEfx's source) |
+| **Project view** | Under the quickhack's row, a row for its visual ("On land: my_blue_fire"), which opens it in EDGEfx. The file is EDGEfx's: EDGEhack never writes, moves or removes it, as with other tools' files (#4) |
+| **EDGEfx's Project view** | EDGEhack adds **Play When a Quickhack Lands...** to its effect rows (`view == edgefx.project`), which asks for one of the project's quickhacks. This works as **Open in EDGEhack** works in REDcode's TweakDB view, with no change in EDGEfx |
+| Without EDGEfx | The dropdown still lists the project's `.effect` files; **Open** opens the file in REDcode; **Play** is hidden |
+
+### What is written
+
+| Part | What |
+|---|---|
+| The document | `visuals: [{ when: "land", effect, where: "target" \| "spot", length: "once" \| "hack", from? }]`, where `effect` is the file's game path in the project (`<mod>\fx\<name>.effect`, EDGEfx's path for a project). If the file is missing, a warning shows and nothing is written for that visual |
+| The package | `main.mjs` defines every quickhack of the project that has a script or a visual. `onLand` runs the modder's function first, if there is one, then plays the visual. The modder's script file stays theirs, unchanged |
+| Records | None. The `.effect` file goes into the mod's archive with the rest of the project when the project is packed (Pack and Play) |
+
+### The edges
+
+| Case | First version |
+|---|---|
+| **Devices** | REDnode's `quickhacks` API covers people only, and EDGEhack edits device hacks only after 0.1.0. The On land hook (`ScriptableDeviceAction.CompleteAction`) is one that device actions share, so it may reach devices too (unverified). Devices come with device editing |
+| **Try Live** | The visual shows after Pack and Play, as a script does. Later, if wanted: Try Live packs the effect and swaps it in, as EDGEfx's Try in Game does |
+| **Desk and Library** | A visual names a file in a project. On the Desk and in the Library the quickhack keeps the name. **Add to Project** warns if that project lacks the file. Later: the effect travels with the quickhack, by its Library id |
+| **Assistants** | `hack_edit` gets a `visual` change; EDGEfx's `fx_find` already finds the project's effects |
+| **While uploading** | Left out: REDnode has no hook for when an upload starts |
+
+### Steps
+
+| Step | What | Test |
+|---|---|---|
+| **H7.1 Spike** | A REDnode app (`Projects/EDGEhack_H7_spike`) on the game's Overheat, playing an effect made in EDGEfx from a test project: at the spot it landed; attached to the target (which slots enemies have is unverified); for the burn's length, then stopped; on each enemy spread reaches; on a human and a drone; and what happens when the target dies or a save loads | In the game, by the owner |
+| **H7.2 REDnode's `playEffect`** | A `request` issue on REDnode, in the shape the spike shows | REDnode's own test |
+| **H7.3 EDGEhack's Visuals** | The document, the section, the package, the Project view row, the entry in EDGEfx's view, and `hack_edit` | Hand test, then in the game: a new quickhack whose own EDGEfx effect plays on the enemy |
+
+### For the owner to decide
+
+| Question | Recommended |
+|---|---|
+| How it plays | Through REDnode's On land, so a mod with a visual needs REDnode |
+| Who keeps the play code | REDnode (`playEffect`), asked for after the spike |
+| The section's name | **Visuals**, since **Effects** already means buffs and debuffs on the page |
+| Which effects the dropdown offers | The project's only, at first. Desk, Library and game effects later |
+| When it plays | On land only, at first |
 
 ## In-game add-on: the Netrunner bench (proposed)
 
