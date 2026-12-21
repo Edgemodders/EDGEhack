@@ -13,11 +13,18 @@ import type { ProjectRef } from "./types";
 import { newerInLibrary, readLibraryRoot } from "./library";
 import { projectQuickhacks, sharedFiles, type ProjectFileRow, type ProjectQuickhack } from "./projectTree";
 import { textsFileFor } from "./projectFiles";
+import { docNames, noteItem } from "./deskView";
+import { Filter, filterEmptied, narrowBranch } from "./viewFilter";
+import { OpenRows, showState } from "./viewHeader";
 
 type Node =
-  | { kind: "doc"; entry: ProjectQuickhack; newer?: { from?: number; to: number }; twin?: boolean }
+  /** `files` and `whole`: the files the filter keeps, and whether that is all of them. */
+  | { kind: "doc"; entry: ProjectQuickhack; files: ProjectFileRow[]; whole: boolean; newer?: { from?: number; to: number }; twin?: boolean }
   | { kind: "file"; row: ProjectFileRow; parent: string }
-  | { kind: "shared"; files: ProjectFileRow[] };
+  | { kind: "shared"; files: ProjectFileRow[]; whole: boolean }
+  | { kind: "note"; text: string };
+
+const SHARED = "Shared files";
 
 export class ProjectView implements vscode.TreeDataProvider<Node> {
   private readonly changed = new vscode.EventEmitter<Node | undefined>();
@@ -29,10 +36,24 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
    * 30 s or more to start, and the view lists the quickhacks without waiting for it. */
   private texts: { dir: string; file?: string; asked: boolean } | undefined;
   private awaitingCatalog = false;
+  /** Narrows the view by a quickhack's name, its family, or the path of it or a file written for it (the EDGE rule of 2026-12-20). */
+  readonly filter = new Filter();
+  readonly rows = new OpenRows<Node>((n) => (n.kind === "doc" ? n.entry.file : n.kind === "shared" ? "shared" : undefined));
   view?: vscode.TreeView<Node>;
 
   constructor(private readonly hub: Hub) {
     hub.onDidRefresh(() => this.refresh());
+  }
+
+  setFilter(text: string): void {
+    this.filter.set(text);
+    void vscode.commands.executeCommand("setContext", "edgehack.filtering.project", this.filter.on);
+    this.changed.fire(undefined);
+  }
+
+  /** Part of each row's id, so the plain view's rows come back as the modder left them after a filter. */
+  private get stateKey(): string {
+    return this.filter.on ? `f:${this.filter.text}|` : "";
   }
 
   /** One refresh for a burst of changes, such as a save writing several files. */
@@ -81,8 +102,11 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
 
   async getChildren(node?: Node): Promise<Node[]> {
     const project = this.project;
-    if (!project) return [];
-    if (node?.kind === "doc") return node.entry.files.map((row) => ({ kind: "file", row, parent: node.entry.file }));
+    if (!project) {
+      showState(this.view, undefined, { shown: 0, of: 0 });
+      return [];
+    }
+    if (node?.kind === "doc") return node.files.map((row) => ({ kind: "file", row, parent: node.entry.file }));
     if (node?.kind === "shared") return node.files.map((row) => ({ kind: "file", row, parent: "shared" }));
     if (node) return [];
     const docs = projectQuickhacks(project);
@@ -98,16 +122,26 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
     // Two documents with the same name (a copy made by hand) are told apart by their file names.
     const names = new Map<string, number>();
     for (const d of docs) if (d.doc) names.set(d.doc.name ?? "", (names.get(d.doc.name ?? "") ?? 0) + 1);
-    const out: Node[] = docs.map((entry) => ({
-      kind: "doc",
-      entry,
-      newer: newer.get(path.resolve(entry.file).toLowerCase()),
-      twin: !!entry.doc && (names.get(entry.doc.name ?? "") ?? 0) > 1,
-    }));
+    const fileWords = (f: ProjectFileRow) => [f.label, f.rel];
+    const out: Node[] = [];
+    for (const entry of docs) {
+      const kept = narrowBranch(this.filter, [...docNames(this.hub, entry.doc), path.relative(project.dir, entry.file)], entry.files, fileWords);
+      if (!kept) continue;
+      out.push({
+        kind: "doc",
+        entry,
+        files: kept.children,
+        whole: kept.whole,
+        newer: newer.get(path.resolve(entry.file).toLowerCase()),
+        twin: !!entry.doc && (names.get(entry.doc.name ?? "") ?? 0) > 1,
+      });
+    }
+    showState(this.view, project.name, { filter: this.filter.on ? this.filter.text : undefined, shown: out.length, of: docs.length });
     // Empty, the view's welcome text says the project has no quickhack and where they are looked for.
     if (!docs.length) return out;
-    const shared = sharedFiles(project, this.textsFile(project));
-    if (shared.length) out.push({ kind: "shared", files: shared });
+    const shared = narrowBranch(this.filter, [SHARED], sharedFiles(project, this.textsFile(project)), fileWords);
+    if (shared?.children.length) out.push({ kind: "shared", files: shared.children, whole: shared.whole });
+    if (!out.length) return [{ kind: "note", text: filterEmptied(this.filter.text, "quickhack or file of the project") }];
     return out;
   }
 
@@ -140,9 +174,12 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
   }
 
   async getTreeItem(node: Node): Promise<vscode.TreeItem> {
+    const key = this.stateKey;
+    const { Expanded, Collapsed } = vscode.TreeItemCollapsibleState;
+    if (node.kind === "note") return noteItem(node.text);
     if (node.kind === "shared") {
-      const item = new vscode.TreeItem("Shared files", vscode.TreeItemCollapsibleState.Expanded);
-      item.id = "project-shared";
+      const item = new vscode.TreeItem(SHARED, this.filter.on ? Expanded : this.rows.state("shared", true));
+      item.id = `${key}project-shared`;
       item.description = `${node.files.length}`;
       item.tooltip = "Files every quickhack of the project shares: the texts, the script new quickhacks need, the mod's REDnode package";
       item.iconPath = new vscode.ThemeIcon("files");
@@ -151,7 +188,7 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
     if (node.kind === "file") {
       const r = node.row;
       const item = new vscode.TreeItem(r.label, vscode.TreeItemCollapsibleState.None);
-      item.id = `project-file:${node.parent}:${r.file}`;
+      item.id = `${key}project-file:${node.parent}:${r.file}`;
       item.description = r.rel;
       item.tooltip = `${r.label}\n${r.file}`;
       item.resourceUri = vscode.Uri.file(r.file);
@@ -164,7 +201,7 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
     }
     // Listed at once: names and icons come with the game's catalog, which waits for REDbridge (its start and
     // TweakDB, 15 s or more), and the view lists again when it is loaded.
-    const item = await docTreeItem(this.hub, node.entry, "project-doc:", "edgehack.doc", false);
+    const item = await docTreeItem(this.hub, node.entry, `${key}project-doc:`, "edgehack.doc", false);
     if (!this.hub.catalogNow && !this.awaitingCatalog) {
       this.awaitingCatalog = true;
       this.hub.catalog().then(
@@ -172,7 +209,8 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
         () => undefined,
       ).finally(() => (this.awaitingCatalog = false));
     }
-    if (node.entry.files.length) item.collapsibleState = vscode.TreeItemCollapsibleState.Collapsed;
+    // A quickhack the filter kept for some of its files opens, so the files it kept are seen.
+    if (node.files.length) item.collapsibleState = this.filter.on ? (node.whole ? Collapsed : Expanded) : this.rows.state(node.entry.file, false);
     if (node.twin) item.description = `${item.description ?? ""} · ${path.basename(node.entry.file)}`;
     if (node.newer) {
       item.description = `${item.description ?? ""} · newer in the Library (v${node.newer.to})`;

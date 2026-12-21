@@ -2,7 +2,7 @@
   "name": "edgehack",
   "displayName": "EDGEhack: Cyberpunk 2077 Game Mod Editor",
   "description": "A mod editor for the video game Cyberpunk 2077. Edit the game's quickhacks, the in-game abilities the player's character uses in the story: their names, icons, costs and effects. Writes game mod files (TweakXL). A game modding tool, not a security or hacking tool.",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -132,8 +132,20 @@
         "category": "EDGEhack"
       },
       {
+        "command": "edgehack.quickhacks.search",
+        "title": "Search...",
+        "category": "EDGEhack",
+        "icon": "$(search)"
+      },
+      {
+        "command": "edgehack.quickhacks.clearSearch",
+        "title": "Clear the Search",
+        "category": "EDGEhack",
+        "icon": "$(search-stop)"
+      },
+      {
         "command": "edgehack.quickhacks.filter",
-        "title": "Filter",
+        "title": "Filter...",
         "category": "EDGEhack",
         "icon": "$(filter)"
       },
@@ -141,7 +153,43 @@
         "command": "edgehack.quickhacks.clearFilter",
         "title": "Clear the Filter",
         "category": "EDGEhack",
-        "icon": "$(clear-all)"
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "edgehack.desk.filter",
+        "title": "Filter...",
+        "category": "EDGEhack",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgehack.desk.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEhack",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "edgehack.project.filter",
+        "title": "Filter...",
+        "category": "EDGEhack",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgehack.project.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEhack",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "edgehack.library.filter",
+        "title": "Filter...",
+        "category": "EDGEhack",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgehack.library.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEhack",
+        "icon": "$(filter-filled)"
       },
       {
         "command": "edgehack.quickhacks.refresh",
@@ -329,14 +377,54 @@
           "group": "navigation@1"
         },
         {
+          "command": "edgehack.quickhacks.search",
+          "when": "view == edgehack.quickhacks",
+          "group": "navigation@0.5"
+        },
+        {
+          "command": "edgehack.quickhacks.clearSearch",
+          "when": "view == edgehack.quickhacks && edgehack.searching.quickhacks",
+          "group": "navigation@0.6"
+        },
+        {
           "command": "edgehack.quickhacks.filter",
-          "when": "view == edgehack.quickhacks && !edgehack.quickhacksFiltered",
-          "group": "navigation@1"
+          "when": "view == edgehack.quickhacks",
+          "group": "navigation@0.7"
         },
         {
           "command": "edgehack.quickhacks.clearFilter",
-          "when": "view == edgehack.quickhacks && edgehack.quickhacksFiltered",
-          "group": "navigation@1"
+          "when": "view == edgehack.quickhacks && edgehack.filtering.quickhacks",
+          "group": "navigation@0.8"
+        },
+        {
+          "command": "edgehack.desk.filter",
+          "when": "view == edgehack.desk",
+          "group": "navigation@0.7"
+        },
+        {
+          "command": "edgehack.desk.clearFilter",
+          "when": "view == edgehack.desk && edgehack.filtering.desk",
+          "group": "navigation@0.8"
+        },
+        {
+          "command": "edgehack.project.filter",
+          "when": "view == edgehack.project",
+          "group": "navigation@0.7"
+        },
+        {
+          "command": "edgehack.project.clearFilter",
+          "when": "view == edgehack.project && edgehack.filtering.project",
+          "group": "navigation@0.8"
+        },
+        {
+          "command": "edgehack.library.filter",
+          "when": "view == edgehack.library",
+          "group": "navigation@0.7"
+        },
+        {
+          "command": "edgehack.library.clearFilter",
+          "when": "view == edgehack.library && edgehack.filtering.library",
+          "group": "navigation@0.8"
         },
         {
           "command": "edgehack.quickhacks.refresh",
@@ -515,8 +603,40 @@
           "when": "false"
         },
         {
+          "command": "edgehack.quickhacks.clearSearch",
+          "when": "edgehack.searching.quickhacks"
+        },
+        {
+          "command": "edgehack.quickhacks.filter",
+          "when": "false"
+        },
+        {
           "command": "edgehack.quickhacks.clearFilter",
-          "when": "edgehack.quickhacksFiltered"
+          "when": "false"
+        },
+        {
+          "command": "edgehack.desk.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgehack.desk.clearFilter",
+          "when": "false"
+        },
+        {
+          "command": "edgehack.project.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgehack.project.clearFilter",
+          "when": "false"
+        },
+        {
+          "command": "edgehack.library.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgehack.library.clearFilter",
+          "when": "false"
         },
         {
           "command": "edgehack.editQuickhack",

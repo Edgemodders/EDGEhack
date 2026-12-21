@@ -11,9 +11,17 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+**New**
+
+- **Search...** in the Quickhacks view: loose words, parts of names or what a quickhack does ("fire", "blind", "shock" find the hacks that burn, blind or shock), in its texts and effects as well as its names. Its hits stay in the view until **Clear the Search**.
+- **Filter...** on the Desk, the Project and the Library, as the Quickhacks view had: it keeps the rows with every word as typed in their name or path, adds none, and stays until **Clear the Filter**.
+
 **Changed**
 
 - Buttons answer as in EDGEfx: yellow when pointed at, a short flash on each click, flat (the EDGE tools' shared `media/buttons.css`).
+- Search and Filter work the same in every EDGE tool's side bar: a line above the rows says what each one keeps and how many, and a list either one empties says which. Clearing one keeps the other.
+- The Quickhacks view's Filter narrows a quickhack to the tiers it keeps ("lvl4" shows only the Lvl4 tiers), and its funnel stays on the title bar so a filter can be changed without clearing it.
+- Folders and quickhacks you opened in a view are open again after a filter or a search is cleared.
 
 ## 0.1.5 (2026-12-17)
 

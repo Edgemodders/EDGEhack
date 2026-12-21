@@ -7,8 +7,11 @@ import * as vscode from "vscode";
 import type { Hub } from "./hub";
 import { itemOfFile, libraryConfigFile, libraryItems, readLibraryRoot, type LibraryItem } from "./library";
 import { docTreeItem } from "./quickhacksView";
+import { docNames, noteItem } from "./deskView";
+import { Filter, filterEmptied } from "./viewFilter";
+import { OpenRows, showState } from "./viewHeader";
 
-type Node = { kind: "folder"; rel: string } | { kind: "item"; item: LibraryItem };
+type Node = { kind: "folder"; rel: string } | { kind: "item"; item: LibraryItem } | { kind: "note"; text: string };
 
 export class LibraryView implements vscode.TreeDataProvider<Node> {
   private readonly changed = new vscode.EventEmitter<Node | undefined>();
@@ -16,6 +19,10 @@ export class LibraryView implements vscode.TreeDataProvider<Node> {
   private items: LibraryItem[] = [];
   private watcher: vscode.FileSystemWatcher | undefined;
   private watchedRoot: string | undefined;
+  /** Narrows the Library by a quickhack's name, its family, its file or its folder (the EDGE rule of 2026-12-20). */
+  readonly filter = new Filter();
+  readonly rows = new OpenRows<Node>((n) => (n.kind === "folder" ? n.rel : undefined));
+  view?: vscode.TreeView<Node>;
 
   constructor(private readonly hub: Hub) {
     hub.onDidRefresh(() => this.refresh());
@@ -24,6 +31,16 @@ export class LibraryView implements vscode.TreeDataProvider<Node> {
   refresh(): void {
     this.follow();
     this.changed.fire(undefined);
+  }
+
+  setFilter(text: string): void {
+    this.filter.set(text);
+    void vscode.commands.executeCommand("setContext", "edgehack.filtering.library", this.filter.on);
+    this.refresh();
+  }
+
+  private keeps(i: LibraryItem): boolean {
+    return this.filter.keeps(i.asset.name, ...docNames(this.hub, i.doc), i.file, i.place);
   }
 
   /** Follows the root's file, so a root set by any EDGE tool shows here, and the root's quickhacks. */
@@ -58,33 +75,45 @@ export class LibraryView implements vscode.TreeDataProvider<Node> {
 
   getChildren(node?: Node): Node[] {
     const root = readLibraryRoot();
-    if (!root) return [];
+    if (!root) {
+      showState(this.view, undefined, { shown: 0, of: 0 });
+      return [];
+    }
     if (!node) this.items = libraryItems(root);
-    if (node?.kind === "item") return [];
+    if (node && node.kind !== "folder") return [];
+    // Only the quickhacks the filter keeps, and the folders on the way to them.
+    const kept = this.items.filter((i) => this.keeps(i));
+    if (!node) {
+      showState(this.view, undefined, { filter: this.filter.on ? this.filter.text : undefined, shown: kept.length, of: this.items.length });
+      if (this.items.length && !kept.length) return [{ kind: "note", text: filterEmptied(this.filter.text, "quickhack in the Library") }];
+    }
     const at = node?.kind === "folder" ? node.rel : "";
     const under = (place: string) => at === "" || place === at || place.startsWith(`${at}/`);
     const folders = new Set<string>();
-    for (const i of this.items) {
+    for (const i of kept) {
       if (!under(i.place) || i.place === at) continue;
       const rest = at ? i.place.slice(at.length + 1) : i.place;
       folders.add(at ? `${at}/${rest.split("/")[0]}` : rest.split("/")[0]);
     }
     return [
       ...[...folders].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })).map((rel): Node => ({ kind: "folder", rel })),
-      ...this.items.filter((i) => i.place === at).map((item): Node => ({ kind: "item", item })),
+      ...kept.filter((i) => i.place === at).map((item): Node => ({ kind: "item", item })),
     ];
   }
 
   async getTreeItem(node: Node): Promise<vscode.TreeItem> {
+    if (node.kind === "note") return noteItem(node.text);
+    // Each filter's rows have ids of their own, so the plain view's folders come back as the modder left them.
+    const key = this.filter.on ? `f:${this.filter.text}|` : "";
     if (node.kind === "folder") {
-      const item = new vscode.TreeItem(node.rel.split("/").pop()!, vscode.TreeItemCollapsibleState.Expanded);
-      item.id = `lib-folder:${node.rel}`;
+      const item = new vscode.TreeItem(node.rel.split("/").pop()!, this.filter.on ? vscode.TreeItemCollapsibleState.Expanded : this.rows.state(node.rel, true));
+      item.id = `${key}lib-folder:${node.rel}`;
       item.iconPath = vscode.ThemeIcon.Folder;
       item.contextValue = "edgehack.libraryFolder";
       return item;
     }
     const { item: lib } = node;
-    const row = await docTreeItem(this.hub, { file: lib.file, doc: lib.doc, error: lib.error }, "lib:", "edgehack.library");
+    const row = await docTreeItem(this.hub, { file: lib.file, doc: lib.doc, error: lib.error }, `${key}lib:`, "edgehack.library");
     if (lib.doc) {
       row.label = lib.asset.name || (typeof row.label === "string" ? row.label : lib.doc.family);
       row.description = `${row.description ?? ""} · v${lib.asset.version}`;

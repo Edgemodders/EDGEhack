@@ -19,6 +19,7 @@ import { bridge, redcode } from "./redcode";
 import { clearOpenAIKey, initKeys, setOpenAIKey, watchKeys } from "./openaiKey";
 import { connectAssistant, installServer, registerWithEditor } from "./mcp";
 import { registerWiki } from "./wiki";
+import { askFilter } from "./viewHeader";
 import * as path from "node:path";
 
 /** An empty tree, so a view shows its welcome text until its phase fills it. */
@@ -38,6 +39,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const editor = new QuickhackEditor(hub);
   const desk = new DeskView(hub);
   const deskTree = vscode.window.createTreeView("edgehack.desk", { treeDataProvider: desk });
+  desk.view = deskTree;
   editor.onDeskChanged = () => desk.refresh();
   // The Project view (2026-12-07): the open REDcode project's quickhacks and their files.
   const projectView = new ProjectView(hub);
@@ -46,6 +48,10 @@ export function activate(context: vscode.ExtensionContext): void {
   void projectView.watch().then((d) => context.subscriptions.push(d), (e: unknown) => log.appendLine(`Project: not watched: ${e instanceof Error ? e.message : String(e)}`));
   // The EDGE Library (H5): its view, and its commands in libraryCommands.ts.
   const library = new LibraryView(hub);
+  const libraryTree = vscode.window.createTreeView("edgehack.library", { treeDataProvider: library });
+  library.view = libraryTree;
+  // Each view keeps the rows the modder opened, which VS Code forgets once a filter or a search hides them.
+  context.subscriptions.push(quickhacks.rows.follow(view), projectView.rows.follow(projectTree), library.rows.follow(libraryTree));
   // A Library item's new version marks the project's copy as newer.
   context.subscriptions.push(library.onDidChangeTreeData(() => projectView.refresh()));
   void desk.watch().then((d) => context.subscriptions.push(d), (e: unknown) => log.appendLine(`Desk: not watched: ${e instanceof Error ? e.message : String(e)}`));
@@ -212,7 +218,7 @@ export function activate(context: vscode.ExtensionContext): void {
         return false;
       }
     }),
-    vscode.window.createTreeView("edgehack.library", { treeDataProvider: library }),
+    libraryTree,
     library.watch(),
     ...registerLibrary(context, hub, editor, desk, library),
     vscode.commands.registerCommand("edgehack.openQuickhack", open),
@@ -239,11 +245,31 @@ export function activate(context: vscode.ExtensionContext): void {
         return undefined;
       }
     }),
-    vscode.commands.registerCommand("edgehack.quickhacks.filter", async () => {
-      const text = await vscode.window.showInputBox({ title: "Filter Quickhacks", prompt: "Words in a quickhack's name, category or records", placeHolder: "overheat, control, Lvl4, camera" });
-      if (text !== undefined) quickhacks.setFilter(text);
+    // Search decides what is in the Quickhacks view; Filter narrows what each view shows (the EDGE rule of
+    // 2026-12-20, src/viewFilter.ts). A text given as an argument skips the box, for the smoke test.
+    vscode.commands.registerCommand("edgehack.quickhacks.search", async (given?: unknown) => {
+      const text = typeof given === "string" ? given : await vscode.window.showInputBox({
+        title: "Search Quickhacks",
+        prompt: "Loose words, parts of names or what a quickhack does, such as fire, blind or shock: each must begin a word of its names, texts or effects. Empty clears it.",
+        value: quickhacks.searchText,
+      });
+      if (text !== undefined) quickhacks.setSearch(text);
     }),
-    vscode.commands.registerCommand("edgehack.quickhacks.clearFilter", () => quickhacks.setFilter("")),
+    vscode.commands.registerCommand("edgehack.quickhacks.clearSearch", () => quickhacks.setSearch("")),
+    ...(
+      [
+        ["quickhacks", "Quickhacks", quickhacks],
+        ["desk", "the Desk", desk],
+        ["project", "the Project", projectView],
+        ["library", "the Library", library],
+      ] as const
+    ).flatMap(([id, where, v]) => [
+      vscode.commands.registerCommand(`edgehack.${id}.filter`, async (given?: unknown) => {
+        const text = typeof given === "string" ? given : await askFilter(where, v.filter.text);
+        if (text !== undefined) v.setFilter(text);
+      }),
+      vscode.commands.registerCommand(`edgehack.${id}.clearFilter`, () => v.setFilter("")),
+    ]),
     vscode.commands.registerCommand("edgehack.quickhacks.refresh", () => hub.refresh()),
     vscode.commands.registerCommand("edgehack.openInREDcode", (node: unknown) => {
       const record = QuickhacksView.recordOf(node as never);

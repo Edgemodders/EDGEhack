@@ -7,13 +7,19 @@ import * as vscode from "vscode";
 import type { Hub } from "./hub";
 import { DeskItem, deskItems, deskRoot } from "./desk";
 import type { ProjectDoc } from "./projectDocs";
+import type { QuickhackDoc } from "./document";
 import { docTreeItem } from "./quickhacksView";
+import { Filter, filterEmptied } from "./viewFilter";
+import { showState } from "./viewHeader";
 
-type Node = { kind: "desk"; item: DeskItem };
+type Node = { kind: "desk"; item: DeskItem } | { kind: "note"; text: string };
 
 export class DeskView implements vscode.TreeDataProvider<Node> {
   private readonly changed = new vscode.EventEmitter<Node | undefined>();
   readonly onDidChangeTreeData = this.changed.event;
+  /** Narrows the Desk by a quickhack's name, the family it is from, or its file (the EDGE rule of 2026-12-20). */
+  readonly filter = new Filter();
+  view?: vscode.TreeView<Node>;
 
   constructor(private readonly hub: Hub) {
     hub.onDidRefresh(() => this.refresh());
@@ -21,6 +27,12 @@ export class DeskView implements vscode.TreeDataProvider<Node> {
 
   refresh(): void {
     this.changed.fire(undefined);
+  }
+
+  setFilter(text: string): void {
+    this.filter.set(text);
+    void vscode.commands.executeCommand("setContext", "edgehack.filtering.desk", this.filter.on);
+    this.refresh();
   }
 
   /** Follows the Desk's folder. */
@@ -36,11 +48,17 @@ export class DeskView implements vscode.TreeDataProvider<Node> {
   }
 
   getChildren(node?: Node): Node[] {
-    // Empty, the view shows its welcome text.
-    return node ? [] : deskItems().map((item) => ({ kind: "desk", item }));
+    if (node) return [];
+    const items = deskItems();
+    const kept = items.filter((i) => this.filter.keeps(...docNames(this.hub, i.doc), i.file));
+    showState(this.view, undefined, { filter: this.filter.on ? this.filter.text : undefined, shown: kept.length, of: items.length });
+    // A Desk the filter emptied says so; an empty Desk shows its welcome text.
+    if (items.length && !kept.length) return [{ kind: "note", text: filterEmptied(this.filter.text, "quickhack on the Desk") }];
+    return kept.map((item) => ({ kind: "desk", item }));
   }
 
   async getTreeItem(node: Node): Promise<vscode.TreeItem> {
+    if (node.kind === "note") return noteItem(node.text);
     const item = await docTreeItem(this.hub, node.item, "desk:", "edgehack.desk");
     item.tooltip = `${item.tooltip ?? ""}\nOn the Desk: no mod files until it goes into a project.`;
     return item;
@@ -63,4 +81,18 @@ export class DeskView implements vscode.TreeDataProvider<Node> {
     if (!file) return undefined;
     return deskItems().find((i) => path.resolve(i.file) === path.resolve(file));
   }
+}
+
+/** A document's names for the filter: its own, its family's key, and the family's name as the row shows it once the catalog is read. */
+export function docNames(hub: Hub, doc: QuickhackDoc | undefined): (string | undefined)[] {
+  if (!doc) return [];
+  return [doc.name, doc.family, hub.catalogNow?.families.find((f) => f.key === doc.family)?.name];
+}
+
+/** The row a view shows where the filter left it empty, with the funnel's icon. */
+export function noteItem(text: string): vscode.TreeItem {
+  const item = new vscode.TreeItem(text, vscode.TreeItemCollapsibleState.None);
+  item.tooltip = text;
+  item.iconPath = new vscode.ThemeIcon("filter");
+  return item;
 }

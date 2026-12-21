@@ -6,7 +6,7 @@ title: Tests
 
 Every test run on EDGEhack: how to run it again, what to expect, and what it showed. Each phase ends with a hand test by the owner ([design, "Phases"](design.html#phases)); new tests are added here when they are first run, and their later runs' results too.
 
-Last updated 2026-12-07.
+Last updated 2026-12-21.
 
 A step whose result is something to look at (the owner's rule, 2026-12-07) says **Look:** with one yes or no question. When EDGEweb's session runs a test by script, it takes a picture at that step and the owner answers the question on the night's results page; the answer is recorded here in the owner's words.
 
@@ -21,6 +21,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H2c Edit](#h2c-edit) | By hand, then in the game | H2 | 2026-11-05 | Pass, Parts A and B (EDGEhack 0.0.4). The Hacking tab's upload and duration differ from the inventory's: the game's own doing |
 | [H3.1 and H3c.1 Spikes](#h31-and-h3c1-spikes) | By hand, in the game | H3, H3c | 2026-12-04 | Pass, all steps, on game 2.5: a new quickhack beside Overheat, both functions, a status effect from a function, and On land for an enemy the hack spread to |
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
+| [Search and Filter](#search-and-filter) | By script in an editor (EDGEweb's), the Quickhacks view with the game's TweakDB | The EDGE views' rule | 2026-12-21 | Built (EDGEhack 0.1.6); unit tests pass (208); not run |
 | [The wiki from each view (#6)](#the-wiki-from-each-view-6) | By hand in VS Code, no game; its pages checked by script | EDGEhack #6 | 2026-12-14 | **Passed** 2026-12-14 by EDGEweb's script (EDGEhack 0.1.5 in a scratch EDGEkit profile), all 8 steps. `npm run check:wiki` passed, 17 of 17 |
 | [Project view](#project-view) | By script in an editor, no game | EDGE Project views | 2026-12-12 | **Passed** (EDGEhack 0.1.4, f9f7c42 and b0868a4): every step as expected by script on the fixed build; the owner answered step 6's Look "Yes" on 2026-12-12 |
 | [Shared keys (#3)](#shared-keys-3) | By hand, F5 with REDcode main and REDbridge 0.18.0, an OpenAI key | K4d | 2026-11-22 | **Pass**, all 5 steps and 2b (owner) |
@@ -55,6 +56,43 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 
 ## Waiting for a hand test
 
+- [Search and Filter](#search-and-filter): built 2026-12-21 in EDGEhack 0.1.6, not run.
+
+## Search and Filter
+
+EDGEhack 0.1.6, in VS Code; the Quickhacks view needs REDbridge and the game's TweakDB. The EDGE tools' rule for their side bar views (the owner's word, 2026-12-20; EDGEweb's CLAUDE.md, Conventions, "Search and Filter"): **Search decides what is in the view; Filter narrows whatever the view shows.** Only the Quickhacks view has a Search, since only there is something beyond names to search (each quickhack's texts and effects). Every view has a Filter. The logic is `src/viewFilter.ts` (unit tests in `test/viewFilter.test.ts`, 9, one of them holding package.json to the rule); the views use `src/viewHeader.ts` for the header, the line above the rows and the rows kept open.
+
+| View | Before (0.1.5) | Now (0.1.6) |
+|---|---|---|
+| Quickhacks | **Filter** (no "..."), which turned into **Clear the Filter** while on; its mark in the header only; a filter matching a record name kept every tier of a family | **Search...** and **Filter...**, each with its Clear beside it while on; the funnel stays; a family keeps only the tiers the filter matches |
+| Desk | No Filter, no Search | **Filter...** |
+| Project | No Filter, no Search | **Filter...**: a quickhack kept by its own name with all its files, or opened with only the files the filter keeps |
+| Library | No Filter, no Search | **Filter...**: the quickhacks it keeps and the folders on the way to them |
+
+**Build:** in the EDGEhack repo, `npm install`, `npm run build`, then F5 with **Run EDGEhack**, or `npm run package` for `edgehack-0.1.6.vsix`. **The window needs:** REDcode with REDbridge and the game (for the Quickhacks view; the counts below are game 2.5's: 18 families, 63 device and 4 vehicle hacks, 85 in all); a scratch REDcode project with two quickhacks made by Clone and Modify (one from Overheat, one from Reboot Optics); two quickhacks on the Desk; a Library with a folder `Fire` holding one quickhack and one quickhack at its top.
+
+| # | Do | Should see |
+|---|---|---|
+| 1 | Point at each view's title bar | Quickhacks: a magnifier (**Search...**), a funnel (**Filter...**), Refresh, the book. Desk, Project and Library: a funnel (**Filter...**) among their buttons, and no magnifier. No button says Find. No Clear button yet |
+| 2 | In Quickhacks, fold **Covert Hack** and open **Overheat**. Then **Filter...**, type `lvl4`, Enter | Every family that has a Lvl4 record stays, each open, showing only its tiers whose record holds `lvl4` (Legendary and Legendary++), described "2 of 6 tiers" or the like. The header says `filter`; the line above the rows says `Filter "lvl4": <n> of 85`. The funnel is still there, with **Clear the Filter** (a filled funnel) beside it |
+| 3 | **Filter...** again | The box opens holding `lvl4`. Replace it with `optics reboot`, Enter: only Reboot Optics, folded, with all its tiers ("<n> tiers") |
+| 4 | **Filter...**, `zzzz` | One row with a funnel icon: `No quickhack has every word of "zzzz" in its name or path. Clear the Filter to see them all again.` The line above says `Filter "zzzz": 0 of 85` |
+| 5 | **Clear the Filter** | The whole tree is back with **Covert Hack** still folded and **Overheat** still open, as left in step 2. No line above the rows; the header is empty; no Clear button |
+| 6 | **Search...**, `fire` | The first time, "Reading the quickhacks for the search" in the view, a few seconds. Then the quickhacks that burn (Overheat among them), though "fire" is in none of their names. The header says `search`; the line above says `Search "fire": <n> found`; **Clear the Search** (a magnifier with a slash) beside the magnifier |
+| 7 | With the search on, **Filter...**, `rare` | Only the Rare tiers of the search's hits. The header says `search · filter`; the line above says `Search "fire": <n> found · Filter "rare": <k> of <n>` |
+| 8 | **Clear the Search** | The filter stays: every quickhack, narrowed to its Rare tiers; the line above says `Filter "rare": <m> of 85` |
+| 9 | **Search...**, `zzzz` | One row with a magnifier icon: `The search for "zzzz" found nothing. Search with other words, or Clear the Search.` Then **Clear the Search** and **Clear the Filter** |
+| 10 | Command palette, type `EDGEhack: ` | **EDGEhack: Search...** is listed; **EDGEhack: Clear the Search** only while a search is on; no Filter or Clear the Filter entries (each view's is on its title bar) |
+| 11 | Desk: **Filter...** with part of one Desk quickhack's name; then `zzzz` | First, only that quickhack, with `Filter "<words>": 1 of 2` above it. Then a row `No quickhack on the Desk has every word of "zzzz"...`, not the empty Desk's welcome text. **Clear the Filter**: both back |
+| 12 | Project: open the Overheat quickhack's row. **Filter...** `tweakxl`; then `reboot`; then `texts`; then **Clear the Filter** | `tweakxl`: both quickhacks open, each showing only **TweakXL records**; no Shared files. `reboot`: only the Reboot Optics quickhack, folded, all its files. `texts`: only **Shared files**, open, with **Texts (onscreens)**. The header keeps the project's name before `filter`. After Clear: the Overheat row open again, the other folded, as before |
+| 13 | Library: fold **Fire**. **Filter...** `fire`; then the name of the quickhack at the top; then `zzzz`; then **Clear the Filter** | `fire`: the folder open with everything in it. The top one's name: only it. `zzzz`: a row `No quickhack in the Library has every word...`. After Clear: **Fire** folded, as left |
+| 14 | With a search and a filter on in Quickhacks, look at the line above the rows and the header | **Look:** do the line above the rows and the short header say plainly what the search and the filter each keep? |
+
+### Results
+
+| Run | Result |
+|---|---|
+| 2026-12-21, by Claude: the build | Type check, build and unit tests pass (208, 9 new). The smoke test was not run: the owner's game folder lost its files on the night of 2026-12-20 (EDGEweb's notice), and the Quickhacks view and the smoke test read the game's TweakDB. The hand steps above are not run yet |
 
 ## The wiki from each view (#6)
 
