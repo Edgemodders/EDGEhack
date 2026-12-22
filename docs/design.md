@@ -253,7 +253,7 @@ Each phase ends with a hand test by the owner (and an in-game test where marked)
 | **H4 Try Live and MCP** | Try Live through REDnode (after its spike and REDnode's editor channel work); the MCP server, running without VS Code, and Connect an Assistant, with tools for scripts and packing; EDGEchat's plugin and REDnode's attached servers as its two routes (see [MCP tools](#mcp-tools)) | Hand test and in-game test, with REDagent making a quickhack in the game |
 | **H5 Library** | Add to Library and the Library view (after EDGEbuilder agrees the `quickhack` kind) | Hand test |
 | **H6 First release** | 0.1.0 on the Marketplace, Open VSX, GitHub and Nexus Mods; the player guide; the README rule; the Nexus page. The owner chose on 2026-11-08 to release only after every phase above, as planned | The release gate: every hand test passed |
-| **H7 Visuals from EDGEfx** | Proposed on 2026-12-20, not agreed: an effect made in EDGEfx plays when the quickhack lands, through H3c's On land (see [H7 Visuals from EDGEfx: proposed](#h7-visuals-from-edgefx-proposed)) | Spike in the game, then a hand test and in the game |
+| **H7 Visuals from EDGEfx** | Proposed on 2026-12-20, agreed by the owner on 2026-12-21: an effect made in EDGEfx plays when the quickhack lands, through H3c's On land (see [H7 Visuals from EDGEfx: agreed](#h7-visuals-from-edgefx-agreed)). The spike first, once the game folder is restored | Spike in the game, then a hand test and in the game |
 
 Device and vehicle quickhacks are read in H1 and edited after H3, once the people's ones work.
 
@@ -921,9 +921,9 @@ Written on 2026-11-11 after H5 passed. **Agreed with the owner on 2026-11-11**, 
 | The Nexus page's files | The Nexus zip only (the vsix inside, with install steps), as EDGEdeck's and EDGEwave's pages have; Mod Manager Download off, since it is a VS Code extension |
 | Version | 0.1.0, still marked preview on the Marketplace (`"preview": true`), since the phases are done but the tool is new |
 
-## H7 Visuals from EDGEfx: proposed
+## H7 Visuals from EDGEfx: agreed
 
-Asked for by the owner on 2026-12-20: an effect a modder made in EDGEfx plays when their quickhack lands on an enemy or a device. Written the same day for the owner to agree; nothing here has run in the game.
+Asked for by the owner on 2026-12-20: an effect a modder made in EDGEfx plays when their quickhack lands on an enemy or a device. Written the same day for the owner to agree. **Agreed with the owner on 2026-12-21**, with the recommendation in each row of "For the owner to decide" below as the decision, and the spike (H7.1) first, once the owner's game folder is restored (it lost its files on 2026-12-20). Nothing here has run in the game.
 
 ### How the game shows a quickhack's look
 
@@ -984,6 +984,8 @@ The page already has a section called **Effects** (buffs and debuffs), so this o
 | **H7.3 EDGEhack's Visuals** | The document, the section, the package, the Project view row, the entry in EDGEfx's view, and `hack_edit` | Hand test, then in the game: a new quickhack whose own EDGEfx effect plays on the enemy |
 
 ### For the owner to decide
+
+Decided by the owner on 2026-12-21: the recommendation in every row.
 
 | Question | Recommended |
 |---|---|
