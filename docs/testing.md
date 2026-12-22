@@ -21,6 +21,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H2c Edit](#h2c-edit) | By hand, then in the game | H2 | 2026-11-05 | Pass, Parts A and B (EDGEhack 0.0.4). The Hacking tab's upload and duration differ from the inventory's: the game's own doing |
 | [H3.1 and H3c.1 Spikes](#h31-and-h3c1-spikes) | By hand, in the game | H3, H3c | 2026-12-04 | Pass, all steps, on game 2.5: a new quickhack beside Overheat, both functions, a status effect from a function, and On land for an enemy the hack spread to |
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
+| [H7.1 Visuals spike](#h71-visuals-spike) | By hand, in the game, with a REDnode app | H7 | 2026-12-21 | Written; checked outside the game against a stand-in REDnode; not run in the game (waits on the game folder's repair) |
 | [Search and Filter](#search-and-filter) | By script in an editor (EDGEweb's), the Quickhacks view with the game's TweakDB | The EDGE views' rule | 2026-12-21 | Built (EDGEhack 0.1.6); unit tests pass (208); not run |
 | [The wiki from each view (#6)](#the-wiki-from-each-view-6) | By hand in VS Code, no game; its pages checked by script | EDGEhack #6 | 2026-12-14 | **Passed** 2026-12-14 by EDGEweb's script (EDGEhack 0.1.5 in a scratch EDGEkit profile), all 8 steps. `npm run check:wiki` passed, 17 of 17 |
 | [Project view](#project-view) | By script in an editor, no game | EDGE Project views | 2026-12-12 | **Passed** (EDGEhack 0.1.4, f9f7c42 and b0868a4): every step as expected by script on the fixed build; the owner answered step 6's Look "Yes" on 2026-12-12 |
@@ -58,6 +59,44 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 
 - [Search and Filter](#search-and-filter): built 2026-12-21 in EDGEhack 0.1.6, not run.
 - [Button states](#button-states): EDGEfx's newer file and the three fixes from EDGEweb's run, 2026-12-21, not run again.
+- [H7.1 Visuals spike](#h71-visuals-spike): written 2026-12-21, waits on the game folder's repair.
+
+## H7.1 Visuals spike
+
+In the game, no EDGEhack needed. The app **EDGEhack visuals spike** 0.1.0 (`E:\Modding\Cyberpunk 2077\Projects\EDGEhack_H7_spike\red4ext\plugins\REDnode\apps\edgehack-visuals-spike`) plays an effect each time the game's Overheat lands on a person, through REDnode's `quickhacks.define` and `onLand` and the game's own "play effect" operation, as EDGEfx's app plays one. It answers what the **Visuals** section should offer ([design, "H7 Visuals from EDGEfx: agreed"](design.html#h7-visuals-from-edgefx-agreed)):
+
+| Question | Steps |
+|---|---|
+| Does an effect play where the hack landed, as the upload completes? | 3 |
+| Can it be attached to a person, and to which slot? | 4 |
+| Does the app moving it with the person look right, if attaching does not work? | 5 |
+| Can it end when the hack's effect (the burn) ends, or after a set time? | 6, 7 |
+| What does a death do to it? | 8 |
+| The same on a machine? | 9 |
+| One for each person a spread reaches? | 10 |
+| Is anything left after a save loads? | 11 |
+
+The effect is by default `edgefx\try\playing.effect`: EDGEfx's **Play Live** puts the effect it tries there, so any effect made in EDGEfx can be used with no packing. Nothing is written to a file; what the app spawns goes when it stops.
+
+**Before:** the game folder restored (Steam's verify, then EDGEdeck's Deploy: it lost its files on 2026-12-20), REDnode 0.78.1 or later with Codeware 1.14 or later, EDGEfx's app installed in the game (EDGEfx's **Install App**) and allowed to swap archives. Add `E:\Modding\Cyberpunk 2077\Projects\EDGEhack_H7_spike\red4ext\plugins\REDnode\apps` to REDnode's **Development folders** (F10, the gear, **Developer mode** on), so nothing goes into the game folder. Overheat (any tier) in V's cyberdeck; a save near enemies, people and at least one drone or mech. No other package may define Overheat's functions (a project's REDnode package with a script on a change to Overheat would): the log says so if one does.
+
+| # | Do | Should see |
+|---|---|---|
+| 0 | REDnode's **Test timer**: **Start** | |
+| 1 | In VS Code, open your effect in EDGEfx (or a copy of `lib_fire_medium` on its Desk), press **Play Live**, then **Stop** there. **Mark** | It played in front of V. It is now the game's `edgefx\try\playing.effect` |
+| 2 | F10, open **EDGEhack visuals spike**. **Mark** | Its log: "ready", then "Overheat (all six tiers) defined" |
+| 3 | Leave the settings as they are (At the spot, 1 m, its own length). Upload Overheat on a person standing still. **Mark** | The log: "#1 plays edgefx\try\playing.effect on … (human, tier …), at the spot". **Look:** does the effect show where the person stood, as the upload completes? |
+| 4 | **Where**: Attached, **Slot**: Chest. Upload Overheat on a person who is moving (in a fight). If it does not move with them, try Head, then Spine3, then the others. **Mark** after each | The log says what the game answered for each slot. **Look:** does the effect move with the person? Say which slots did |
+| 5 | **Where**: Moved with the person by the app. Upload on a moving person. **Mark** | The log says how many times a second it followed. **Look:** does it keep up with the person smoothly? |
+| 6 | **Where**: the one that worked best. **How long**: As long as the burn. Upload. **Mark** | The log: "ended: the burn ended, at … s". **Look:** does the effect end about when the burning does? |
+| 7 | **How long**: A set time, **The set time** 3 s. Upload. **Mark** | The log: "ended: 3 s, as set", 3 s after "plays" |
+| 8 | **How long**: Its own length. Upload on a person, then kill them while it plays (attached or followed). **Mark** | The log: "the person died at … s". **Look:** does the effect stay on the body, stay where it was, or vanish? |
+| 9 | Upload on a drone, a mech or an android. **Mark** | The log names its kind. **Look:** does it play as on a person? |
+| 10 | If V can spread Overheat (the Spillover perk with Overclock active, Copy-Paste, or a cyberdeck's ability), upload it into a group. Skip if not. **Mark** | A "plays … reached by spread" line for each person it reached, each with an effect of its own |
+| 11 | Upload on a person (its own length), and load a save while it plays. **Mark** | **Look:** is anything of it left where it played, and does the log show an error? |
+| 12 | **Stop all**, then switch the app off in REDnode's Mod Manager. Test timer: **Stop** | Every effect gone |
+
+**By script, 2026-12-21:** the app run outside the game against a stand-in for REDnode's package (the session's scratchpad `h7/run.mjs`): a landing at the spot ended after its set time, one attached ended when the burn did, one followed logged a death and ended, a landing with the app not armed was only logged; each effect started was killed and its object removed. Not run in the game.
 
 ## Button states
 
