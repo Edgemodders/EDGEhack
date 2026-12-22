@@ -19,6 +19,16 @@ test("every EDGEhack view has a wiki page, a command and a book button on its ti
   assert.ok(commands.has("edgehack.wiki") && !hidden.has("edgehack.wiki"), "EDGEhack: Open the Wiki in the palette");
 });
 
+test("the side bar's own header has a book to the front page, on EDGEhack's container only (EDGEkit shows it)", () => {
+  const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+  const containers: string[] = pkg.contributes.viewsContainers.activitybar.map((c: { id: string }) => c.id);
+  const items = pkg.contributes.menus["viewContainer/title"] as { command: string; when: string; group: string }[];
+  assert.deepEqual(items, [{ command: "edgehack.wiki", when: "viewContainer == workbench.view.extension.edgehack", group: "navigation" }]);
+  assert.deepEqual(containers, ["edgehack"], "the when names EDGEhack's own container, or EDGEkit refuses it");
+  assert.equal(pkg.contributes.commands.find((c: { command: string }) => c.command === "edgehack.wiki")?.icon, "$(book)");
+  assert.equal(pkg.enabledApiProposals, undefined, "no proposed API asked for: publishing stays as it is");
+});
+
 test("each editor tab opens its own page, the front page for anything else", () => {
   assert.equal(wikiPageForTab("edgehack.quickhack.editor"), "edgehack/editor.html");
   assert.equal(wikiPageForTab("edgehack.quickhack"), "edgehack/editor.html#two-kinds-of-quickhack");

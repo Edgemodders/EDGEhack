@@ -15,6 +15,7 @@ How to keep it (the Edgemodders convention):
 
 - **Search...** in the Quickhacks view: loose words, parts of names or what a quickhack does ("fire", "blind", "shock" find the hacks that burn, blind or shock), in its texts and effects as well as its names. Its hits stay in the view until **Clear the Search**.
 - **Filter...** on the Desk, the Project and the Library, as the Quickhacks view had: it keeps the rows with every word as typed in their name or path, adds none, and stays until **Clear the Filter**.
+- In EDGEkit, a book at the top of EDGEhack's side bar opens EDGEhack's wiki front page. VS Code does not show buttons there yet, so there the book is only on each view and editor tab, as before.
 
 **Changed**
 

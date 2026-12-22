@@ -350,6 +350,13 @@
           "group": "navigation@99"
         }
       ],
+      "viewContainer/title": [
+        {
+          "command": "edgehack.wiki",
+          "when": "viewContainer == workbench.view.extension.edgehack",
+          "group": "navigation"
+        }
+      ],
       "view/title": [
         {
           "command": "edgehack.wiki.desk",

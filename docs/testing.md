@@ -60,6 +60,19 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 - [Search and Filter](#search-and-filter): built 2026-12-21 in EDGEhack 0.1.6, not run.
 - [Button states](#button-states): EDGEfx's newer file and the three fixes from EDGEweb's run, 2026-12-21, not run again.
 - [H7.1 Visuals spike](#h71-visuals-spike): written 2026-12-21, waits on the game folder's repair.
+- [The book in the side bar's header](#the-book-in-the-side-bars-header): built 2026-12-22, waits on EDGEkit's next release.
+
+## The book in the side bar's header
+
+EDGEhack 0.1.6, no game. Asked for across the EDGE tools by the owner through EDGEkit's session and EDGEweb (2026-12-21 and 22): a book in the header at the top of EDGEhack's side bar opens EDGEhack's wiki front page, as **EDGEhack: Open the Wiki** does. A side bar with several views shows only the "..." menu there in VS Code; the menu that header takes (`viewContainer/title`) is VS Code's proposed API, which EDGEkit's main (6b5845e, out with its next release) allows for the EDGE tools, each on its own container only. EDGEhack asks for no proposed API (`enabledApiProposals`), so packaging and publishing are unchanged. The owner chose it on 2026-12-22, knowing VS Code shows no book there. A unit test in `test/wikiPages.test.ts` holds the entry to EDGEhack's own container.
+
+**Build:** `npm run build`, then a development build in EDGEkit's next release (or a build from EDGEkit's session), and F5 in VS Code for step 3.
+
+| # | Do | Should see |
+|---|---|---|
+| 1 | In EDGEkit, open EDGEhack's side bar | A book in the header at the top of the side bar, beside the "..." menu, its tooltip "Open the Wiki" |
+| 2 | Click it | The wiki's EDGEhack front page opens in an editor tab |
+| 3 | In VS Code (F5, **Run EDGEhack**), open EDGEhack's side bar | No book in that header; each view's book is there as before. Help > Toggle Developer Tools, Console: at most one error naming the proposed menu `viewContainer/title`; EDGEhack works as before |
 
 ## H7.1 Visuals spike
 
