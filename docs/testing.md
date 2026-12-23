@@ -22,7 +22,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H3.1 and H3c.1 Spikes](#h31-and-h3c1-spikes) | By hand, in the game | H3, H3c | 2026-12-04 | Pass, all steps, on game 2.5: a new quickhack beside Overheat, both functions, a status effect from a function, and On land for an enemy the hack spread to |
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
 | [H7.1 Visuals spike](#h71-visuals-spike) | By hand, in the game, with a REDnode app | H7 | 2026-12-23 | **Pass, all 12 steps** (app 0.1.1, REDnode 0.102.2): at the spot, attached to Chest (follows), moved by the app, ends with the burn or a set time, a death seen, a drone, a spread, a save load |
-| [Search and Filter](#search-and-filter) | By script in an editor (EDGEweb's), the Quickhacks view with the game's TweakDB | The EDGE views' rule | 2026-12-21 | Built (EDGEhack 0.1.6); unit tests pass (208); not run |
+| [Search and Filter](#search-and-filter) | By script in an editor (EDGEweb's), the Quickhacks view with the game's TweakDB | The EDGE views' rule | 2026-12-23 | **Passed** (EDGEhack 0.1.6): all 14 steps by the owner on 3b63ee6, then the recheck of the one clear button and the texts file on 9bab916 |
 | [The wiki from each view (#6)](#the-wiki-from-each-view-6) | By hand in VS Code, no game; its pages checked by script | EDGEhack #6 | 2026-12-14 | **Passed** 2026-12-14 by EDGEweb's script (EDGEhack 0.1.5 in a scratch EDGEkit profile), all 8 steps. `npm run check:wiki` passed, 17 of 17 |
 | [Project view](#project-view) | By script in an editor, no game | EDGE Project views | 2026-12-12 | **Passed** (EDGEhack 0.1.4, f9f7c42 and b0868a4): every step as expected by script on the fixed build; the owner answered step 6's Look "Yes" on 2026-12-12 |
 | [Shared keys (#3)](#shared-keys-3) | By hand, F5 with REDcode main and REDbridge 0.18.0, an OpenAI key | K4d | 2026-11-22 | **Pass**, all 5 steps and 2b (owner) |
@@ -57,7 +57,6 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 
 ## Waiting for a hand test
 
-- [Search and Filter](#search-and-filter): built 2026-12-21 in EDGEhack 0.1.6, not run.
 - [Button states](#button-states): EDGEfx's newer file and the three fixes from EDGEweb's run, 2026-12-21, not run again.
 - [The book in the side bar's header](#the-book-in-the-side-bars-header): built 2026-12-22, waits on EDGEkit's next release.
 
@@ -186,6 +185,7 @@ EDGEhack 0.1.6, in VS Code; the Quickhacks view needs REDbridge and the game's T
 |---|---|
 | 2026-12-21, by Claude: the build | Type check, build and unit tests pass (208, 9 new). The smoke test was not run: the owner's game folder lost its files on the night of 2026-12-20 (EDGEweb's notice), and the Quickhacks view and the smoke test read the game's TweakDB. The hand steps above are not run yet |
 | 2026-12-23, the owner, F5 on 3b63ee6 (before the change below, so with two clear buttons) | **All 14 steps pass**, step 14's Look too. Two changes asked for. (1) The clear buttons wore icons of EDGEhack's own (a filled funnel, a magnifier with a slash): the EDGE tools have shown users one icon for clearing a search or a filter, REDcode's `$(clear-all)`, so every clear takes it, and Quickhacks has one clear button: with a filter on it clears the filter and stays, then clears the search (the owner's design). (2) Found beside it: in step 12, **Texts (onscreens)** opened in VS Code's text editor as "binary or an unsupported text encoding": that `.json` is a game-format (CR2W) file, so it now opens in REDcode's editor, as REDcode's own Project view does (`isCr2wText` in `src/projectTree.ts`). Steps 6 to 9 rewritten for the one button; steps 2, 6 to 9 and 12's click to run again |
+| 2026-12-23, the owner, F5 on 9bab916: the recheck (Current Tests EH7, six steps) | **Pass** ("EH7 all works"): one clear button with REDcode's icon, its tooltip Clear the Filter with a filter on (alone or with a search), which clears the filter, stays and becomes Clear the Search, then goes; the same icon on the Desk, Project and Library; **Texts (onscreens)** opens in REDcode's editor. The owner confirmed `$(clear-all)` and the one button for every EDGE tool the same day (EDGEweb's CLAUDE.md, fec4186). **The test has passed** |
 
 ## The wiki from each view (#6)
 
