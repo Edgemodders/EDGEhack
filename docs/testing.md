@@ -126,6 +126,7 @@ No Test timer marks: the owner does not press **Mark** after steps (2026-12-23).
 | Run | Result |
 |---|---|
 | 2026-12-23, the owner, dev PC, REDnode 0.102.2, Codeware 1.22.4, app 0.1.0 | **Steps 1 to 3 pass.** The app defined Overheat and played the effect on each landing, 29 to 31 ms after it. The first try played the orange fire EDGEfx had tried last, which could not be told from Overheat's own burn; with a Blue Fire copy from EDGEfx's Desk tried live in its place, the blue fire showed at the spot, at the burn's height (1 m above the feet, as set). Found: the first landing's effect ended after 21 s as "the person left the world", though the same person (9013250) took the next upload 4 minutes later: one lookup of the person (`world.entity`) came back empty while they were there. **0.1.1** (the same day) waits for a second of missed lookups before it counts a person as gone, logs the first miss, and the follow mode waits through a miss in place of stopping. Steps 4 to 12 to run on 0.1.1 |
+| 2026-12-23, the owner, app 0.1.1 | **Step 4 passes:** attached to the slot **Chest**, the blue fire followed the person when they ran ("the blue fire followed them around"). The game's `AttachToSlot` returns nothing (logged as null), so only the eye tells. No missed lookups. Step 5 (the app moving it) skipped: attaching works, and it was the fallback |
 
 ## Button states
 
