@@ -22,6 +22,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H3.1 and H3c.1 Spikes](#h31-and-h3c1-spikes) | By hand, in the game | H3, H3c | 2026-12-04 | Pass, all steps, on game 2.5: a new quickhack beside Overheat, both functions, a status effect from a function, and On land for an enemy the hack spread to |
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
 | [H7.1 Visuals spike](#h71-visuals-spike) | By hand, in the game, with a REDnode app | H7 | 2026-12-23 | **Pass, all 12 steps** (app 0.1.1, REDnode 0.102.2): at the spot, attached to Chest (follows), moved by the app, ends with the burn or a set time, a death seen, a drone, a spread, a save load |
+| [Button states](#button-states) | By script (EDGEweb's), then by hand in the F5 window | The EDGE buttons, 2026-12-19 | 2026-12-23 | **Passed** (EDGEhack 0.1.6, 9bab916): all 5 steps by the owner, after EDGEweb's script run found three faults, fixed in 71e2ca1 |
 | [Search and Filter](#search-and-filter) | By script in an editor (EDGEweb's), the Quickhacks view with the game's TweakDB | The EDGE views' rule | 2026-12-23 | **Passed** (EDGEhack 0.1.6): all 14 steps by the owner on 3b63ee6, then the recheck of the one clear button and the texts file on 9bab916 |
 | [The wiki from each view (#6)](#the-wiki-from-each-view-6) | By hand in VS Code, no game; its pages checked by script | EDGEhack #6 | 2026-12-14 | **Passed** 2026-12-14 by EDGEweb's script (EDGEhack 0.1.5 in a scratch EDGEkit profile), all 8 steps. `npm run check:wiki` passed, 17 of 17 |
 | [Project view](#project-view) | By script in an editor, no game | EDGE Project views | 2026-12-12 | **Passed** (EDGEhack 0.1.4, f9f7c42 and b0868a4): every step as expected by script on the fixed build; the owner answered step 6's Look "Yes" on 2026-12-12 |
@@ -57,7 +58,6 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 
 ## Waiting for a hand test
 
-- [Button states](#button-states): EDGEfx's newer file and the three fixes from EDGEweb's run, 2026-12-21, not run again.
 - [The book in the side bar's header](#the-book-in-the-side-bars-header): built 2026-12-22, waits on EDGEkit's next release.
 
 ## The book in the side bar's header
@@ -148,6 +148,7 @@ EDGEhack 0.1.6, the editor's pages; no game needed for steps 1 to 5. The EDGE to
 |---|---|
 | 2026-12-20, by script, EDGEweb's session (2a4056a, with 395dc00; a development build in EDGEkit, the REDnode HUD theme) | 33 as expected, 5 not, 2 not run (Try Live held and clicked: it sends to the game; Generate held and clicked: paid). Not as expected: **Add a line** showed no flash, since the page draws its lines anew 4 to 15 ms after the click and the new button never got it; a tier's name in the Numbers table did not change when pointed at or held (its own rule outweighed the shared file's); **Try Live** and **Add to Project** lost their fill when pointed at (they did not carry `main`). The owner's Look, "Do EDGEhack's buttons answer as EDGEfx's do?", is on that night's results page |
 | 2026-12-21, by Claude: the fixes | The flash goes on to the button that takes the clicked one's place within its 0.1 s (`media/editor.js`); the Numbers table's tier names get the shared states in their own rule (`media/page.css`); Add to Project, Pack and Play, Try Live and Stop carry `main` (`src/editorHtml.ts`, a unit test in `test/desk.test.ts`); EDGEfx's file taken again. Unit tests 208 pass. Not run on screen: steps 1 to 5 to run again |
+| 2026-12-23, the owner, F5 on 9bab916 | **Pass, all 5 steps** ("EH8 all pass"), step 5's Look too: EDGEhack's buttons answer as EDGEfx's do. **The test has passed.** The owner asked what the tier names in the Numbers table are for, since clicking one seemed to do nothing: a click picks the tier the page's lower sections show (the game's records, Get it) and the tier Try Live gives V, all out of sight below; only the header's yellow shows where it is clicked. To make plain on the page |
 
 ## Search and Filter
 
