@@ -9,7 +9,7 @@ import { yamlFile } from "../src/projectFiles";
 import { atlasPaths, iconsDir, onDisk } from "../src/ownIcons";
 import { NEW_HACK_SCRIPT_PATH } from "../src/newHackScript";
 import { packageDir } from "../src/scripts";
-import { DOCS_GLOB, projectQuickhacks, quickhackFiles, sharedFiles } from "../src/projectTree";
+import { DOCS_GLOB, isCr2wText, projectQuickhacks, quickhackFiles, sharedFiles } from "../src/projectTree";
 import type { ProjectRef } from "../src/types";
 
 function scratchProject(): ProjectRef {
@@ -78,4 +78,17 @@ test("the shared files: the texts REDbridge names, the new quickhacks' script, t
   assert.equal(shared[2].folder, true);
   // A full path works as well as one relative to the project.
   assert.equal(sharedFiles(p, path.join(p.dir, texts))[0].file, path.join(p.dir, texts));
+});
+
+test("a texts file in the game's own format is marked for REDcode's editor, a plain one is not (the owner's run, 2026-12-23)", () => {
+  const p = scratchProject();
+  const texts = path.join("source", "archive", "mymod", "edgehack", "onscreens.en-us.json");
+  put(path.join(p.dir, texts), "CR2W\u0000\u0000binary");
+  assert.equal(sharedFiles(p, texts)[0].cr2w, true);
+  assert.equal(isCr2wText(path.join(p.dir, texts)), true);
+  put(path.join(p.dir, texts), "{}");
+  assert.equal(sharedFiles(p, texts)[0].cr2w, undefined);
+  put(path.join(p.dir, "source", "raw", "notes.txt"), "CR2W");
+  assert.equal(isCr2wText(path.join(p.dir, "source", "raw", "notes.txt")), false, "only .json and .csv are looked at");
+  assert.equal(isCr2wText(path.join(p.dir, "missing.json")), false);
 });

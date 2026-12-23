@@ -25,6 +25,8 @@ type Node =
   | { kind: "note"; text: string };
 
 const SHARED = "Shared files";
+/** REDcode's editor for game-format files under another name (`.json`, `.csv`, `.xbm`), its view type `redcode.cr2wOption`. */
+const REDCODE_CR2W_OPTION = "redcode.cr2wOption";
 
 export class ProjectView implements vscode.TreeDataProvider<Node> {
   private readonly changed = new vscode.EventEmitter<Node | undefined>();
@@ -194,9 +196,13 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
       item.resourceUri = vscode.Uri.file(r.file);
       item.iconPath = r.folder ? vscode.ThemeIcon.Folder : vscode.ThemeIcon.File;
       item.contextValue = r.folder ? "edgehack.projectFolder" : "edgehack.projectFile";
+      // A game-format file under a text name (the onscreens texts) opens in REDcode's editor, as REDcode's own Project
+      // view does; VS Code's text editor shows it only as a binary file.
       item.command = r.folder
         ? { command: "revealFileInOS", title: "Reveal in File Explorer", arguments: [vscode.Uri.file(r.file)] }
-        : { command: "vscode.open", title: "Open", arguments: [vscode.Uri.file(r.file)] };
+        : r.cr2w
+          ? { command: "vscode.openWith", title: "Open", arguments: [vscode.Uri.file(r.file), REDCODE_CR2W_OPTION] }
+          : { command: "vscode.open", title: "Open", arguments: [vscode.Uri.file(r.file)] };
       return item;
     }
     // Listed at once: names and icons come with the game's catalog, which waits for REDbridge (its start and

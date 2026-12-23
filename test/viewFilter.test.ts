@@ -128,7 +128,13 @@ test("every view has Filter... and Clear the Filter on its title bar, Quickhacks
   }
   assert.equal(commands.get("edgehack.quickhacks.search")?.title, "Search...");
   assert.equal(commands.get("edgehack.quickhacks.clearSearch")?.title, "Clear the Search");
-  assert.ok(on("edgehack.quickhacks.clearSearch", "quickhacks")?.when.includes("edgehack.searching.quickhacks"));
+  // One clear button, REDcode's icon (the owner, 2026-12-23): with a filter on it clears the filter and stays, then clears the search.
+  for (const [id, c] of commands) if (/\.clear(Filter|Search)$/.test(id)) assert.equal(c.icon, "$(clear-all)", `${id}: the EDGE tools' clear icon`);
+  const titleFull = title as { command: string; when: string; group?: string }[];
+  const clearSearch = titleFull.find((m) => m.command === "edgehack.quickhacks.clearSearch");
+  const clearFilter = titleFull.find((m) => m.command === "edgehack.quickhacks.clearFilter");
+  assert.equal(clearSearch?.when, "view == edgehack.quickhacks && edgehack.searching.quickhacks && !edgehack.filtering.quickhacks", "Clear the Search only once no filter is on");
+  assert.equal(clearSearch?.group, clearFilter?.group, "the two share one place: one button");
   for (const view of ["desk", "project", "library"]) assert.equal(commands.get(`edgehack.${view}.search`), undefined, `${view} holds only names: no Search`);
   for (const [, c] of commands) assert.ok(!/\bfind\b/i.test(c.title), `no third verb: ${c.title}`);
 });

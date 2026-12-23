@@ -141,7 +141,7 @@
         "command": "edgehack.quickhacks.clearSearch",
         "title": "Clear the Search",
         "category": "EDGEhack",
-        "icon": "$(search-stop)"
+        "icon": "$(clear-all)"
       },
       {
         "command": "edgehack.quickhacks.filter",
@@ -153,7 +153,7 @@
         "command": "edgehack.quickhacks.clearFilter",
         "title": "Clear the Filter",
         "category": "EDGEhack",
-        "icon": "$(filter-filled)"
+        "icon": "$(clear-all)"
       },
       {
         "command": "edgehack.desk.filter",
@@ -165,7 +165,7 @@
         "command": "edgehack.desk.clearFilter",
         "title": "Clear the Filter",
         "category": "EDGEhack",
-        "icon": "$(filter-filled)"
+        "icon": "$(clear-all)"
       },
       {
         "command": "edgehack.project.filter",
@@ -177,7 +177,7 @@
         "command": "edgehack.project.clearFilter",
         "title": "Clear the Filter",
         "category": "EDGEhack",
-        "icon": "$(filter-filled)"
+        "icon": "$(clear-all)"
       },
       {
         "command": "edgehack.library.filter",
@@ -189,7 +189,7 @@
         "command": "edgehack.library.clearFilter",
         "title": "Clear the Filter",
         "category": "EDGEhack",
-        "icon": "$(filter-filled)"
+        "icon": "$(clear-all)"
       },
       {
         "command": "edgehack.quickhacks.refresh",
@@ -390,8 +390,8 @@
         },
         {
           "command": "edgehack.quickhacks.clearSearch",
-          "when": "view == edgehack.quickhacks && edgehack.searching.quickhacks",
-          "group": "navigation@0.6"
+          "when": "view == edgehack.quickhacks && edgehack.searching.quickhacks && !edgehack.filtering.quickhacks",
+          "group": "navigation@0.8"
         },
         {
           "command": "edgehack.quickhacks.filter",

@@ -21,6 +21,25 @@ export interface ProjectFileRow {
   /** Its path in the project, with forward slashes. */
   rel: string;
   folder: boolean;
+  /** A game-format (CR2W) file under a text name, such as the onscreens texts `.json`: REDcode's editor opens it, as REDcode's own Project view does. */
+  cr2w?: boolean;
+}
+
+/** Whether a `.json` or `.csv` file is really a game-format file: it starts with "CR2W" (REDcode's `opensInCr2wEditor`). */
+export function isCr2wText(file: string): boolean {
+  const ext = path.extname(file).toLowerCase();
+  if (ext !== ".json" && ext !== ".csv") return false;
+  try {
+    const fd = fs.openSync(file, "r");
+    try {
+      const head = Buffer.alloc(4);
+      return fs.readSync(fd, head, 0, 4, 0) === 4 && head.toString("latin1") === "CR2W";
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch {
+    return false;
+  }
 }
 
 /** A quickhack document of the project, with the files written for it. */
@@ -35,7 +54,8 @@ const row = (project: ProjectRef, file: string, label: string): ProjectFileRow |
   } catch {
     return undefined;
   }
-  return { file, label, rel: path.relative(project.dir, file).split(path.sep).join("/"), folder: stat.isDirectory() };
+  const folder = stat.isDirectory();
+  return { file, label, rel: path.relative(project.dir, file).split(path.sep).join("/"), folder, ...(!folder && isCr2wText(file) ? { cr2w: true } : {}) };
 };
 
 const idOf = (file: string): string => path.basename(file).replace(/\.quickhack\.json$/, "");
