@@ -85,7 +85,7 @@ Step 4 (2026-12-22, the owner's word to EDGEkit, passed on by EDGEweb): every bo
 
 ## H7.1 Visuals spike
 
-In the game, no EDGEhack needed. The app **EDGEhack visuals spike** 0.1.0 (`E:\Modding\Cyberpunk 2077\Projects\EDGEhack_H7_spike\red4ext\plugins\REDnode\apps\edgehack-visuals-spike`) plays an effect each time the game's Overheat lands on a person, through REDnode's `quickhacks.define` and `onLand` and the game's own "play effect" operation, as EDGEfx's app plays one. It answers what the **Visuals** section should offer ([design, "H7 Visuals from EDGEfx: agreed"](design.html#h7-visuals-from-edgefx-agreed)):
+In the game, no EDGEhack needed. The app **EDGEhack visuals spike** 0.1.1 (`E:\Modding\Cyberpunk 2077\Projects\EDGEhack_H7_spike\red4ext\plugins\REDnode\apps\edgehack-visuals-spike`) plays an effect each time the game's Overheat lands on a person, through REDnode's `quickhacks.define` and `onLand` and the game's own "play effect" operation, as EDGEfx's app plays one. It answers what the **Visuals** section should offer ([design, "H7 Visuals from EDGEfx: agreed"](design.html#h7-visuals-from-edgefx-agreed)):
 
 | Question | Steps |
 |---|---|
@@ -118,7 +118,13 @@ The effect is by default `edgefx\try\playing.effect`: EDGEfx's **Play Live** put
 | 11 | Upload on a person (its own length), and load a save while it plays. **Mark** | **Look:** is anything of it left where it played, and does the log show an error? |
 | 12 | **Stop all**, then switch the app off in REDnode's Mod Manager. Test timer: **Stop** | Every effect gone |
 
-**By script, 2026-12-21:** the app run outside the game against a stand-in for REDnode's package (the session's scratchpad `h7/run.mjs`): a landing at the spot ended after its set time, one attached ended when the burn did, one followed logged a death and ended, a landing with the app not armed was only logged; each effect started was killed and its object removed. Not run in the game.
+**By script, 2026-12-21:** the app run outside the game against a stand-in for REDnode's package (the session's scratchpad `h7/run.mjs`): a landing at the spot ended after its set time, one attached ended when the burn did, one followed logged a death and ended, a landing with the app not armed was only logged; each effect started was killed and its object removed.
+
+### Results
+
+| Run | Result |
+|---|---|
+| 2026-12-23, the owner, dev PC, REDnode 0.102.2, Codeware 1.22.4, app 0.1.0 | **Steps 1 to 3 pass.** The app defined Overheat and played the effect on each landing, 29 to 31 ms after it. The first try played the orange fire EDGEfx had tried last, which could not be told from Overheat's own burn; with a Blue Fire copy from EDGEfx's Desk tried live in its place, the blue fire showed at the spot, at the burn's height (1 m above the feet, as set). Found: the first landing's effect ended after 21 s as "the person left the world", though the same person (9013250) took the next upload 4 minutes later: one lookup of the person (`world.entity`) came back empty while they were there. **0.1.1** (the same day) waits for a second of missed lookups before it counts a person as gone, logs the first miss, and the follow mode waits through a miss in place of stopping. Steps 4 to 12 to run on 0.1.1 |
 
 ## Button states
 
