@@ -104,19 +104,20 @@ The effect is by default `edgefx\try\playing.effect`: EDGEfx's **Play Live** put
 
 | # | Do | Should see |
 |---|---|---|
-| 0 | REDnode's **Test timer**: **Start** | |
-| 1 | In VS Code (any window), click **EDGEfx's own icon** in the activity bar at the far left (not EDGEhack's). In its **Effects** view find and open an effect (type `lib fire medium` and open `lib_fire_medium`), or open one of yours from EDGEfx's Desk. On that effect's page press **Play Live** (EDGEfx's button; EDGEhack's **Try Live** on a quickhack's page is not part of this test). The first time, press **Install App**, then **Play Live** again, and **Allow** in the game. Then **Stop** there. **Mark** | It played in front of V. It is now the game's `edgefx\try\playing.effect` |
-| 2 | F10, open **EDGEhack visuals spike**. **Mark** | Its log: "ready", then "Overheat (all six tiers) defined" |
-| 3 | Leave the settings as they are (At the spot, 1 m, its own length). Upload Overheat on a person standing still. **Mark** | The log: "#1 plays edgefx\try\playing.effect on … (human, tier …), at the spot". **Look:** does the effect show where the person stood, as the upload completes? |
-| 4 | **Where**: Attached, **Slot**: Chest. Upload Overheat on a person who is moving (in a fight). If it does not move with them, try Head, then Spine3, then the others. **Mark** after each | The log says what the game answered for each slot. **Look:** does the effect move with the person? Say which slots did |
-| 5 | **Where**: Moved with the person by the app. Upload on a moving person. **Mark** | The log says how many times a second it followed. **Look:** does it keep up with the person smoothly? |
-| 6 | **Where**: the one that worked best. **How long**: As long as the burn. Upload. **Mark** | The log: "ended: the burn ended, at … s". **Look:** does the effect end about when the burning does? |
-| 7 | **How long**: A set time, **The set time** 3 s. Upload. **Mark** | The log: "ended: 3 s, as set", 3 s after "plays" |
-| 8 | **How long**: Its own length. Upload on a person, then kill them while it plays (attached or followed). **Mark** | The log: "the person died at … s". **Look:** does the effect stay on the body, stay where it was, or vanish? |
-| 9 | Upload on a drone, a mech or an android. **Mark** | The log names its kind. **Look:** does it play as on a person? |
-| 10 | If V can spread Overheat (the Spillover perk with Overclock active, Copy-Paste, or a cyberdeck's ability), upload it into a group. Skip if not. **Mark** | A "plays … reached by spread" line for each person it reached, each with an effect of its own |
-| 11 | Upload on a person (its own length), and load a save while it plays. **Mark** | **Look:** is anything of it left where it played, and does the log show an error? |
-| 12 | **Stop all**, then switch the app off in REDnode's Mod Manager. Test timer: **Stop** | Every effect gone |
+| 1 | In VS Code (any window), click **EDGEfx's own icon** in the activity bar at the far left (not EDGEhack's). In its **Effects** view find and open an effect (type `lib fire medium` and open `lib_fire_medium`), or open one of yours from EDGEfx's Desk. Pick one that does not look like Overheat's burn (a blue copy made with **Colour...**, sparks, steam). On that effect's page press **Play Live** (EDGEfx's button; EDGEhack's **Try Live** on a quickhack's page is not part of this test). The first time, press **Install App**, then **Play Live** again, and **Allow** in the game. Then **Stop** there | It played in front of V. It is now the game's `edgefx\try\playing.effect` |
+| 2 | F10, open **EDGEhack visuals spike** | Its log: "ready", then "Overheat (all six tiers) defined" |
+| 3 | Leave the settings as they are (At the spot, 1 m, its own length). Upload Overheat on a person standing still | The log: "#1 plays edgefx\try\playing.effect on … (human, tier …), at the spot". **Look:** does the effect show where the person stood (1 m above their feet), as the upload completes? |
+| 4 | **Where**: Attached, **Slot**: Chest. Upload Overheat on a person who is moving (in a fight). If it does not move with them, try Head, then Spine3, then the others, one upload each | The log says what the game answered for each slot. **Look:** does the effect move with the person? Say which slots did |
+| 5 | **Where**: Moved with the person by the app. Upload on a moving person | The log says how many times a second it followed. **Look:** does it keep up with the person smoothly? |
+| 6 | **Where**: the one that worked best. **How long**: As long as the burn. Upload | The log: "ended: the burn ended, at … s". **Look:** does the effect end about when the burning does? |
+| 7 | **How long**: A set time, **The set time** 3 s. Upload | The log: "ended: 3 s, as set", 3 s after "plays" |
+| 8 | **How long**: Its own length. Upload on a person, then kill them while it plays (attached or followed) | The log: "the person died at … s". **Look:** does the effect stay on the body, stay where it was, or vanish? |
+| 9 | Upload on a drone, a mech or an android | The log names its kind. **Look:** does it play as on a person? |
+| 10 | If V can spread Overheat (the Spillover perk with Overclock active, Copy-Paste, or a cyberdeck's ability), upload it into a group. Skip if not | A "plays … reached by spread" line for each person it reached, each with an effect of its own |
+| 11 | Upload on a person (its own length), and load a save while it plays | **Look:** is anything of it left where it played, and does the log show an error? |
+| 12 | **Stop all**, then switch the app off in REDnode's Mod Manager | Every effect gone |
+
+No Test timer marks: the owner does not press **Mark** after steps (2026-12-23). The app's log times each landing, end and death, and Claude reads it through REDnode.
 
 **By script, 2026-12-21:** the app run outside the game against a stand-in for REDnode's package (the session's scratchpad `h7/run.mjs`): a landing at the spot ended after its set time, one attached ended when the burn did, one followed logged a death and ended, a landing with the app not armed was only logged; each effect started was killed and its object removed.
 
