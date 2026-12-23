@@ -105,7 +105,7 @@ The effect is by default `edgefx\try\playing.effect`: EDGEfx's **Play Live** put
 | # | Do | Should see |
 |---|---|---|
 | 0 | REDnode's **Test timer**: **Start** | |
-| 1 | In VS Code, open your effect in EDGEfx (or a copy of `lib_fire_medium` on its Desk), press **Play Live**, then **Stop** there. **Mark** | It played in front of V. It is now the game's `edgefx\try\playing.effect` |
+| 1 | In VS Code (any window), click **EDGEfx's own icon** in the activity bar at the far left (not EDGEhack's). In its **Effects** view find and open an effect (type `lib fire medium` and open `lib_fire_medium`), or open one of yours from EDGEfx's Desk. On that effect's page press **Play Live** (EDGEfx's button; EDGEhack's **Try Live** on a quickhack's page is not part of this test). The first time, press **Install App**, then **Play Live** again, and **Allow** in the game. Then **Stop** there. **Mark** | It played in front of V. It is now the game's `edgefx\try\playing.effect` |
 | 2 | F10, open **EDGEhack visuals spike**. **Mark** | Its log: "ready", then "Overheat (all six tiers) defined" |
 | 3 | Leave the settings as they are (At the spot, 1 m, its own length). Upload Overheat on a person standing still. **Mark** | The log: "#1 plays edgefx\try\playing.effect on … (human, tier …), at the spot". **Look:** does the effect show where the person stood, as the upload completes? |
 | 4 | **Where**: Attached, **Slot**: Chest. Upload Overheat on a person who is moving (in a fight). If it does not move with them, try Head, then Spine3, then the others. **Mark** after each | The log says what the game answered for each slot. **Look:** does the effect move with the person? Say which slots did |
