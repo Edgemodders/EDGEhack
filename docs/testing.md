@@ -66,13 +66,16 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 
 EDGEhack 0.1.6, no game. Asked for across the EDGE tools by the owner through EDGEkit's session and EDGEweb (2026-12-21 and 22): a book in the header at the top of EDGEhack's side bar opens EDGEhack's wiki front page, as **EDGEhack: Open the Wiki** does. A side bar with several views shows only the "..." menu there in VS Code; the menu that header takes (`viewContainer/title`) is VS Code's proposed API, which EDGEkit's main (6b5845e, out with its next release) allows for the EDGE tools, each on its own container only. EDGEhack asks for no proposed API (`enabledApiProposals`), so packaging and publishing are unchanged. The owner chose it on 2026-12-22, knowing VS Code shows no book there. A unit test in `test/wikiPages.test.ts` holds the entry to EDGEhack's own container.
 
-**Build:** `npm run build`, then a development build in EDGEkit's next release (or a build from EDGEkit's session), and F5 in VS Code for step 3.
+Step 4 (2026-12-22, the owner's word to EDGEkit, passed on by EDGEweb): every book opens its page in the editor's integrated browser first (`WIKI_OPENERS` in `src/wiki.ts`). Steps 3 and 4 run in VS Code, so the owner can run them by hand now.
+
+**Build:** `npm run build`, then a development build in EDGEkit's next release (or a build from EDGEkit's session), and F5 in VS Code for steps 3 and 4. A VSIX installed into a running EDGEkit shows only after **Developer: Reload Window**, and EDGEkit keeps its built-in copy of a tool over an installed one of the same version (EDGEkit's findings, 2026-12-22).
 
 | # | Do | Should see |
 |---|---|---|
 | 1 | In EDGEkit, open EDGEhack's side bar | A book in the header at the top of the side bar, beside the "..." menu, its tooltip "Open the Wiki" |
-| 2 | Click it | The wiki's EDGEhack front page opens in an editor tab |
+| 2 | Click it | The wiki's EDGEhack front page opens in a tab of the integrated browser, with its own **Open in External Browser** |
 | 3 | In VS Code (F5, **Run EDGEhack**), open EDGEhack's side bar | No book in that header; each view's book is there as before. Help > Toggle Developer Tools, Console: at most one error naming the proposed menu `viewContainer/title`; EDGEhack works as before |
+| 4 | In VS Code, click the Desk view's book, then the book on an EDGEhack editor tab | Each opens its page in a tab of the integrated browser (2026-12-22: every book opens there first, through `workbench.action.browser.open`; an editor without it uses the Simple Browser, then the system browser). Tell me if it opens in the Simple Browser or the system browser instead, and the editor's version |
 
 ## H7.1 Visuals spike
 

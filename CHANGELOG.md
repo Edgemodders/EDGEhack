@@ -23,6 +23,7 @@ How to keep it (the Edgemodders convention):
 - Search and Filter work the same in every EDGE tool's side bar: a line above the rows says what each one keeps and how many, and a list either one empties says which. Clearing one keeps the other.
 - The Quickhacks view's Filter narrows a quickhack to the tiers it keeps ("lvl4" shows only the Lvl4 tiers), and its funnel stays on the title bar so a filter can be changed without clearing it.
 - Folders and quickhacks you opened in a view are open again after a filter or a search is cleared.
+- The wiki's books open the page in a tab of the editor's integrated browser, which has its own Open in External Browser. An editor without one uses its Simple Browser as before.
 
 **Fixed**
 
