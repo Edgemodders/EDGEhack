@@ -75,7 +75,13 @@ Step 4 (2026-12-22, the owner's word to EDGEkit, passed on by EDGEweb): every bo
 | 1 | In EDGEkit, open EDGEhack's side bar | A book in the header at the top of the side bar, beside the "..." menu, its tooltip "Open the Wiki" |
 | 2 | Click it | The wiki's EDGEhack front page opens in a tab of the integrated browser, with its own **Open in External Browser** |
 | 3 | In VS Code (F5, **Run EDGEhack**), open EDGEhack's side bar | No book in that header; each view's book is there as before. Help > Toggle Developer Tools, Console: at most one error naming the proposed menu `viewContainer/title`; EDGEhack works as before |
-| 4 | In VS Code, click the Desk view's book, then the book on an EDGEhack editor tab | Each opens its page in a tab of the integrated browser (2026-12-22: every book opens there first, through `workbench.action.browser.open`; an editor without it uses the Simple Browser, then the system browser). Tell me if it opens in the Simple Browser or the system browser instead, and the editor's version |
+| 4 | In VS Code, click the Desk view's book. Then open a quickhack (click **Overheat** in the Quickhacks view, or one on the Desk) and click the book at the top right of the editor area, in the row of buttons level with the tab's name (beside split editor and the "..." menu) | Each opens its page in a tab of the integrated browser (2026-12-22: every book opens there first, through `workbench.action.browser.open`; an editor without it uses the Simple Browser, then the system browser). Tell me if it opens in the Simple Browser or the system browser instead, and the editor's version |
+
+### Results
+
+| Run | Result |
+|---|---|
+| 2026-12-22, the owner, VS Code 1.151.1, F5 on 7a4157e | Step 4: "It all works": the books opened their pages in the integrated browser. The editor tab's book was not clear from the step's words ("the book on an EDGEhack editor tab"), so the step now says where it is; whether that book was clicked is to confirm. Steps 1 to 3 not run: steps 1 and 2 wait on EDGEkit's next release |
 
 ## H7.1 Visuals spike
 
