@@ -81,7 +81,7 @@ Step 4 (2026-12-22, the owner's word to EDGEkit, passed on by EDGEweb): every bo
 
 | Run | Result |
 |---|---|
-| 2026-12-22, the owner, VS Code 1.151.1, F5 on 7a4157e | Step 4: "It all works": the books opened their pages in the integrated browser. The editor tab's book was not clear from the step's words ("the book on an EDGEhack editor tab"), so the step now says where it is; whether that book was clicked is to confirm. Steps 1 to 3 not run: steps 1 and 2 wait on EDGEkit's next release |
+| 2026-12-22, the owner, VS Code 1.151.1, F5 on 7a4157e | **Steps 3 and 4 pass.** Step 4: the views' books opened their pages in the integrated browser ("It all works"). The editor tab's book was not clear from the step's words, so the step now says where it is. Its first click showed only "Activating Extension" and nothing else: the window's log has the extension host unresponsive from 19:23:15 to 19:24:09, so no extension's command ran (which extension blocked it is not known: VS Code kept no profile; Developer: Show Running Extensions names one if it happens again). Clicked again after it recovered, it opened the page: "It works now". Step 3, read from the window's renderer log: no book in the side bar's header, and one error, "viewContainer/title is a proposed menu identifier", as expected. Steps 1 and 2 wait on EDGEkit's next release |
 
 ## H7.1 Visuals spike
 
