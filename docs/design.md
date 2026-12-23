@@ -952,7 +952,7 @@ The page already has a section called **Effects** (buffs and debuffs), so this o
 
 | Where | What |
 |---|---|
-| **Visuals** on the page | An **On land** row: a dropdown of the project's EDGEfx effects (each `.effect` under the project's `source/archive`, read from the folder, as EDGEfx's Project view reads it), and **None**. Beside it: **Where** (on the target, following it; or at the spot it landed), **How long** (once; or as long as the hack's main effect lasts on that tier, a number the page already reads), **After death** (how many seconds it plays on once the target dies: 1 s by default, at least 1, more for a burn that should smoulder a while; the owner's decision of 2026-12-23), and the tier it starts from (Common by default, as Feature lines do). **Open** opens it in EDGEfx, and **Play** plays it in the game without the hack, both through EDGEfx's own commands (`edgefx.openEffect` and `edgefx.play` take a project file, read in EDGEfx's source) |
+| **Visuals** on the page | An **On land** row: a dropdown of the project's EDGEfx effects (each `.effect` under the project's `source/archive`, read from the folder, as EDGEfx's Project view reads it), and **None**. Beside it: **Where** (on the target, following it; or at the spot it landed), **How long** (once; or as long as the hack's main effect lasts on that tier, a number the page already reads), **At death** (what it does when the target dies, a choice per visual, the owner's decision of 2026-12-23: **Ends after** a number of seconds, 1 s by default and at least 1, more for a burn that should smoulder a while; or **Plays on** to its own end), and the tier it starts from (Common by default, as Feature lines do). **Open** opens it in EDGEfx, and **Play** plays it in the game without the hack, both through EDGEfx's own commands (`edgefx.openEffect` and `edgefx.play` take a project file, read in EDGEfx's source) |
 | **Project view** | Under the quickhack's row, a row for its visual ("On land: my_blue_fire"), which opens it in EDGEfx. The file is EDGEfx's: EDGEhack never writes, moves or removes it, as with other tools' files (#4) |
 | **EDGEfx's Project view** | EDGEhack adds **Play When a Quickhack Lands...** to its effect rows (`view == edgefx.project`), which asks for one of the project's quickhacks. This works as **Open in EDGEhack** works in REDcode's TweakDB view, with no change in EDGEfx |
 | Without EDGEfx | The dropdown still lists the project's `.effect` files; **Open** opens the file in REDcode; **Play** is hidden |
@@ -961,7 +961,7 @@ The page already has a section called **Effects** (buffs and debuffs), so this o
 
 | Part | What |
 |---|---|
-| The document | `visuals: [{ when: "land", effect, where: "target" \| "spot", length: "once" \| "hack", afterDeath?, from? }]` (`afterDeath` in seconds, 1 when missing, never under 1), where `effect` is the file's game path in the project (`<mod>\fx\<name>.effect`, EDGEfx's path for a project). If the file is missing, a warning shows and nothing is written for that visual |
+| The document | `visuals: [{ when: "land", effect, where: "target" \| "spot", length: "once" \| "hack", atDeath?, from? }]` (`atDeath`: seconds it plays on after the target dies, 1 when missing, never under 1; or `"on"`, to its own end), where `effect` is the file's game path in the project (`<mod>\fx\<name>.effect`, EDGEfx's path for a project). If the file is missing, a warning shows and nothing is written for that visual |
 | The package | `main.mjs` defines every quickhack of the project that has a script or a visual. `onLand` runs the modder's function first, if there is one, then plays the visual. The modder's script file stays theirs, unchanged |
 | Records | None. The `.effect` file goes into the mod's archive with the rest of the project when the project is packed (Pack and Play) |
 
@@ -994,7 +994,7 @@ Decided by the owner on 2026-12-21: the recommendation in every row.
 | The section's name | **Visuals**, since **Effects** already means buffs and debuffs on the page |
 | Which effects the dropdown offers | The project's only, at first. Desk, Library and game effects later |
 | When it plays | On land only, at first |
-| When its target dies (decided 2026-12-23, after the spike's step 8 showed an effect playing on, on the body) | It ends at least 1 s after the death; **After death** sets how long, per visual, 1 s by default (the owner: "it makes a little sense it would keep burning briefly") |
+| When its target dies (decided 2026-12-23, after the spike's step 8 showed an effect playing on, on the body) | A choice per visual, **At death** (the owner: "it COULD end when they die or not. It's a configuration thing"): **Ends after** a number of seconds, 1 s by default and at least 1 ("it makes a little sense it would keep burning briefly"), or **Plays on** to its own end |
 
 ## In-game add-on: the Netrunner bench (proposed)
 
