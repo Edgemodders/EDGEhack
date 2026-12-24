@@ -31,6 +31,7 @@ How to keep it (the Edgemodders convention):
 - **Add to Project**, **Pack and Play** and **Try Live** keep their fill when pointed at.
 - The tiers' names in the Numbers table light up when pointed at and pressed, as the other buttons do.
 - The Project view's texts file opens in REDcode's editor, where VS Code showed it as a binary file.
+- The tier names in the Numbers table say what a click does: it shows that tier in the sections below, and Try Live gives V that tier.
 
 ## 0.1.5 (2026-12-17)
 

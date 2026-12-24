@@ -168,4 +168,6 @@ test("on the Desk the page offers Add to Project, and Get it waits with its Cons
   // The filled buttons are main ones, so pointing at them keeps their fill (buttons.css; EDGEweb's run, 2026-12-20).
   for (const [page, first] of [[html, "data-add-to-project"], [inProject, "data-pack"]] as const)
     for (const b of [first, "data-try-live", "data-try-stop"]) assert.match(page, new RegExp(`<button class="main" ${b}`), b);
+  // The Numbers table's tier names say what a click does, since it shows only below (the owner, 2026-12-23).
+  assert.match(html, /<button data-pick="0"[^>]* title="Show Common in the sections below; Try Live gives V Common">Common<\/button>/);
 });

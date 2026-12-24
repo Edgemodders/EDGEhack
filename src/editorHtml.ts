@@ -320,7 +320,14 @@ export function renderScripts(s: ScriptsState): string {
 export function renderEditor(fam: Family, doc: QuickhackDoc, icons: EditorIcons, start: number, added: ResolvedAdded[] = [], sales?: Sales, desk: boolean | "library" = false, scripts?: ScriptsState): string {
   const tiers = fam.tiers;
   const top = tiers[tiers.length - 1];
-  const head = tiers.map((t, i) => `<th data-tier="${i}"><button data-pick="${i}" data-tier="${i}" data-key="${esc(tierKey(t))}">${esc(t.quality ?? `Tier ${i + 1}`)}</button></th>`).join("");
+  // A tier's name picks the tier the rest of the page shows, out of sight below: its tooltip says so (the owner, 2026-12-23).
+  const head = tiers
+    .map((t, i) => {
+      const name = t.quality ?? `Tier ${i + 1}`;
+      const tip = `Show ${name} in the sections below; Try Live gives V ${name}`;
+      return `<th data-tier="${i}"><button data-pick="${i}" data-tier="${i}" data-key="${esc(tierKey(t))}" title="${esc(tip)}">${esc(name)}</button></th>`;
+    })
+    .join("");
   // A new quickhack has no Boss or Chimera action of its own, so nothing to set against bosses.
   const rows = ROWS.filter((r) => !(doc.newHack && (r.field === "bossRam" || r.field === "bossUpload")))
     .filter((r) => tiers.some((t) => gameValue(t, r.field) !== undefined))
