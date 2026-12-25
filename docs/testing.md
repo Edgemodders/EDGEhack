@@ -60,6 +60,8 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 ## Waiting for a hand test
 
 - [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part): built 2026-12-24 in EDGEhack 0.1.7, not run.
+- [The tier names' tooltip](#button-states) (Current Tests EH9): built 2026-12-23 (2213a66), not run.
+- [The book in the side bar's header](#the-book-in-the-side-bars-header): built 2026-12-22, steps 1 and 2 wait on EDGEkit's next release.
 
 ## H7.3 Visuals, the editor's part
 
@@ -84,8 +86,6 @@ EDGEhack 0.1.7, in VS Code; the game only for step 4. H7 (design, "H7 Visuals fr
 | Run | Result |
 |---|---|
 | 2026-12-24, by Claude: the build | Type check, build and unit tests pass (216, 6 new in `test/visuals.test.ts`). The smoke test passes, all 152 checks (real VS Code, REDbridge 0.23.0, the restored game; a stand-in REDcode), so the pages still draw and work with the new section; it has no Visuals checks of its own yet. The hand steps are not run yet |
-
-- [The book in the side bar's header](#the-book-in-the-side-bars-header): built 2026-12-22, waits on EDGEkit's next release.
 
 ## The book in the side bar's header
 
