@@ -346,6 +346,11 @@
       vscode.postMessage({ lineFrom: { i: Number(el.dataset.lineFrom), from: el.value } });
     } else if (el.matches("[data-script-text]")) {
       vscode.postMessage({ scriptText: el.value });
+    } else if (el.matches("[data-visual-effect]")) {
+      vscode.postMessage({ visualEffect: el.value });
+    } else if (el.matches("[data-visual-where], [data-visual-length], [data-visual-death], [data-visual-seconds], [data-visual-from]")) {
+      const field = ["where", "length", "death", "seconds", "from"].find((f) => el.hasAttribute(`data-visual-${f}`));
+      vscode.postMessage({ visualSet: { field, value: field === "seconds" ? Number(el.value) : el.value } });
     } else if (el.matches("[data-getit-sell]")) {
       vscode.postMessage({ getIt: { tier: el.dataset.tierKey, field: "sell", value: el.checked } });
     } else if (el.matches("[data-getit-components]")) {
@@ -450,6 +455,8 @@
     const scriptOpen = ev.target.closest("[data-script-open]");
     if (scriptOpen) vscode.postMessage({ scriptOpen: scriptOpen.dataset.scriptOpen });
     if (ev.target.closest("[data-script-remove]")) vscode.postMessage({ scriptRemove: true });
+    if (ev.target.closest("[data-visual-open]")) vscode.postMessage({ visualOpen: true });
+    if (ev.target.closest("[data-visual-play]")) vscode.postMessage({ visualPlay: true });
     if (ev.target.closest("[data-line-add]")) vscode.postMessage({ lineAdd: true });
     const lineRemove = ev.target.closest("[data-line-remove]");
     if (lineRemove) vscode.postMessage({ lineRemove: Number(lineRemove.dataset.lineRemove) });
@@ -503,6 +510,13 @@
     }
     if (typeof m.scriptsHtml === "string" && !document.activeElement?.matches?.("[data-script-text]")) {
       q("[data-scripts]").innerHTML = m.scriptsHtml;
+    }
+    // Visuals (H7): not while the seconds are being typed; a dropdown keeps the keyboard's place across the redraw.
+    if (typeof m.visualsHtml === "string" && q("[data-visuals]") && !document.activeElement?.matches?.("[data-visual-seconds]")) {
+      const focused = document.activeElement?.closest?.("[data-visuals]") ? document.activeElement : undefined;
+      const which = focused && [...focused.attributes].map((a) => a.name).find((n) => n.startsWith("data-visual-"));
+      q("[data-visuals]").innerHTML = m.visualsHtml;
+      if (which) q(`[data-visuals] [${which}]`)?.focus();
     }
     if (typeof m.effectsHtml === "string") {
       // The card's input keeps the keyboard's place across the redraw.

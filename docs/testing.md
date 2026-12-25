@@ -21,6 +21,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H2c Edit](#h2c-edit) | By hand, then in the game | H2 | 2026-11-05 | Pass, Parts A and B (EDGEhack 0.0.4). The Hacking tab's upload and duration differ from the inventory's: the game's own doing |
 | [H3.1 and H3c.1 Spikes](#h31-and-h3c1-spikes) | By hand, in the game | H3, H3c | 2026-12-04 | Pass, all steps, on game 2.5: a new quickhack beside Overheat, both functions, a status effect from a function, and On land for an enemy the hack spread to |
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
+| [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part) | By hand in the F5 window; step 4 with the game | H7 | 2026-12-24 | Built (EDGEhack 0.1.7); unit tests pass (216); not run |
 | [H7.1 Visuals spike](#h71-visuals-spike) | By hand, in the game, with a REDnode app | H7 | 2026-12-23 | **Pass, all 12 steps** (app 0.1.1, REDnode 0.102.2): at the spot, attached to Chest (follows), moved by the app, ends with the burn or a set time, a death seen, a drone, a spread, a save load |
 | [Button states](#button-states) | By script (EDGEweb's), then by hand in the F5 window | The EDGE buttons, 2026-12-19 | 2026-12-23 | **Passed** (EDGEhack 0.1.6, 9bab916): all 5 steps by the owner, after EDGEweb's script run found three faults, fixed in 71e2ca1 |
 | [Search and Filter](#search-and-filter) | By script in an editor (EDGEweb's), the Quickhacks view with the game's TweakDB | The EDGE views' rule | 2026-12-23 | **Passed** (EDGEhack 0.1.6): all 14 steps by the owner on 3b63ee6, then the recheck of the one clear button and the texts file on 9bab916 |
@@ -57,6 +58,32 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H2d Spike, second version](#h2d-spike-second-version) | By hand, in the game | H2 | 2026-11-04 | No line on any hack. The owner dropped the player's line; not looked into |
 
 ## Waiting for a hand test
+
+- [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part): built 2026-12-24 in EDGEhack 0.1.7, not run.
+
+## H7.3 Visuals, the editor's part
+
+EDGEhack 0.1.7, in VS Code; the game only for step 4. H7 (design, "H7 Visuals from EDGEfx: agreed"): an effect made in EDGEfx plays when the quickhack lands. This first part is everything but the playing, which waits on REDnode's `playEffect` (REDnode #76), at the owner's word to start now (2026-12-24): the document's `visuals`, the page's **Visuals** section, the row in the Project view, **Play When a Quickhack Lands...** in EDGEfx's Project view, and `hack_edit`'s `visual` change. Until #76, a visual is kept in the document and written into no mod file. Logic in `src/visuals.ts` (no VS Code; `test/visuals.test.ts`, 6 tests).
+
+**Build:** in the EDGEhack repo, F5 with **Run EDGEhack** (it builds 0.1.7). **The window needs:** EDGEfx installed, REDcode with REDbridge and the game's TweakDB, a REDcode project open with a quickhack made by Clone and Modify, and two effects of EDGEfx's in that project (in EDGEfx: Blue Fire on its Desk, **Add to Project**; and one more, such as a copy of sparks).
+
+| # | Do | Should see |
+|---|---|---|
+| 1 | Open the quickhack and scroll to **Visuals**, after Scripts | **On land:** a dropdown at **None**, listing the project's two effects by name and game path. The note under it says it plays once REDnode's playEffect is out (REDnode #76) |
+| 2 | Pick Blue Fire | **Where** (On the target, following them), **How long** (Its own length), **At death** (Ends after, 1 s), **Tiers** (Common and up), and **Open** and **Play** beside the dropdown. The tab shows the unsaved dot |
+| 3 | **Open** | Blue Fire's page opens in EDGEfx |
+| 4 | With the game running and a save loaded, **Play** | EDGEfx plays Blue Fire in front of V, as its own Play Live does. Skip this step without the game |
+| 5 | **At death**: Plays on to its end; then back to Ends after, and type `3` | Plays on hides the seconds box; Ends after brings it back at 1; it keeps the 3 |
+| 6 | Save (Ctrl+S). In EDGEhack's Project view, open the quickhack's row | A row **Visual on land: blue_fire (EDGEfx)** with a flame icon, after its other files. Clicking it opens Blue Fire in EDGEfx |
+| 7 | In EDGEfx's Project view, right-click the other effect | **Play When a Quickhack Lands...** in the menu. Choose it and pick the quickhack: its editor shows the visual now naming that effect, with the other choices kept, and a message says to save to keep it |
+| 8 | Set **On land** back to **None**, and save | The choices go; in the Project view the visual's row goes |
+| 9 | Look at the Visuals section with an effect picked | **Look:** does it say plainly what plays, where, for how long and what happens at death? |
+
+### Results
+
+| Run | Result |
+|---|---|
+| 2026-12-24, by Claude: the build | Type check, build and unit tests pass (216, 6 new in `test/visuals.test.ts`). The smoke test passes, all 152 checks (real VS Code, REDbridge 0.23.0, the restored game; a stand-in REDcode), so the pages still draw and work with the new section; it has no Visuals checks of its own yet. The hand steps are not run yet |
 
 - [The book in the side bar's header](#the-book-in-the-side-bars-header): built 2026-12-22, waits on EDGEkit's next release.
 

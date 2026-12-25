@@ -182,6 +182,14 @@ const change = z.discriminatedUnion("op", [
   z.object({ op: z.literal("effectOn"), id: z.string(), on: z.enum(["target", "V"]) }),
   z.object({ op: z.literal("getIt"), tier, sell: z.boolean().optional().describe("False: no vendor sells it"), components: z.number().int().min(1).nullable().optional().describe("Crafting components; null for the family's") }),
   z.object({ op: z.literal("lines"), lines: z.array(z.object({ text: z.string().max(160), from: z.string().optional().describe("The tier it shows from") })).max(12).describe("The feature lines in the item's tooltip, all of them: this replaces the list") }),
+  z.object({
+    op: z.literal("visual"),
+    effect: z.string().optional().describe("The On land visual: an EDGEfx effect in the same project, by its game path (EDGEfx's fx_desk or fx_find gives it), such as mymod\\fx\\blue_fire.effect; \"\" takes the visual off. Plays in the game once REDnode's playEffect is out (REDnode #76)"),
+    where: z.enum(["target", "spot"]).optional().describe("target: attached to the target, following them (the default); spot: where they stood when it landed"),
+    length: z.enum(["own", "hack"]).optional().describe("own: its own length (the default); hack: as long as the hack's main effect lasts"),
+    atDeath: z.union([z.number().min(1), z.literal("on")]).optional().describe("Seconds it plays on after the target dies, at least 1 (the default 1), or \"on\" to its own end"),
+    from: z.string().optional().describe("The tier it plays from"),
+  }),
 ]);
 
 server.registerTool(
@@ -191,7 +199,7 @@ server.registerTool(
     description:
       "Changes a quickhack document, in order, as the editor's page does, and saves it: in a project its mod files (TweakXL YAML, texts, own icons, the REDnode package) are written again; on the Desk and in the EDGE Library none are (a Library save raises its version). " +
       "A number set to the game's value, or null, goes back to the game's. Changes: set (name, description, wheelText, itemIcon, wheelIcon, cooldown), tier (ram, upload, damage, duration, bossRam, bossUpload on one tier, or all), " +
-      "addEffect, removeEffect, effectValue, effectTier, effectBuild, effectOn (on added effects, by id), getIt (a new quickhack's vendors and crafting), lines (feature lines). " +
+      "addEffect, removeEffect, effectValue, effectTier, effectBuild, effectOn (on added effects, by id), getIt (a new quickhack's vendors and crafting), lines (feature lines), visual (an EDGEfx effect in the project played when it lands; hack_describe lists the project's effects; it plays in the game once REDnode's playEffect is out, REDnode #76). " +
       "Nothing is saved when a change cannot be made. Answers the document, EDGEhack's warnings and notes, and the files written. The user is asked before every call, so send all the changes of one request in one call, in order, rather than one call each.",
     inputSchema: { file, changes: z.array(change).min(1).max(100) },
     annotations: WRITE,

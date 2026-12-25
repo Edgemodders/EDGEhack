@@ -27,6 +27,7 @@ import {
 import { addedBase, applyAddedToAll, STAT_CHOICES, type ResolvedAdded } from "./effects";
 import { gameValue } from "./editorHtml";
 import { tierKey, type Family, type Tier } from "./read";
+import { withVisualChange } from "./visuals";
 
 export const round = (n: number): number => Math.round(n * 10000) / 10000;
 
@@ -61,7 +62,8 @@ export type Change =
   | { op: "effectBuild"; id: string; damageType?: DamageTypeName; sparks?: boolean; stat?: string }
   | { op: "effectOn"; id: string; on: "target" | "V" }
   | { op: "getIt"; tier: string; sell?: boolean; components?: number | null }
-  | { op: "lines"; lines: FeatureLine[] };
+  | { op: "lines"; lines: FeatureLine[] }
+  | { op: "visual"; effect?: string; where?: "target" | "spot"; length?: "own" | "hack"; atDeath?: number | "on"; from?: string };
 
 /** A tier by its item or action record, its quality (Rare, Legendary++), or its place from 0 (the base tier) up. */
 export function findTier(fam: Family, which: string): Tier {
@@ -189,6 +191,18 @@ export async function applyChanges(doc: QuickhackDoc, changes: Change[], ctx: Ed
         const lines = c.lines.map((l) => ({ text: l.text, ...(l.from ? { from: tierKey(findTier(fam, l.from)) } : {}) }));
         d = withLines(d, lines.filter((l) => l.text.trim()));
         done.push(`${lines.length} feature line${lines.length === 1 ? "" : "s"}`);
+        break;
+      }
+      case "visual": {
+        // H7: the On land visual, an EDGEfx effect in the project, named by its game path; effect "" takes it off.
+        const first = [...fam.tiers].filter((t) => t.item).sort((a, b) => a.rank - b.rank)[0];
+        const from = c.from ? tierKey(findTier(fam, c.from)) : undefined;
+        try {
+          d = withVisualChange(d, { effect: c.effect, where: c.where, length: c.length, atDeath: c.atDeath, from }, first ? tierKey(first) : undefined);
+        } catch (err) {
+          throw new Error(`${at}: ${err instanceof Error ? err.message : String(err)}`);
+        }
+        done.push(c.effect === "" ? "visual taken off" : `visual on land: ${d.visuals?.[0]?.effect}`);
         break;
       }
       default:

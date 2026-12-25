@@ -3,6 +3,7 @@
 // page's script (media/editor.js) sends the changes to the host, which edits the document.
 import { LINE_MAX, type IconLook, type QuickhackDoc, type TierField } from "./document";
 import { DEFAULT_DISABLED_TEXT, ScriptFunction } from "./scripts";
+import { effectOf, VISUALS_PENDING, type ProjectEffect } from "./visuals";
 import { LOOKS } from "./ownIcons";
 import { PROMPTS, WORDS } from "./iconPrompts";
 import { ADDED_FIELDS, DAMAGE_TYPES, type AddedField } from "./document";
@@ -317,7 +318,54 @@ export function renderScripts(s: ScriptsState): string {
   return `${file}<table class="scripts"><tbody>${rows}</tbody></table>${text}`;
 }
 
-export function renderEditor(fam: Family, doc: QuickhackDoc, icons: EditorIcons, start: number, added: ResolvedAdded[] = [], sales?: Sales, desk: boolean | "library" = false, scripts?: ScriptsState): string {
+/** What the Visuals section shows (H7): worked out by the editor from the project's folder. */
+export interface VisualsState {
+  /** The document is in a project, whose archive folder holds the effects. */
+  inProject: boolean;
+  /** The project's effects. */
+  effects: ProjectEffect[];
+  /** EDGEfx is installed, so Open and Play go to it. */
+  edgefx: boolean;
+}
+
+/**
+ * The Visuals section's content (H7): the On land row, a dropdown of the project's EDGEfx effects; once one is
+ * picked, where it plays, how long, what it does at death and the tier it plays from, with Open and Play.
+ */
+export function renderVisuals(fam: Family, doc: QuickhackDoc, s: VisualsState): string {
+  const v = doc.visuals?.[0];
+  if (!s.inProject) {
+    return `<p class="foot">On the Desk${v ? `, playing ${esc(v.effect)}` : ""}: add it to a project first. Its visual is an effect made in EDGEfx in that project.</p>`;
+  }
+  const known = v ? effectOf(v, s.effects) : undefined;
+  const options = [
+    `<option value=""${v ? "" : " selected"}>None</option>`,
+    ...s.effects.map((e) => `<option value="${esc(e.path)}"${known?.path === e.path ? " selected" : ""}>${esc(e.name)} (${esc(e.path)})</option>`),
+    ...(v && !known ? [`<option value="${esc(v.effect)}" selected>${esc(v.effect)} (not in the project)</option>`] : []),
+  ].join("");
+  const none = s.effects.length ? "" : `<p class="foot">The project has no effects yet. Make one in EDGEfx (its Create view, or Clone to the Desk then Add to Project), and it shows here.</p>`;
+  const row = `<p class="family"><label>On land: <select data-visual-effect title="An effect made in EDGEfx, in this project's archive folder">${options}</select></label>${
+    v
+      ? ` <button data-visual-open title="Opens the effect ${s.edgefx ? "in EDGEfx" : "in REDcode"}">Open</button>${s.edgefx ? ` <button data-visual-play title="Plays the effect in front of V through EDGEfx's Play Live, without the quickhack">Play</button>` : ""}`
+      : ""
+  }</p>`;
+  if (!v) return `${row}${none}`;
+  const ranked = [...fam.tiers].filter((t) => t.item).sort((a, b) => a.rank - b.rank);
+  const choice = (data: string, title: string, items: [string, string][], now: string) =>
+    `<select ${data} title="${esc(title)}">${items.map(([val, label]) => `<option value="${esc(val)}"${val === now ? " selected" : ""}>${esc(label)}</option>`).join("")}</select>`;
+  const where = choice("data-visual-where", "Where it plays: attached to the target's chest, following them; or where they stood when it landed", [["target", "On the target, following them"], ["spot", "At the spot it landed"]], v.where ?? "target");
+  const length = choice("data-visual-length", "How long it plays", [["own", "Its own length"], ["hack", "As long as the hack's main effect lasts"]], v.length ?? "own");
+  const deathMode = v.atDeath === "on" ? "on" : "ends";
+  const death = `${choice("data-visual-death", "What it does when the target dies", [["ends", "Ends after"], ["on", "Plays on to its end"]], deathMode)}${
+    deathMode === "ends" ? ` <input type="number" min="1" step="0.5" data-visual-seconds value="${esc(String(typeof v.atDeath === "number" ? v.atDeath : 1))}" title="Seconds it plays on after the target dies, at least 1"> s` : ""
+  }`;
+  const from = ranked.length > 1
+    ? choice("data-visual-from", "The tier it plays from", ranked.map((t, k) => [tierKey(t), `${t.quality ?? `Tier ${k + 1}`} and up`] as [string, string]), v.from ?? tierKey(ranked[0]))
+    : "";
+  return `${row}<dl class="visual"><dt>Where</dt><dd>${where}</dd><dt>How long</dt><dd>${length}</dd><dt>At death</dt><dd>${death}</dd>${from ? `<dt>Tiers</dt><dd>${from}</dd>` : ""}</dl>${none}`;
+}
+
+export function renderEditor(fam: Family, doc: QuickhackDoc, icons: EditorIcons, start: number, added: ResolvedAdded[] = [], sales?: Sales, desk: boolean | "library" = false, scripts?: ScriptsState, visuals?: VisualsState): string {
   const tiers = fam.tiers;
   const top = tiers[tiers.length - 1];
   // A tier's name picks the tier the rest of the page shows, out of sight below: its tooltip says so (the owner, 2026-12-23).
@@ -421,6 +469,10 @@ ${getIt}
 <section><h2>Scripts</h2>
 <div data-scripts>${renderScripts(scripts ?? { inProject: !desk, exists: false, functions: [] })}</div>
 <p class="foot">Its own logic, in JavaScript that REDnode runs in the game: needs REDnode 0.61.1 or later there. Say what it does with a <b>Feature line</b> in Texts, so players see it on the item. The script file is yours, in the mod's REDnode package, and Pack and Play installs it with the mod. A scan check shows the hack as "Checking..." for a second the first time V scans a person.</p>
+</section>
+<section><h2>Visuals</h2>
+<div data-visuals>${renderVisuals(fam, doc, visuals ?? { inProject: !desk, effects: [], edgefx: false })}</div>
+<p class="foot">An effect made in EDGEfx plays on the target when the hack lands. The effect is EDGEfx's file in the project: EDGEhack only names it. ${esc(VISUALS_PENDING)}</p>
 </section>
 <h2 class="game">What the game has for this tier</h2>
 ${panels}

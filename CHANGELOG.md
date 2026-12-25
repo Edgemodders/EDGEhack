@@ -15,6 +15,7 @@ How to keep it (the Edgemodders convention):
 
 - **Search...** in the Quickhacks view: loose words, parts of names or what a quickhack does ("fire", "blind", "shock" find the hacks that burn, blind or shock), in its texts and effects as well as its names. Its hits stay in the view until **Clear the Search**.
 - **Filter...** on the Desk, the Project and the Library, as the Quickhacks view had: it keeps the rows with every word as typed in their name or path, adds none, and stays until **Clear the Filter**.
+- **Visuals** on the quickhack's page: pick an effect made in EDGEfx in the same project to play when the quickhack lands, on the target or at the spot, for its own length or as long as the hack's effect, and whether it ends at the target's death. The Project view shows the effect under its quickhack, and EDGEfx's Project view gets **Play When a Quickhack Lands...**. The effect plays in the game once REDnode's playEffect is out; until then it is kept with the quickhack.
 - In EDGEkit, a book at the top of EDGEhack's side bar opens EDGEhack's wiki front page. VS Code does not show buttons there yet, so there the book is only on each view and editor tab, as before.
 
 **Changed**

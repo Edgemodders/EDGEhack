@@ -6,13 +6,15 @@ import { Hub } from "./hub";
 import { QuickhacksView } from "./quickhacksView";
 import { QuickhackPage } from "./page";
 import { recordOfArg } from "./quickhack";
-import { QuickhackEditor } from "./editor";
+import { EDGEFX_ID, EditorViewType, edgefxRow, QuickhackEditor } from "./editor";
+import { parseDoc, printDoc, type QuickhackDoc } from "./document";
+import { withVisualChange } from "./visuals";
 import { DeskView } from "./deskView";
 import { LibraryView } from "./libraryView";
 import { ProjectView } from "./projectView";
 import { registerLibrary } from "./libraryCommands";
 import { copyName, deskItems, deskRoot, duplicateDeskItem, deskNewHackProblem } from "./desk";
-import { projectFilesOf, scriptEntries } from "./projectDocs";
+import { projectDocs, projectFilesOf, scriptEntries } from "./projectDocs";
 import { writeScriptPackage } from "./scripts";
 import { removeTexts } from "./projectFiles";
 import { bridge, redcode } from "./redcode";
@@ -271,6 +273,42 @@ export function activate(context: vscode.ExtensionContext): void {
       vscode.commands.registerCommand(`edgehack.${id}.clearFilter`, () => v.setFilter("")),
     ]),
     vscode.commands.registerCommand("edgehack.quickhacks.refresh", () => hub.refresh()),
+    // Visuals (H7): a quickhack's effect opens in EDGEfx, or in REDcode without it.
+    vscode.commands.registerCommand("edgehack.openEffect", async (file: string, gamePath: string) => {
+      if (vscode.extensions.getExtension(EDGEFX_ID)) await vscode.commands.executeCommand("edgefx.openEffect", edgefxRow(file, gamePath));
+      else await vscode.commands.executeCommand("vscode.open", vscode.Uri.file(file));
+    }),
+    // On an effect in EDGEfx's Project view: pick one of the project's quickhacks to play it when it lands.
+    vscode.commands.registerCommand("edgehack.playOnLand", async (node?: { project?: { file?: string; path?: string; kind?: string } }) => {
+      try {
+        const fx = node?.project;
+        if (!fx?.path || fx.kind !== "effect") return;
+        const project = (await redcode()).project();
+        if (!project) throw new Error("Open the REDcode project the effect is in first.");
+        const docs = projectDocs(project).filter((d): d is typeof d & { doc: QuickhackDoc } => !!d.doc);
+        if (!docs.length) {
+          void vscode.window.showInformationMessage("This project has no quickhacks yet. Make one in EDGEhack (Clone and Modify), then play the effect on it.");
+          return;
+        }
+        const catalog = hub.catalogNow;
+        const nameOf = (d: QuickhackDoc) => d.name || catalog?.families.find((f) => f.key === d.family)?.name || d.family;
+        const pick = await vscode.window.showQuickPick(
+          docs.map((d) => ({ label: nameOf(d.doc), description: d.doc.visuals?.[0] ? `plays ${d.doc.visuals[0].effect} now` : d.doc.newHack ? "new quickhack" : "a change to the game's", d })),
+          { title: `Play ${fx.path} when a quickhack lands`, placeHolder: "The quickhack that plays it" },
+        );
+        if (!pick) return;
+        const uri = vscode.Uri.file(pick.d.file);
+        const text = await vscode.workspace.openTextDocument(uri);
+        const next = withVisualChange(parseDoc(text.getText()), { effect: fx.path });
+        const edit = new vscode.WorkspaceEdit();
+        edit.replace(uri, new vscode.Range(text.positionAt(0), text.positionAt(text.getText().length)), printDoc(next));
+        await vscode.workspace.applyEdit(edit);
+        await vscode.commands.executeCommand("vscode.openWith", uri, EditorViewType);
+        void vscode.window.showInformationMessage(`${pick.label} plays ${fx.path} when it lands. Save it to keep the change; its Visuals section has the rest.`);
+      } catch (err) {
+        failed(err);
+      }
+    }),
     vscode.commands.registerCommand("edgehack.openInREDcode", (node: unknown) => {
       const record = QuickhacksView.recordOf(node as never);
       if (record) void vscode.commands.executeCommand("redcode.openTweakRecord", record);

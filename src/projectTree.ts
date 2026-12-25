@@ -4,6 +4,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import type { ProjectRef } from "./types";
+import type { QuickhackDoc } from "./document";
 import { docFile, projectDocs, type ProjectDoc } from "./projectDocs";
 import { yamlFile } from "./projectFiles";
 import { atlasPaths, iconsDir, onDisk } from "./ownIcons";
@@ -23,6 +24,8 @@ export interface ProjectFileRow {
   folder: boolean;
   /** A game-format (CR2W) file under a text name, such as the onscreens texts `.json`: REDcode's editor opens it, as REDcode's own Project view does. */
   cr2w?: boolean;
+  /** The game path of an EDGEfx effect the quickhack plays (H7): the file is EDGEfx's, opened in EDGEfx. */
+  edgefx?: string;
 }
 
 /** Whether a `.json` or `.csv` file is really a game-format file: it starts with "CR2W" (REDcode's `opensInCr2wEditor`). */
@@ -73,9 +76,20 @@ export function quickhackFiles(project: ProjectRef, file: string): ProjectFileRo
   ].filter((r): r is ProjectFileRow => !!r);
 }
 
-/** The project's quickhacks, by file name, each with its files. */
+/** The row for a quickhack's visual (H7): the EDGEfx effect it plays, when the project has it. Never one of EDGEhack's files. */
+export function visualRow(project: ProjectRef, doc: QuickhackDoc | undefined): ProjectFileRow | undefined {
+  const v = doc?.visuals?.[0];
+  if (!v) return undefined;
+  const r = row(project, path.join(project.archive, ...v.effect.split(/[\\/]/)), `Visual on land: ${path.basename(v.effect).replace(/\.effect$/i, "")} (EDGEfx)`);
+  return r && !r.folder ? { ...r, edgefx: v.effect } : undefined;
+}
+
+/** The project's quickhacks, by file name, each with its files and, after them, the effect it plays. */
 export function projectQuickhacks(project: ProjectRef): ProjectQuickhack[] {
-  return projectDocs(project).map((d) => ({ ...d, files: quickhackFiles(project, d.file) }));
+  return projectDocs(project).map((d) => {
+    const visual = visualRow(project, d.doc);
+    return { ...d, files: [...quickhackFiles(project, d.file), ...(visual ? [visual] : [])] };
+  });
 }
 
 /**

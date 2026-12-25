@@ -200,9 +200,15 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
       // view does; VS Code's text editor shows it only as a binary file.
       item.command = r.folder
         ? { command: "revealFileInOS", title: "Reveal in File Explorer", arguments: [vscode.Uri.file(r.file)] }
-        : r.cr2w
-          ? { command: "vscode.openWith", title: "Open", arguments: [vscode.Uri.file(r.file), REDCODE_CR2W_OPTION] }
-          : { command: "vscode.open", title: "Open", arguments: [vscode.Uri.file(r.file)] };
+        : r.edgefx
+          ? { command: "edgehack.openEffect", title: "Open in EDGEfx", arguments: [r.file, r.edgefx] }
+          : r.cr2w
+            ? { command: "vscode.openWith", title: "Open", arguments: [vscode.Uri.file(r.file), REDCODE_CR2W_OPTION] }
+            : { command: "vscode.open", title: "Open", arguments: [vscode.Uri.file(r.file)] };
+      if (r.edgefx) {
+        item.iconPath = new vscode.ThemeIcon("flame");
+        item.tooltip = `${r.label}\n${r.file}\nThe effect is EDGEfx's file: EDGEhack only names it, and never changes or removes it.`;
+      }
       return item;
     }
     // Listed at once: names and icons come with the game's catalog, which waits for REDbridge (its start and

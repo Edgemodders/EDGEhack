@@ -127,6 +127,61 @@ export interface QuickhackDoc {
    * up. Plain text: H4.1's spike showed a line needs no LocKey.
    */
   lines?: FeatureLine[];
+  /**
+   * Visuals (H7, docs/design.md "H7 Visuals from EDGEfx: agreed"): an effect made in EDGEfx, in the same project,
+   * played on the target when the hack lands, through the mod's REDnode package. One for now, the On land row.
+   */
+  visuals?: Visual[];
+}
+
+/** An effect a quickhack plays (H7). */
+export interface Visual {
+  when: "land";
+  /** The effect's game path in the project's archive folder, such as `mymod\fx\blue_fire.effect`. */
+  effect: string;
+  /** On the target, following it (attached to its Chest slot, H7.1), or at the spot it landed. Missing: the target. */
+  where?: "target" | "spot";
+  /** Its own length, or as long as the hack's main effect lasts on the target. Missing: its own length. */
+  length?: "own" | "hack";
+  /** What it does when the target dies: ends that many seconds after (at least 1), or "on" to its own end. Missing: 1. */
+  atDeath?: number | "on";
+  /** The tier it plays from, by its item record. Missing: the first. */
+  from?: string;
+}
+
+/** A visual as written: its defaults left out, its seconds at death never under 1. */
+function cleanVisual(v: Visual): Visual {
+  const death = v.atDeath === "on" ? "on" : typeof v.atDeath === "number" && Number.isFinite(v.atDeath) ? Math.max(1, Math.round(v.atDeath * 10) / 10) : undefined;
+  return {
+    when: "land",
+    effect: v.effect,
+    ...(v.where === "spot" ? { where: "spot" as const } : {}),
+    ...(v.length === "hack" ? { length: "hack" as const } : {}),
+    ...(death !== undefined && death !== 1 ? { atDeath: death } : {}),
+    ...(v.from ? { from: v.from } : {}),
+  };
+}
+
+/** A document with its visuals changed: an empty list, or one with no effect, leaves the field out. */
+export function withVisuals(doc: QuickhackDoc, visuals: Visual[]): QuickhackDoc {
+  const { visuals: _old, ...rest } = doc;
+  const clean = visuals.filter((v) => v.effect.trim()).map(cleanVisual);
+  return clean.length ? { ...rest, visuals: clean } : rest;
+}
+
+function visualsOf(v: unknown): Visual[] | undefined {
+  if (v === undefined || v === null) return undefined;
+  if (!Array.isArray(v)) throw new Error("The visuals must be a list.");
+  const out = v.map((x, i): Visual => {
+    const o = x as Record<string, unknown>;
+    if (!o || typeof o.effect !== "string" || !/\.effect$/i.test(o.effect)) throw new Error(`Visual ${i + 1} needs an effect, a game path ending in .effect.`);
+    if (o.when !== undefined && o.when !== "land") throw new Error(`Visual ${i + 1} plays on land only.`);
+    if (o.where !== undefined && o.where !== "target" && o.where !== "spot") throw new Error(`Visual ${i + 1}'s where is "target" or "spot".`);
+    if (o.length !== undefined && o.length !== "own" && o.length !== "hack") throw new Error(`Visual ${i + 1}'s length is "own" or "hack".`);
+    if (o.atDeath !== undefined && o.atDeath !== "on" && (typeof o.atDeath !== "number" || !Number.isFinite(o.atDeath))) throw new Error(`Visual ${i + 1}'s atDeath is a number of seconds or "on".`);
+    return cleanVisual({ when: "land", effect: o.effect, where: o.where as Visual["where"], length: o.length as Visual["length"], atDeath: o.atDeath as Visual["atDeath"], from: typeof o.from === "string" ? o.from : undefined });
+  });
+  return out.length ? out : undefined;
 }
 
 export interface FeatureLine {
@@ -349,6 +404,7 @@ export function parseDoc(source: string): QuickhackDoc {
     getIt: getItOf(o.getIt),
     scripts: scriptsOf(o.scripts),
     lines: linesOf(o.lines),
+    visuals: visualsOf(o.visuals),
   };
 }
 

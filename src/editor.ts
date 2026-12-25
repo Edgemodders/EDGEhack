@@ -16,7 +16,8 @@ import { itemOfFile, libraryToProject, readLibraryRoot, savedInLibrary, type Lib
 import type { ProjectRef } from "./types";
 import { applyToAll } from "./edits";
 import { addFunction, exportsOf, functionStub, lineOf, packageDir, scriptFileName, type ScriptFunction } from "./scripts";
-import { addedIcons, gameValue, renderAddedEffects, renderEditor, renderGetIt, renderLines, renderScripts, type ScriptsState } from "./editorHtml";
+import { addedIcons, gameValue, renderAddedEffects, renderEditor, renderGetIt, renderLines, renderScripts, renderVisuals, type ScriptsState, type VisualsState } from "./editorHtml";
+import { effectOf, projectEffects, visualWarnings, withVisualChange, type VisualChange } from "./visuals";
 import type { Sales } from "./getit";
 import { addedNotes, applyAddedToAll, effectSummary, offeredEffects, plainName, ResolvedAdded } from "./effects";
 import { iconsOf } from "./pageHtml";
@@ -29,6 +30,11 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 export const EditorViewType = "edgehack.quickhack.editor";
+/** EDGEfx's extension id: its commands open and play a project's effect (H7). */
+export const EDGEFX_ID = "edgemodders.edgefx";
+
+/** EDGEfx's Project row for an effect, the argument its commands take (EDGEfx's `ProjectNode`). */
+export const edgefxRow = (file: string, gamePath: string) => ({ project: { file, path: gamePath, kind: "effect" as const } });
 
 /** Where a document is: on the Desk, in the EDGE Library (H5), or neither (a project, or a file elsewhere). */
 export function placeOfFile(file: string): "desk" | "library" | undefined {
@@ -244,7 +250,7 @@ export class QuickhackEditor implements vscode.CustomTextEditorProvider {
       const icons = await this.icons(w, fam, doc, document.fileName);
       iconSet = icons.all;
       await this.addIcons(w, iconSet, added);
-      w.html = this.shell(w, renderEditor(fam, doc, icons, fam.tiers.length - 1, added, undefined, desk, await this.scriptsState(document, doc)));
+      w.html = this.shell(w, renderEditor(fam, doc, icons, fam.tiers.length - 1, added, undefined, desk, await this.scriptsState(document, doc), await this.visualsState(document)));
       if (doc.newHack) {
         void this.salesFor(fam).then((got) => {
           sales = got;
@@ -266,17 +272,26 @@ export class QuickhackEditor implements vscode.CustomTextEditorProvider {
       if (mine !== turn) return;
       doc = now;
       added = read;
+      const vs = await this.visualsState(document);
       await w.postMessage({
         doc,
         familyName: fam.name,
-        warnings: writeTweaks(fam, doc, added, sales).warnings,
+        warnings: [...writeTweaks(fam, doc, added, sales).warnings, ...visualWarnings(doc, vs.inProject ? vs.effects : undefined)],
         notes: addedNotes(fam, added),
         effectsHtml: renderAddedEffects(fam, added, iconSet),
         scriptsHtml: renderScripts(await this.scriptsState(document, doc)),
         linesHtml: renderLines(fam, doc),
+        visualsHtml: renderVisuals(fam, doc, vs),
         ...(doc.newHack ? { getItHtml: renderGetIt(fam, doc, sales, desk) } : {}),
       });
     };
+    // The project's effects are EDGEfx's files: when the page comes back, show the list as it is now.
+    const visualsAgain = (): void => {
+      void this.visualsState(document)
+        .then((s) => w.postMessage({ visualsHtml: renderVisuals(fam, parseDoc(document.getText()), s) }))
+        .catch(() => undefined);
+    };
+    panel.onDidChangeViewState(() => panel.visible && visualsAgain());
     // The script file is the modder's: when it is saved, or the page comes back, show what it exports now.
     const scriptsAgain = (): void => {
       void this.scriptsState(document, parseDoc(document.getText()))
@@ -441,6 +456,10 @@ export class QuickhackEditor implements vscode.CustomTextEditorProvider {
         scriptOpen?: ScriptFunction;
         scriptText?: string;
         scriptRemove?: boolean;
+        visualEffect?: string;
+        visualSet?: { field: "where" | "length" | "death" | "seconds" | "from"; value: string | number };
+        visualOpen?: boolean;
+        visualPlay?: boolean;
         open?: string;
         pack?: boolean;
         addToProject?: boolean;
@@ -562,6 +581,31 @@ export class QuickhackEditor implements vscode.CustomTextEditorProvider {
             await apply(document, withScripts(doc, undefined));
             await w.postMessage({ status: `The script is off this quickhack. Its file stays: ${where}. Save to take it out of the mod's REDnode package.` });
           }
+          // Visuals (H7): the On land row. Picking an effect keeps the row's other choices; None takes the visual off.
+          if (m.visualEffect !== undefined) {
+            await apply(document, withVisualChange(current(), { effect: m.visualEffect }));
+            await w.postMessage({ visualsHtml: renderVisuals(fam, current(), await this.visualsState(document)) });
+          }
+          if (m.visualSet && current().visuals?.length) {
+            const { field, value } = m.visualSet;
+            const first = [...fam.tiers].filter((t) => t.item).sort((a, b) => a.rank - b.rank)[0];
+            const change: VisualChange =
+              field === "where" ? { where: value === "spot" ? "spot" : "target" }
+              : field === "length" ? { length: value === "hack" ? "hack" : "own" }
+              : field === "death" ? { atDeath: value === "on" ? "on" : 1 }
+              : field === "seconds" ? (Number.isFinite(Number(value)) ? { atDeath: Number(value) } : {})
+              : { from: String(value) };
+            await apply(document, withVisualChange(current(), change, first ? tierKey(first) : undefined));
+            if (field === "death") await w.postMessage({ visualsHtml: renderVisuals(fam, current(), await this.visualsState(document)) });
+          }
+          if (m.visualOpen || m.visualPlay) {
+            const vs = await this.visualsState(document);
+            const v = current().visuals?.[0];
+            const e = v && effectOf(v, vs.effects);
+            if (!e) throw new Error(`The effect ${v?.effect ?? ""} is not in the project's archive folder.`);
+            if (vs.edgefx) await vscode.commands.executeCommand(m.visualPlay ? "edgefx.play" : "edgefx.openEffect", edgefxRow(e.file, e.path));
+            else await vscode.commands.executeCommand("vscode.open", vscode.Uri.file(e.file));
+          }
           if (m.addToProject) {
             await document.save();
             await this.addToProject(document.fileName);
@@ -635,6 +679,14 @@ export class QuickhackEditor implements vscode.CustomTextEditorProvider {
       functions: exists ? exportsOf(fs.readFileSync(file, "utf8")) : [],
       disabledText: doc.scripts.disabledText,
     };
+  }
+
+  /** What the Visuals section shows (H7): the project's EDGEfx effects, read from its archive folder. */
+  private async visualsState(document: vscode.TextDocument): Promise<VisualsState & { project?: ProjectRef }> {
+    const edgefx = !!vscode.extensions.getExtension(EDGEFX_ID);
+    const project = placeOfFile(document.fileName) ? undefined : (await redcode()).project();
+    if (!project || !isInside(document.fileName, project.dir)) return { inProject: false, effects: [], edgefx };
+    return { inProject: true, effects: projectEffects(project.archive), edgefx, project };
   }
 
   /** How the game hands out a family's tiers, or undefined (logged) when it could not be read. */

@@ -2,7 +2,7 @@
   "name": "edgehack",
   "displayName": "EDGEhack: Cyberpunk 2077 Game Mod Editor",
   "description": "A mod editor for the video game Cyberpunk 2077. Edit the game's quickhacks, the in-game abilities the player's character uses in the story: their names, icons, costs and effects. Writes game mod files (TweakXL). A game modding tool, not a security or hacking tool.",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -200,6 +200,16 @@
       {
         "command": "edgehack.openInREDcode",
         "title": "Open the Record in REDcode",
+        "category": "EDGEhack"
+      },
+      {
+        "command": "edgehack.openEffect",
+        "title": "Open the Effect in EDGEfx",
+        "category": "EDGEhack"
+      },
+      {
+        "command": "edgehack.playOnLand",
+        "title": "Play When a Quickhack Lands...",
         "category": "EDGEhack"
       },
       {
@@ -456,6 +466,11 @@
       ],
       "view/item/context": [
         {
+          "command": "edgehack.playOnLand",
+          "when": "view == edgefx.project && viewItem =~ /^edgefx\\.project\\.effect/",
+          "group": "z_edgehack@1"
+        },
+        {
           "command": "edgehack.newQuickhack",
           "when": "view == edgehack.quickhacks && viewItem =~ /^edgehack\\.(family|tier)$/",
           "group": "navigation@0"
@@ -612,6 +627,14 @@
         {
           "command": "edgehack.quickhacks.clearSearch",
           "when": "edgehack.searching.quickhacks"
+        },
+        {
+          "command": "edgehack.openEffect",
+          "when": "false"
+        },
+        {
+          "command": "edgehack.playOnLand",
+          "when": "false"
         },
         {
           "command": "edgehack.quickhacks.filter",
