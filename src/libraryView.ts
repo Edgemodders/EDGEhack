@@ -36,6 +36,7 @@ export class LibraryView implements vscode.TreeDataProvider<Node> {
   setFilter(text: string): void {
     this.filter.set(text);
     void vscode.commands.executeCommand("setContext", "edgehack.filtering.library", this.filter.on);
+    this.rows.narrow(this.filter.on);
     this.refresh();
   }
 
@@ -106,7 +107,7 @@ export class LibraryView implements vscode.TreeDataProvider<Node> {
     // Each filter's rows have ids of their own, so the plain view's folders come back as the modder left them.
     const key = this.filter.on ? `f:${this.filter.text}|` : "";
     if (node.kind === "folder") {
-      const item = new vscode.TreeItem(node.rel.split("/").pop()!, this.filter.on ? vscode.TreeItemCollapsibleState.Expanded : this.rows.state(node.rel, true));
+      const item = new vscode.TreeItem(node.rel.split("/").pop()!, this.filter.on ? this.rows.narrowedState(node.rel, true) : this.rows.state(node.rel, true));
       item.id = `${key}lib-folder:${node.rel}`;
       item.iconPath = vscode.ThemeIcon.Folder;
       item.contextValue = "edgehack.libraryFolder";

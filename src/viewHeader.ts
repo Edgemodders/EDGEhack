@@ -2,7 +2,7 @@
 // src/viewFilter.ts, with no VS Code): the header and the line above the rows, the Filter's box, and the rows the
 // modder opened, which VS Code forgets once a filter or a search hides them (EDGEfx's finding, efccda6).
 import * as vscode from "vscode";
-import { viewState } from "./viewFilter";
+import { RowMemory, viewState } from "./viewFilter";
 
 /** Sets a view's header (its own words, such as the project's name, then "search · filter") and the line above its rows. */
 export function showState(view: vscode.TreeView<unknown> | undefined, own: string | undefined, state: Parameters<typeof viewState>[0]): void {
@@ -21,22 +21,34 @@ export function askFilter(where: string, now: string): Thenable<string | undefin
   });
 }
 
-/** A row's open or folded state as the modder left it, kept by the view, since VS Code forgets it once a filter hides the row. */
+/**
+ * A row's open or folded state as the modder left it, kept by the view (RowMemory in src/viewFilter.ts holds the
+ * rule): VS Code forgets it once a filter hides the row. A view calls `narrow` when its filter or search goes on or
+ * off, `state` with no filter or search, and `narrowedState` with one.
+ */
 export class OpenRows<T> {
-  private readonly open = new Map<string, boolean>();
+  private readonly memory = new RowMemory();
 
   constructor(private readonly keyOf: (node: T) => string | undefined) {}
 
   follow(view: vscode.TreeView<T>): vscode.Disposable {
-    const keep = (open: boolean) => (e: vscode.TreeViewExpansionEvent<T>): void => {
-      const key = this.keyOf(e.element);
-      if (key) this.open.set(key, open);
-    };
+    const keep = (open: boolean) => (e: vscode.TreeViewExpansionEvent<T>): void => this.memory.note(this.keyOf(e.element), open);
     return vscode.Disposable.from(view.onDidExpandElement(keep(true)), view.onDidCollapseElement(keep(false)));
   }
 
-  /** The row's state: as the modder left it, or `open` if they never touched it. */
+  narrow(on: boolean): void {
+    this.memory.narrow(on);
+  }
+
+  /** With no filter or search: as the modder left it, or `open` if they never touched it. */
   state(key: string, open: boolean): vscode.TreeItemCollapsibleState {
-    return (this.open.get(key) ?? open) ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
+    return expanded(this.memory.isOpen(key, open));
+  }
+
+  /** With a filter or a search: as the modder left it since it came on, or `byItself`, open where the matches are. */
+  narrowedState(key: string, byItself: boolean): vscode.TreeItemCollapsibleState {
+    return expanded(this.memory.isOpenNarrowed(key, byItself));
   }
 }
+
+const expanded = (open: boolean): vscode.TreeItemCollapsibleState => (open ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);

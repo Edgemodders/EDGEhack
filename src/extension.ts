@@ -266,10 +266,13 @@ export function activate(context: vscode.ExtensionContext): void {
         ["library", "the Library", library],
       ] as const
     ).flatMap(([id, where, v]) => [
-      vscode.commands.registerCommand(`edgehack.${id}.filter`, async (given?: unknown) => {
-        const text = typeof given === "string" ? given : await askFilter(where, v.filter.text);
-        if (text !== undefined) v.setFilter(text);
-      }),
+      // The funnel is filled while a filter is on (the owner's rule for every EDGE tool, 2026-12-25): two commands, one box.
+      ...[`edgehack.${id}.filter`, `edgehack.${id}.filterOn`].map((command) =>
+        vscode.commands.registerCommand(command, async (given?: unknown) => {
+          const text = typeof given === "string" ? given : await askFilter(where, v.filter.text);
+          if (text !== undefined) v.setFilter(text);
+        }),
+      ),
       vscode.commands.registerCommand(`edgehack.${id}.clearFilter`, () => v.setFilter("")),
     ]),
     vscode.commands.registerCommand("edgehack.quickhacks.refresh", () => hub.refresh()),

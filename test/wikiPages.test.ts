@@ -19,14 +19,21 @@ test("every EDGEhack view has a wiki page, a command and a book button on its ti
   assert.ok(commands.has("edgehack.wiki") && !hidden.has("edgehack.wiki"), "EDGEhack: Open the Wiki in the palette");
 });
 
-test("the side bar's own header has a book to the front page, on EDGEhack's container only (EDGEkit shows it)", () => {
+test("the side bar's own header book is only in EDGEkit's packaged copy, never in the source (the owner, 2026-12-24)", () => {
   const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
   const containers: string[] = pkg.contributes.viewsContainers.activitybar.map((c: { id: string }) => c.id);
-  const items = pkg.contributes.menus["viewContainer/title"] as { command: string; when: string; group: string }[];
-  assert.deepEqual(items, [{ command: "edgehack.wiki", when: "viewContainer == workbench.view.extension.edgehack", group: "navigation" }]);
-  assert.deepEqual(containers, ["edgehack"], "the when names EDGEhack's own container, or EDGEkit refuses it");
+  assert.equal(pkg.contributes.menus["viewContainer/title"], undefined, "VS Code shows that proposed menu as an error at every F5");
+  assert.equal(pkg.enabledApiProposals, undefined, "no proposed API asked for: the Marketplace refuses it");
+  assert.deepEqual(containers, ["edgehack"], "the packaged entry names EDGEhack's own container, or EDGEkit refuses it");
   assert.equal(pkg.contributes.commands.find((c: { command: string }) => c.command === "edgehack.wiki")?.icon, "$(book)");
-  assert.equal(pkg.enabledApiProposals, undefined, "no proposed API asked for: publishing stays as it is");
+  assert.equal(pkg.scripts.package, "node tools/package-extension.mjs", "EDGEkit's local builds run npm run package for the copy with the book");
+  const script = fs.readFileSync("tools/package-extension.mjs", "utf8");
+  assert.match(script, /"viewContainer\/title"/);
+  assert.match(script, /const COMMAND = "edgehack\.wiki"/);
+  assert.match(script, /fs\.writeFileSync\(manifest, source\)/, "package.json put back byte for byte");
+  const release = fs.readFileSync(".github/workflows/release.yml", "utf8");
+  assert.match(release, /ovsx publish "\$\{OPENVSX:-\$\{VSIX\}\}"/, "Open VSX gets EDGEkit's copy");
+  assert.match(release, /vsce publish --packagePath "\$\{VSIX\}"/, "the Marketplace gets the plain one");
 });
 
 test("each editor tab opens its own page, the front page for anything else", () => {

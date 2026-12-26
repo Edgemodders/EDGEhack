@@ -16,14 +16,15 @@ How to keep it (the Edgemodders convention):
 - **Search...** in the Quickhacks view: loose words, parts of names or what a quickhack does ("fire", "blind", "shock" find the hacks that burn, blind or shock), in its texts and effects as well as its names. Its hits stay in the view until **Clear the Search**.
 - **Filter...** on the Desk, the Project and the Library, as the Quickhacks view had: it keeps the rows with every word as typed in their name or path, adds none, and stays until **Clear the Filter**.
 - **Visuals** on the quickhack's page: pick an effect made in EDGEfx in the same project to play when the quickhack lands, on the target or at the spot, for its own length or as long as the hack's effect, and whether it ends at the target's death. The Project view shows the effect under its quickhack, and EDGEfx's Project view gets **Play When a Quickhack Lands...**. The effect plays in the game once REDnode's playEffect is out; until then it is kept with the quickhack.
-- In EDGEkit, a book at the top of EDGEhack's side bar opens EDGEhack's wiki front page. VS Code does not show buttons there yet, so there the book is only on each view and editor tab, as before.
+- In EDGEkit, a book at the top of EDGEhack's side bar opens EDGEhack's wiki front page. It is only in the copy on Open VSX, where EDGEkit gets EDGEhack: VS Code does not offer buttons there, so the Marketplace's copy leaves it out, and VS Code shows no error for it.
 
 **Changed**
 
 - Buttons answer as in EDGEfx: yellow when pointed at, a short flash on each click, flat (the EDGE tools' shared `media/buttons.css`). The keyboard's place on a button is a thin cyan outline, not the yellow that means switched on.
 - Search and Filter work the same in every EDGE tool's side bar: a line above the rows says what each one keeps and how many, and a list either one empties says which. One clear button, with the icon the EDGE tools use: with both on, it clears the filter first, then the search.
 - The Quickhacks view's Filter narrows a quickhack to the tiers it keeps ("lvl4" shows only the Lvl4 tiers), and its funnel stays on the title bar so a filter can be changed without clearing it.
-- Folders and quickhacks you opened in a view are open again after a filter or a search is cleared.
+- Folders and quickhacks you opened in a view are open again after a filter or a search is cleared. One you fold while filtering stays folded, even when you change the filter's words or clear it, until a new filter finds something inside it.
+- The funnel is filled while a filter is on, as in every EDGE tool.
 - The wiki's books open the page in a tab of the editor's integrated browser, which has its own Open in External Browser. An editor without one uses its Simple Browser as before.
 
 **Fixed**

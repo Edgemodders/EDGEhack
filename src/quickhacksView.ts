@@ -50,6 +50,7 @@ export class QuickhacksView implements vscode.TreeDataProvider<Node> {
   setFilter(text: string): void {
     this.filter.set(text);
     void vscode.commands.executeCommand("setContext", "edgehack.filtering.quickhacks", this.filter.on);
+    this.rows.narrow(this.narrowing);
     this.changed.fire(undefined);
   }
 
@@ -57,6 +58,7 @@ export class QuickhacksView implements vscode.TreeDataProvider<Node> {
     const words = searchWords(text);
     this.search = words.length ? { typed: text.trim(), words } : undefined;
     void vscode.commands.executeCommand("setContext", "edgehack.searching.quickhacks", !!this.search);
+    this.rows.narrow(this.narrowing);
     this.changed.fire(undefined);
   }
 
@@ -141,16 +143,15 @@ export class QuickhacksView implements vscode.TreeDataProvider<Node> {
   async getTreeItem(node: Node): Promise<vscode.TreeItem> {
     const narrowing = this.narrowing;
     const key = this.stateKey;
-    const { Expanded, Collapsed } = vscode.TreeItemCollapsibleState;
     switch (node.kind) {
       case "group": {
-        const item = new vscode.TreeItem(node.label, narrowing ? Expanded : this.rows.state(`group:${node.id}`, node.id === "people"));
+        const item = new vscode.TreeItem(node.label, narrowing ? this.rows.narrowedState(`group:${node.id}`, true) : this.rows.state(`group:${node.id}`, node.id === "people"));
         item.id = `${key}group:${node.id}`;
         item.iconPath = new vscode.ThemeIcon(node.id === "people" ? "person" : node.id === "devices" ? "device-desktop" : "car");
         return item;
       }
       case "category": {
-        const item = new vscode.TreeItem(node.name, narrowing ? Expanded : this.rows.state(`category:${node.name}`, true));
+        const item = new vscode.TreeItem(node.name, narrowing ? this.rows.narrowedState(`category:${node.name}`, true) : this.rows.state(`category:${node.name}`, true));
         item.id = `${key}category:${node.name}`;
         item.iconPath = new vscode.ThemeIcon("symbol-namespace");
         return item;
@@ -158,7 +159,7 @@ export class QuickhacksView implements vscode.TreeDataProvider<Node> {
       case "family": {
         const f = node.family;
         // A family the filter narrowed to some of its tiers opens, so the tiers it kept are seen.
-        const item = new vscode.TreeItem(f.name, narrowing ? (node.whole ? Collapsed : Expanded) : this.rows.state(`family:${f.key}`, false));
+        const item = new vscode.TreeItem(f.name, narrowing ? this.rows.narrowedState(`family:${f.key}`, !node.whole) : this.rows.state(`family:${f.key}`, false));
         item.id = `${key}family:${f.key}`;
         const all = `${f.items.length} tier${f.items.length === 1 ? "" : "s"}`;
         item.description = node.whole ? all : `${node.tiers.length} of ${all}`;

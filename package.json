@@ -150,6 +150,12 @@
         "icon": "$(filter)"
       },
       {
+        "command": "edgehack.quickhacks.filterOn",
+        "title": "Filter...",
+        "category": "EDGEhack",
+        "icon": "$(filter-filled)"
+      },
+      {
         "command": "edgehack.quickhacks.clearFilter",
         "title": "Clear the Filter",
         "category": "EDGEhack",
@@ -160,6 +166,12 @@
         "title": "Filter...",
         "category": "EDGEhack",
         "icon": "$(filter)"
+      },
+      {
+        "command": "edgehack.desk.filterOn",
+        "title": "Filter...",
+        "category": "EDGEhack",
+        "icon": "$(filter-filled)"
       },
       {
         "command": "edgehack.desk.clearFilter",
@@ -174,6 +186,12 @@
         "icon": "$(filter)"
       },
       {
+        "command": "edgehack.project.filterOn",
+        "title": "Filter...",
+        "category": "EDGEhack",
+        "icon": "$(filter-filled)"
+      },
+      {
         "command": "edgehack.project.clearFilter",
         "title": "Clear the Filter",
         "category": "EDGEhack",
@@ -184,6 +202,12 @@
         "title": "Filter...",
         "category": "EDGEhack",
         "icon": "$(filter)"
+      },
+      {
+        "command": "edgehack.library.filterOn",
+        "title": "Filter...",
+        "category": "EDGEhack",
+        "icon": "$(filter-filled)"
       },
       {
         "command": "edgehack.library.clearFilter",
@@ -360,13 +384,6 @@
           "group": "navigation@99"
         }
       ],
-      "viewContainer/title": [
-        {
-          "command": "edgehack.wiki",
-          "when": "viewContainer == workbench.view.extension.edgehack",
-          "group": "navigation"
-        }
-      ],
       "view/title": [
         {
           "command": "edgehack.wiki.desk",
@@ -405,7 +422,12 @@
         },
         {
           "command": "edgehack.quickhacks.filter",
-          "when": "view == edgehack.quickhacks",
+          "when": "view == edgehack.quickhacks && !edgehack.filtering.quickhacks",
+          "group": "navigation@0.7"
+        },
+        {
+          "command": "edgehack.quickhacks.filterOn",
+          "when": "view == edgehack.quickhacks && edgehack.filtering.quickhacks",
           "group": "navigation@0.7"
         },
         {
@@ -415,7 +437,12 @@
         },
         {
           "command": "edgehack.desk.filter",
-          "when": "view == edgehack.desk",
+          "when": "view == edgehack.desk && !edgehack.filtering.desk",
+          "group": "navigation@0.7"
+        },
+        {
+          "command": "edgehack.desk.filterOn",
+          "when": "view == edgehack.desk && edgehack.filtering.desk",
           "group": "navigation@0.7"
         },
         {
@@ -425,7 +452,12 @@
         },
         {
           "command": "edgehack.project.filter",
-          "when": "view == edgehack.project",
+          "when": "view == edgehack.project && !edgehack.filtering.project",
+          "group": "navigation@0.7"
+        },
+        {
+          "command": "edgehack.project.filterOn",
+          "when": "view == edgehack.project && edgehack.filtering.project",
           "group": "navigation@0.7"
         },
         {
@@ -435,7 +467,12 @@
         },
         {
           "command": "edgehack.library.filter",
-          "when": "view == edgehack.library",
+          "when": "view == edgehack.library && !edgehack.filtering.library",
+          "group": "navigation@0.7"
+        },
+        {
+          "command": "edgehack.library.filterOn",
+          "when": "view == edgehack.library && edgehack.filtering.library",
           "group": "navigation@0.7"
         },
         {
@@ -641,11 +678,19 @@
           "when": "false"
         },
         {
+          "command": "edgehack.quickhacks.filterOn",
+          "when": "false"
+        },
+        {
           "command": "edgehack.quickhacks.clearFilter",
           "when": "false"
         },
         {
           "command": "edgehack.desk.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgehack.desk.filterOn",
           "when": "false"
         },
         {
@@ -657,11 +702,19 @@
           "when": "false"
         },
         {
+          "command": "edgehack.project.filterOn",
+          "when": "false"
+        },
+        {
           "command": "edgehack.project.clearFilter",
           "when": "false"
         },
         {
           "command": "edgehack.library.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgehack.library.filterOn",
           "when": "false"
         },
         {
@@ -751,7 +804,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node esbuild.mjs --tests && node --test \"dist-test/*.test.cjs\"",
     "vscode:prepublish": "node esbuild.mjs --production",
-    "package": "vsce package --no-dependencies --readme-path README.marketplace.md",
+    "package": "node tools/package-extension.mjs",
     "nexus-zip": "node tools/nexus-zip.mjs",
     "nexus:pull": "node ../EDGErepo/tools/nexus/nexus.mjs pull",
     "nexus:status": "node ../EDGErepo/tools/nexus/nexus.mjs status",

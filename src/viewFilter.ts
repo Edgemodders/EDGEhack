@@ -47,6 +47,46 @@ export function narrowBranch<T>(filter: Filter, own: (string | undefined)[], chi
   return kept.length ? { children: kept, whole: false } : undefined;
 }
 
+// ---- Rows kept open or folded ----
+
+/**
+ * Which rows of a view the modder opened or folded, kept by the view, since VS Code forgets a row's state once a
+ * filter or a search takes it out of the view (EDGEfx's finding, efccda6). The owner's rule for every EDGE tool
+ * (2026-12-25): a row folded while filtering stays folded, even when the filter's words change or it is cleared,
+ * until a new filter finds something inside it; the same for a row opened. As REDcode's openRows.ts (1d6be04), with a
+ * default per row, since EDGEhack's rows start open or folded by kind. VS Code reports only what the modder does,
+ * never a row drawn open, so rows a filter opened by itself go back to the modder's state after it.
+ */
+export class RowMemory {
+  /** Each row the modder opened or folded, with or without a filter: what the plain view shows. */
+  private readonly plain = new Map<string, boolean>();
+  /** What the modder opened and folded since a filter or a search came on; undefined with neither on. */
+  private byHand: Map<string, boolean> | undefined;
+
+  /** Says whether a filter or a search is on, before the view draws again. Off forgets the folds made under it. */
+  narrow(on: boolean): void {
+    if (!on) this.byHand = undefined;
+    else this.byHand ??= new Map();
+  }
+
+  /** Notes a row the modder opened or folded. */
+  note(key: string | undefined, open: boolean): void {
+    if (key === undefined) return;
+    this.plain.set(key, open);
+    this.byHand?.set(key, open);
+  }
+
+  /** With no filter or search: as the modder left it, or the row's default. */
+  isOpen(key: string, byDefault: boolean): boolean {
+    return this.plain.get(key) ?? byDefault;
+  }
+
+  /** While a filter or a search is on: as the modder left it since then, or as the view opens it to show its matches. */
+  isOpenNarrowed(key: string, byItself: boolean): boolean {
+    return this.byHand?.get(key) ?? byItself;
+  }
+}
+
 // ---- Search ----
 
 /**

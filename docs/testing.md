@@ -21,6 +21,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H2c Edit](#h2c-edit) | By hand, then in the game | H2 | 2026-11-05 | Pass, Parts A and B (EDGEhack 0.0.4). The Hacking tab's upload and duration differ from the inventory's: the game's own doing |
 | [H3.1 and H3c.1 Spikes](#h31-and-h3c1-spikes) | By hand, in the game | H3, H3c | 2026-12-04 | Pass, all steps, on game 2.5: a new quickhack beside Overheat, both functions, a status effect from a function, and On land for an enemy the hack spread to |
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
+| [The filled funnel and folded rows](#the-filled-funnel-and-folded-rows) | By hand in the F5 window | The EDGE views' rules, 2026-12-25 | 2026-12-25 | Built (EDGEhack 0.1.7); unit tests pass (217); not run |
 | [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part) | By hand in the F5 window; step 4 with the game | H7 | 2026-12-24 | Built (EDGEhack 0.1.7); unit tests pass (216); not run |
 | [H7.1 Visuals spike](#h71-visuals-spike) | By hand, in the game, with a REDnode app | H7 | 2026-12-23 | **Pass, all 12 steps** (app 0.1.1, REDnode 0.102.2): at the spot, attached to Chest (follows), moved by the app, ends with the burn or a set time, a death seen, a drone, a spread, a save load |
 | [Button states](#button-states) | By script (EDGEweb's), then by hand in the F5 window | The EDGE buttons, 2026-12-19 | 2026-12-23 | **Passed** (EDGEhack 0.1.6, 9bab916): all 5 steps by the owner, after EDGEweb's script run found three faults, fixed in 71e2ca1 |
@@ -61,7 +62,23 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 
 - [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part): built 2026-12-24 in EDGEhack 0.1.7, not run.
 - [The tier names' tooltip](#button-states) (Current Tests EH9): built 2026-12-23 (2213a66), not run.
-- [The book in the side bar's header](#the-book-in-the-side-bars-header): built 2026-12-22, steps 1 and 2 wait on EDGEkit's next release.
+- [The book in the side bar's header](#the-book-in-the-side-bars-header): built 2026-12-22, steps 1 and 2 wait on EDGEkit's next release (with the packaged copy since 2026-12-25).
+- [The filled funnel and folded rows](#the-filled-funnel-and-folded-rows) (Current Tests EH11): built 2026-12-25, not run.
+
+## The filled funnel and folded rows
+
+EDGEhack 0.1.7, in VS Code; the Quickhacks view needs the game's TweakDB. Two rules for every EDGE tool's side bar views, the owner's answers on EDGEweb's results page (2026-12-25), built at the owner's yes in this session the same day: the funnel is filled (`$(filter-filled)`) while a filter is on, and a row folded while filtering stays folded, even when the filter's words change or it is cleared, until a new filter finds something inside it. `RowMemory` in `src/viewFilter.ts` (as REDcode's openRows.ts, 1d6be04, with a default per row; a unit test in `test/viewFilter.test.ts`); the twin commands `edgehack.<view>.filterOn`.
+
+**Build:** F5 with **Run EDGEhack** (it builds first).
+
+| # | Do | Should see |
+|---|---|---|
+| 1 | In Quickhacks, **Filter...** `rare` | The funnel is filled (solid). Families are open on their Rare tiers |
+| 2 | Fold **Overheat** by hand. Then **Filter...** again (the filled funnel) and change the words to `rare heat` | Overheat stays folded |
+| 3 | **Clear the Filter** | The funnel is an outline again. Overheat is folded in the whole tree |
+| 4 | **Filter...** `lvl4` | Overheat opens again, to show its Lvl4 tiers: a new filter that finds something inside it |
+| 5 | **Clear the Filter** | Overheat is folded again, as you left it in step 2 |
+| 6 | Desk, Project and Library: **Filter...** with any word, then **Clear the Filter** | Each funnel is filled while the filter is on, an outline after |
 
 ## H7.3 Visuals, the editor's part
 
@@ -93,13 +110,15 @@ EDGEhack 0.1.6, no game. Asked for across the EDGE tools by the owner through ED
 
 Step 4 (2026-12-22, the owner's word to EDGEkit, passed on by EDGEweb): every book opens its page in the editor's integrated browser first (`WIKI_OPENERS` in `src/wiki.ts`). Steps 3 and 4 run in VS Code, so the owner can run them by hand now.
 
-**Build:** `npm run build`, then a development build in EDGEkit's next release (or a build from EDGEkit's session), and F5 in VS Code for steps 3 and 4. A VSIX installed into a running EDGEkit shows only after **Developer: Reload Window**, and EDGEkit keeps its built-in copy of a tool over an installed one of the same version (EDGEkit's findings, 2026-12-22).
+**Changed on 2026-12-25 (the owner's word for the ten tools, 2026-12-24, as REDcode's ca5ec7a):** the entry is no longer in package.json, since VS Code showed it as an error at every F5. `tools/package-extension.mjs` (`npm run package`) writes it into the packaged copy only, `edgehack-<version>.vsix` in the repo's root, and puts package.json back byte for byte; that copy goes to Open VSX, where EDGEkit gets its extensions, and to EDGEkit's local builds. The Marketplace, GitHub and Nexus get the plain copy the release workflow packages. So F5 shows no header book in EDGEkit either: steps 1 and 2 need the packaged copy.
+
+**Build:** for steps 1 and 2, `npm run package` (it builds, then writes `edgehack-<version>.vsix` with the book), install that file into EDGEkit's next release (Extensions view, **...**, **Install from VSIX...**), then **Developer: Reload Window**. EDGEkit keeps its built-in copy of a tool over an installed one of the same version, so the packaged copy's version must be above EDGEkit's built-in EDGEhack (EDGEkit's findings, 2026-12-22). F5 in VS Code for steps 3 and 4.
 
 | # | Do | Should see |
 |---|---|---|
-| 1 | In EDGEkit, open EDGEhack's side bar | A book in the header at the top of the side bar, beside the "..." menu, its tooltip "Open the Wiki" |
+| 1 | In EDGEkit with the packaged copy installed, open EDGEhack's side bar | A book in the header at the top of the side bar, beside the "..." menu, its tooltip "Open the Wiki" |
 | 2 | Click it | The wiki's EDGEhack front page opens in a tab of the integrated browser, with its own **Open in External Browser** |
-| 3 | In VS Code (F5, **Run EDGEhack**), open EDGEhack's side bar | No book in that header; each view's book is there as before. Help > Toggle Developer Tools, Console: at most one error naming the proposed menu `viewContainer/title`; EDGEhack works as before |
+| 3 | In VS Code (F5, **Run EDGEhack**), open EDGEhack's side bar | No book in that header; each view's book is there as before. Help > Toggle Developer Tools, Console: no error naming `viewContainer/title` (since 2026-12-25; passed on 2026-12-22 with the one error it then had) |
 | 4 | In VS Code, click the Desk view's book. Then open a quickhack (click **Overheat** in the Quickhacks view, or one on the Desk) and click the book at the top right of the editor area, in the row of buttons level with the tab's name (beside split editor and the "..." menu) | Each opens its page in a tab of the integrated browser (2026-12-22: every book opens there first, through `workbench.action.browser.open`; an editor without it uses the Simple Browser, then the system browser). Tell me if it opens in the Simple Browser or the system browser instead, and the editor's version |
 
 ### Results

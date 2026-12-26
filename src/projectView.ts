@@ -50,6 +50,7 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
   setFilter(text: string): void {
     this.filter.set(text);
     void vscode.commands.executeCommand("setContext", "edgehack.filtering.project", this.filter.on);
+    this.rows.narrow(this.filter.on);
     this.changed.fire(undefined);
   }
 
@@ -177,10 +178,9 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
 
   async getTreeItem(node: Node): Promise<vscode.TreeItem> {
     const key = this.stateKey;
-    const { Expanded, Collapsed } = vscode.TreeItemCollapsibleState;
     if (node.kind === "note") return noteItem(node.text);
     if (node.kind === "shared") {
-      const item = new vscode.TreeItem(SHARED, this.filter.on ? Expanded : this.rows.state("shared", true));
+      const item = new vscode.TreeItem(SHARED, this.filter.on ? this.rows.narrowedState("shared", true) : this.rows.state("shared", true));
       item.id = `${key}project-shared`;
       item.description = `${node.files.length}`;
       item.tooltip = "Files every quickhack of the project shares: the texts, the script new quickhacks need, the mod's REDnode package";
@@ -222,7 +222,7 @@ export class ProjectView implements vscode.TreeDataProvider<Node> {
       ).finally(() => (this.awaitingCatalog = false));
     }
     // A quickhack the filter kept for some of its files opens, so the files it kept are seen.
-    if (node.files.length) item.collapsibleState = this.filter.on ? (node.whole ? Collapsed : Expanded) : this.rows.state(node.entry.file, false);
+    if (node.files.length) item.collapsibleState = this.filter.on ? this.rows.narrowedState(node.entry.file, !node.whole) : this.rows.state(node.entry.file, false);
     if (node.twin) item.description = `${item.description ?? ""} · ${path.basename(node.entry.file)}`;
     if (node.newer) {
       item.description = `${item.description ?? ""} · newer in the Library (v${node.newer.to})`;

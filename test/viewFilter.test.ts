@@ -4,7 +4,7 @@ import * as fs from "node:fs";
 import { Records } from "../src/records";
 import { readFamily } from "../src/read";
 import type { Catalog } from "../src/catalog";
-import { Filter, familyText, filterEmptied, narrowBranch, narrowCatalog, searchCatalog, searchFoundNothing, searchMatches, searchWords, viewState, wordsOf } from "../src/viewFilter";
+import { Filter, RowMemory, familyText, filterEmptied, narrowBranch, narrowCatalog, searchCatalog, searchFoundNothing, searchMatches, searchWords, viewState, wordsOf } from "../src/viewFilter";
 import { fetchRecord, fetchText } from "./fixture";
 
 const tiers = (name: string) => [
@@ -123,7 +123,10 @@ test("every view has Filter... and Clear the Filter on its title bar, Quickhacks
   for (const view of views) {
     assert.deepEqual(commands.get(`edgehack.${view}.filter`), { command: `edgehack.${view}.filter`, title: "Filter...", category: "EDGEhack", icon: "$(filter)" }, view);
     assert.equal(commands.get(`edgehack.${view}.clearFilter`)?.title, "Clear the Filter", view);
-    assert.equal(on(`edgehack.${view}.filter`, view)?.when, `view == edgehack.${view}`, `${view}: the funnel stays, so a filter can be changed`);
+    // The funnel stays, so a filter can be changed, and is filled while one is on (the owner, 2026-12-25).
+    assert.equal(on(`edgehack.${view}.filter`, view)?.when, `view == edgehack.${view} && !edgehack.filtering.${view}`, `${view}: the plain funnel with no filter on`);
+    assert.deepEqual(commands.get(`edgehack.${view}.filterOn`), { command: `edgehack.${view}.filterOn`, title: "Filter...", category: "EDGEhack", icon: "$(filter-filled)" }, view);
+    assert.equal(on(`edgehack.${view}.filterOn`, view)?.when, `view == edgehack.${view} && edgehack.filtering.${view}`, `${view}: the filled funnel while a filter is on`);
     assert.equal(on(`edgehack.${view}.clearFilter`, view)?.when, `view == edgehack.${view} && edgehack.filtering.${view}`, view);
   }
   assert.equal(commands.get("edgehack.quickhacks.search")?.title, "Search...");
@@ -137,6 +140,26 @@ test("every view has Filter... and Clear the Filter on its title bar, Quickhacks
   assert.equal(clearSearch?.group, clearFilter?.group, "the two share one place: one button");
   for (const view of ["desk", "project", "library"]) assert.equal(commands.get(`edgehack.${view}.search`), undefined, `${view} holds only names: no Search`);
   for (const [, c] of commands) assert.ok(!/\bfind\b/i.test(c.title), `no third verb: ${c.title}`);
+});
+
+test("a row folded while filtering stays folded through new words and Clear, until a new filter finds something in it (the owner, 2026-12-25)", () => {
+  const rows = new RowMemory();
+  assert.equal(rows.isOpen("family:Overheat", false), false, "a row starts at its default");
+  rows.note("family:Overheat", true);
+  assert.equal(rows.isOpen("family:Overheat", false), true, "opened by hand with no filter");
+  rows.narrow(true); // a filter comes on: rows open by themselves where the matches are
+  assert.equal(rows.isOpenNarrowed("family:Overheat", true), true);
+  rows.note("family:Overheat", false); // folded by hand while filtering
+  assert.equal(rows.isOpenNarrowed("family:Overheat", true), false, "the words change: it stays folded");
+  rows.narrow(true);
+  assert.equal(rows.isOpenNarrowed("family:Overheat", true), false, "still the same filter or search: still folded");
+  rows.narrow(false); // Clear
+  assert.equal(rows.isOpen("family:Overheat", false), false, "after Clear: folded, as left");
+  rows.narrow(true); // a new filter that finds something inside it
+  assert.equal(rows.isOpenNarrowed("family:Overheat", true), true, "a new filter opens it to show its matches");
+  rows.narrow(false);
+  assert.equal(rows.isOpen("family:Overheat", false), false, "and after that filter, folded again");
+  rows.note(undefined, true); // a row with no key notes nothing
 });
 
 test("the header is short, the line above the rows says it all", () => {
