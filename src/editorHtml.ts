@@ -457,7 +457,7 @@ ${rows}
   </div>
   <div data-effect-pane="status" hidden>
     <p class="chance-mode" data-chance-banner hidden>Pick the status effect the roll applies. <button data-chance-cancel>Add it whole instead</button></p>
-    <p class="filters"><input type="search" data-effect-search placeholder="Search by name, tag or type"> <select data-effect-type><option value="">Every type</option></select> <label><input type="checkbox" data-effect-all> Show all</label></p>
+    <p class="filters"><input type="search" data-effect-search placeholder="Filter by name, tag or type" aria-label="Filter the status effects by name, tag or type"> <select data-effect-type><option value="">Every type</option></select> <label><input type="checkbox" data-effect-all> Show all</label></p>
     <p class="foot">Shows what works on enemies, with those the game's own quickhacks and grenades use first. <b>Show all</b> adds V's own, boss fights and the rest.</p>
     <div class="effect-list" data-effect-list></div>
   </div>

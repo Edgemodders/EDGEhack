@@ -79,6 +79,7 @@ EDGEhack 0.1.7, in VS Code; the Quickhacks view needs the game's TweakDB. Two ru
 | 4 | **Filter...** `lvl4` | Overheat opens again, to show its Lvl4 tiers: a new filter that finds something inside it |
 | 5 | **Clear the Filter** | Overheat is folded again, as you left it in step 2 |
 | 6 | Desk, Project and Library: **Filter...** with any word, then **Clear the Filter** | Each funnel is filled while the filter is on, an outline after |
+| 7 | Open a quickhack, **Add Effect...**, the **Status Effects** tab | Its box says **Filter by name, tag or type** (the owner's rule of 2026-12-26: a box that narrows rows is a Filter), and typing in it narrows the list as before |
 
 ## H7.3 Visuals, the editor's part
 
