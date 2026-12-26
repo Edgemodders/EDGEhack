@@ -109,7 +109,7 @@ export function activate(context: vscode.ExtensionContext): void {
           const catalog = await hub.catalog();
           const pick = await vscode.window.showQuickPick(
             catalog.families.map((f) => ({ label: f.name, description: f.category, key: f.key })),
-            { title: "Clone and Modify on the Desk", placeHolder: "The game's quickhack to start from" },
+            { title: "Clone Quickhack", placeHolder: "The game's quickhack to start from" },
           );
           family = pick?.key;
         }

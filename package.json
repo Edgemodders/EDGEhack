@@ -71,7 +71,7 @@
     "viewsWelcome": [
       {
         "view": "edgehack.desk",
-        "contents": "Quickhacks you work on outside a project wait here, until you add them to one.\n[Clone and Modify on the Desk](command:edgehack.desk.new)\nWith no project open in REDcode, Clone and Modify and Edit in the Quickhacks view land here too."
+        "contents": "Quickhacks you work on outside a project wait here, until you add them to one.\n[Clone Quickhack](command:edgehack.desk.new)\nWith no project open in REDcode, Clone and Modify and Edit in the Quickhacks view land here too."
       },
       {
         "view": "edgehack.project",
@@ -248,7 +248,7 @@
       },
       {
         "command": "edgehack.desk.new",
-        "title": "Clone and Modify on the Desk...",
+        "title": "Clone Quickhack",
         "category": "EDGEhack",
         "icon": "$(add)"
       },

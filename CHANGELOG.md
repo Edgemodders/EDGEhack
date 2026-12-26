@@ -26,6 +26,7 @@ How to keep it (the Edgemodders convention):
 - Folders and quickhacks you opened in a view are open again after a filter or a search is cleared. One you fold while filtering stays folded, even when you change the filter's words or clear it, until a new filter finds something inside it.
 - The funnel is filled while a filter is on, as in every EDGE tool.
 - **Add Effect...**'s box for the status effects says Filter, as every box that narrows a list does in the EDGE tools.
+- The Desk's **+** is called **Clone Quickhack**, where it said Clone and Modify on the Desk.
 - The wiki's books open the page in a tab of the editor's integrated browser, which has its own Open in External Browser. An editor without one uses its Simple Browser as before.
 
 **Fixed**

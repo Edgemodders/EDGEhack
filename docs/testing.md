@@ -80,6 +80,7 @@ EDGEhack 0.1.7, in VS Code; the Quickhacks view needs the game's TweakDB. Two ru
 | 5 | **Clear the Filter** | Overheat is folded again, as you left it in step 2 |
 | 6 | Desk, Project and Library: **Filter...** with any word, then **Clear the Filter** | Each funnel is filled while the filter is on, an outline after |
 | 7 | Open a quickhack, **Add Effect...**, the **Status Effects** tab | Its box says **Filter by name, tag or type** (the owner's rule of 2026-12-26: a box that narrows rows is a Filter), and typing in it narrows the list as before |
+| 8 | Point at the **+** on the Desk view's title bar; then press it | Its tooltip says **Clone Quickhack** (the owner, 2026-12-26: "Clone and Modify on the Desk" was wordy and did not say what is cloned). The box it opens is titled **Clone Quickhack** too. Close it with Escape |
 
 ## H7.3 Visuals, the editor's part
 
@@ -179,7 +180,7 @@ No Test timer marks: the owner does not press **Mark** after steps (2026-12-23).
 
 EDGEhack 0.1.6, the editor's pages; no game needed for steps 1 to 5. The EDGE tools' buttons answer as EDGEfx's do (the owner, 2026-12-19): EDGEfx's `media/buttons.css`, taken as it is, after the page's own styles, and its click flash. 395dc00 took the file at EDGEfx's 06cac81; 2026-12-21 takes it again at f48c8db (sha256 `014031eb…a5`), for the cyan keyboard focus ring (the owner, n1219-q2) and the main button's "on" ring.
 
-**Build:** `npm run build`, then F5 with **Run EDGEhack**. A Desk clone of Overheat (Clone and Modify on the Desk), and the game's own Overheat page.
+**Build:** `npm run build`, then F5 with **Run EDGEhack**. A Desk clone of Overheat (the Desk's **+**, **Clone Quickhack**), and the game's own Overheat page.
 
 | # | Do | Should see |
 |---|---|---|

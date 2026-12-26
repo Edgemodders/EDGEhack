@@ -732,7 +732,7 @@ const deskItem = path.join(T, "desk", "smoke_desk.quickhack.asset");
 const deskFile = path.join(deskItem, "source", "raw", "edgehack", "smoke_desk.quickhack.json");
 const deskYaml = path.join(T, "proj", "source", "resources", "r6", "tweaks", "smokemod", "smokemod_smoke_desk.yaml");
 await step({ command: "edgehack.desk.new", args: ["Overheat", "Smoke Desk"] });
-check(fs.existsSync(deskFile) && JSON.parse(fs.readFileSync(path.join(deskItem, "asset.json"), "utf8")).kind === "quickhack", "Clone and Modify on the Desk makes a Library-shaped item");
+check(fs.existsSync(deskFile) && JSON.parse(fs.readFileSync(path.join(deskItem, "asset.json"), "utf8")).kind === "quickhack", "Clone Quickhack on the Desk makes a Library-shaped item");
 check(!fs.existsSync(deskYaml), "and writes no mod files");
 const deskPage = await pageWith("!!document.querySelector('main[data-desk]')", "the Desk quickhack's editor");
 check(await run(deskPage, `return !!document.querySelector("[data-add-to-project]") && !document.querySelector("[data-pack]");`), "its page offers Add to Project, not Pack and Play");
