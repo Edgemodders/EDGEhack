@@ -21,6 +21,9 @@ type Node =
   | { kind: "action"; action: ActionEntry }
   | { kind: "note"; text: string; by?: "search" | "filter" };
 
+/** The vehicles' icon: the speedometer, since no editor's icon font has a car. */
+const VEHICLE_ICON = "dashboard";
+
 export class QuickhacksView implements vscode.TreeDataProvider<Node> {
   private readonly changed = new vscode.EventEmitter<Node | undefined>();
   readonly onDidChangeTreeData = this.changed.event;
@@ -147,7 +150,8 @@ export class QuickhacksView implements vscode.TreeDataProvider<Node> {
       case "group": {
         const item = new vscode.TreeItem(node.label, narrowing ? this.rows.narrowedState(`group:${node.id}`, true) : this.rows.state(`group:${node.id}`, node.id === "people"));
         item.id = `${key}group:${node.id}`;
-        item.iconPath = new vscode.ThemeIcon(node.id === "people" ? "person" : node.id === "devices" ? "device-desktop" : "car");
+        // Vehicles get the speedometer: no editor's icon font has a car (EDGEweb's run, 2026-12-28, in EDGEkit; VS Code's has none either).
+        item.iconPath = new vscode.ThemeIcon(node.id === "people" ? "person" : node.id === "devices" ? "device-desktop" : VEHICLE_ICON);
         return item;
       }
       case "category": {
@@ -186,7 +190,7 @@ export class QuickhacksView implements vscode.TreeDataProvider<Node> {
         item.id = `${key}action:${a.path}`;
         item.description = a.path.slice(a.path.indexOf(".") + 1);
         item.tooltip = `${a.name}\n${a.category}\n${a.path}`;
-        item.iconPath = await this.icon(a.icon, a.kind === "vehicle" ? "car" : "device-desktop");
+        item.iconPath = await this.icon(a.icon, a.kind === "vehicle" ? VEHICLE_ICON : "device-desktop");
         item.contextValue = "edgehack.action";
         item.command = { command: "edgehack.openQuickhack", title: "Open", arguments: [a.path] };
         return item;

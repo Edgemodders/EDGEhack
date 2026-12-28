@@ -62,6 +62,7 @@ details summary { cursor: pointer; color: var(--dim); margin: 8px 0; }
 ul.records { columns: 2 320px; font-family: var(--vscode-editor-font-family); padding-left: 18px; }
 
 /* The editor. */
+select { font: inherit; } /* Chromium gives a select its own font (Arial at 13.33 px) unless told (EDGEweb's run, 2026-12-28). */
 input, textarea { background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-input-border, var(--line)); padding: 3px 6px; font: inherit; box-sizing: border-box; }
 input:focus, textarea:focus { outline: 1px solid var(--vscode-focusBorder); }
 input.changed, textarea.changed { border-color: var(--yellow); color: var(--yellow); }

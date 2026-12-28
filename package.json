@@ -683,6 +683,18 @@
         },
         {
           "command": "edgehack.quickhacks.clearFilter",
+          "when": "edgehack.filtering.quickhacks"
+        },
+        {
+          "command": "edgehack.quickhacks.refresh",
+          "when": "false"
+        },
+        {
+          "command": "edgehack.project.refresh",
+          "when": "false"
+        },
+        {
+          "command": "edgehack.library.refresh",
           "when": "false"
         },
         {
@@ -695,7 +707,7 @@
         },
         {
           "command": "edgehack.desk.clearFilter",
-          "when": "false"
+          "when": "edgehack.filtering.desk"
         },
         {
           "command": "edgehack.project.filter",
@@ -707,7 +719,7 @@
         },
         {
           "command": "edgehack.project.clearFilter",
-          "when": "false"
+          "when": "edgehack.filtering.project"
         },
         {
           "command": "edgehack.library.filter",
@@ -719,7 +731,7 @@
         },
         {
           "command": "edgehack.library.clearFilter",
-          "when": "false"
+          "when": "edgehack.filtering.library"
         },
         {
           "command": "edgehack.editQuickhack",

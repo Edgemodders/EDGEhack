@@ -21,6 +21,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H2c Edit](#h2c-edit) | By hand, then in the game | H2 | 2026-11-05 | Pass, Parts A and B (EDGEhack 0.0.4). The Hacking tab's upload and duration differ from the inventory's: the game's own doing |
 | [H3.1 and H3c.1 Spikes](#h31-and-h3c1-spikes) | By hand, in the game | H3, H3c | 2026-12-04 | Pass, all steps, on game 2.5: a new quickhack beside Overheat, both functions, a status effect from a function, and On land for an enemy the hack spread to |
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
+| [Six fixes from EDGEweb's run of 2026-12-28](#six-fixes-from-edgewebs-run-of-2026-12-28) | By script in an editor (EDGEweb's); one look | EDGEweb's findings | 2026-12-28 | Built (EDGEhack 0.1.7); unit tests (226) and the smoke test pass; not run |
 | [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) | Unit tests with a scratch home; by hand, writing the owner's real settings | The EDGE tools' pattern, 2026-12-26 and 27 | 2026-12-28 | Built (EDGEhack 0.1.7); unit tests pass (226, 9 new); not run by hand |
 | [The filled funnel and folded rows](#the-filled-funnel-and-folded-rows) | By hand in the F5 window, or by script | The EDGE views' rules, 2026-12-25 | 2026-12-28 | All 8 steps as expected by EDGEweb's script on 35c211e; not run by the owner |
 | [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part) | By hand in the F5 window; step 4 with the game | H7 | 2026-12-28 | Steps 1 to 3 and 5 to 8 as expected by EDGEweb's script on 35c211e; step 9 is a look for the owner; step 4 needs the game, not run |
@@ -61,11 +62,33 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 
 ## Waiting for a hand test
 
+- [Six fixes from EDGEweb's run of 2026-12-28](#six-fixes-from-edgewebs-run-of-2026-12-28): built 2026-12-28, for EDGEweb's script; step 4 is a look for the owner.
 - [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) (Current Tests EH12): built 2026-12-28; its steps write the owner's real settings, so they are the owner's.
 - [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part) (Current Tests EH10): EDGEweb's script ran all but step 4 on 2026-12-28; step 9's look and step 4, with the game, are the owner's.
 - [The tier names' tooltip](#button-states) (Current Tests EH9): as expected by EDGEweb's script on 2026-12-28; whether that passes it is the owner's call.
 - [The book in the side bar's header](#the-book-in-the-side-bars-header): steps 1, 2 and 4 as expected in EDGEkit by EDGEweb's script on 2026-12-28 (the packaged copy); step 3 in VS Code, changed on 2026-12-25, not run again.
 - [The filled funnel and folded rows](#the-filled-funnel-and-folded-rows) (Current Tests EH11): all 8 steps as expected by EDGEweb's script on 2026-12-28; whether that passes it is the owner's call.
+
+## Six fixes from EDGEweb's run of 2026-12-28
+
+EDGEhack 0.1.7, no game for steps 1 to 5. EDGEweb's script found these beside its run of 35c211e; the owner said to fix all six on 2026-12-28. A unit test in `test/viewFilter.test.ts` holds the command palette's rule (each Clear the Filter while its view's filter is on, no look-alike Refresh entries).
+
+**Build:** F5 with **Run EDGEhack**, or the packaged copy (`npm run package`) in EDGEkit. Steps 3 and 5 are best seen in EDGEkit, where the car showed no icon.
+
+| # | Do | Should see |
+|---|---|---|
+| 1 | Desk view's **+**, pick Overheat | The name box is titled **Clone Quickhack: Overheat**. Escape |
+| 2 | Open a quickhack, **Add Effect...**, the **Status Effects** tab, nothing typed | The list ends with "N more. Filter to narrow them." |
+| 3 | Quickhacks view: the **Vehicles** row, opened | The row and each vehicle hack have an icon (a speedometer), in EDGEkit too |
+| 4 | Open a quickhack made by Clone and Modify; look at a dropdown (an added effect's Who, or Visuals' On land) beside a text box | **Look:** is the dropdown's text the same font and size as the text box's? |
+| 5 | Command palette, type `EDGEhack: `. Then **Filter...** on the Desk with any word and look again; then **Clear the Filter** and look again | No **Refresh** entry. While the Desk's filter is on, **EDGEhack: Clear the Filter** is listed, and running it clears that filter; after, it is gone |
+| 6 | In EDGEfx's Project view, right-click an effect, **Play When a Quickhack Lands...**, pick a quickhack | The message begins "Save <quickhack> to keep it" and shows whole while folded |
+
+### Results
+
+| Run | Result |
+|---|---|
+| 2026-12-28, by Claude: the build | Type check, build and unit tests pass (226). The smoke test passes (real VS Code, REDbridge 0.23.0, the game; a stand-in REDcode). The steps are not run |
 
 ## Connect an Assistant, a row for each assistant found
 

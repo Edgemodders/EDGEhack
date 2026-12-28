@@ -323,7 +323,7 @@
     if (found.length > SHOWN) {
       const more = document.createElement("p");
       more.className = "foot";
-      more.textContent = `${found.length - SHOWN} more. Search to narrow them.`;
+      more.textContent = `${found.length - SHOWN} more. Filter to narrow them.`;
       box.appendChild(more);
     } else if (!found.length) {
       const none = document.createElement("p");

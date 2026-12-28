@@ -309,7 +309,8 @@ export function activate(context: vscode.ExtensionContext): void {
         edit.replace(uri, new vscode.Range(text.positionAt(0), text.positionAt(text.getText().length)), printDoc(next));
         await vscode.workspace.applyEdit(edit);
         await vscode.commands.executeCommand("vscode.openWith", uri, EditorViewType);
-        void vscode.window.showInformationMessage(`${pick.label} plays ${fx.path} when it lands. Save it to keep the change; its Visuals section has the rest.`);
+        // The save first and the effect by its file name: a folded notification shows only its start (EDGEweb's run, 2026-12-28).
+        void vscode.window.showInformationMessage(`Save ${pick.label} to keep it: it plays ${fx.path.split(/[\\/]/).pop()} on land.`);
       } catch (err) {
         failed(err);
       }

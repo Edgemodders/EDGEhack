@@ -26,7 +26,9 @@ How to keep it (the Edgemodders convention):
 - Folders and quickhacks you opened in a view are open again after a filter or a search is cleared. One you fold while filtering stays folded, even when you change the filter's words or clear it, until a new filter finds something inside it.
 - The funnel is filled while a filter is on, as in every EDGE tool.
 - **Add Effect...**'s box for the status effects says Filter, as every box that narrows a list does in the EDGE tools.
-- The Desk's **+** is called **Clone Quickhack**, where it said Clone and Modify on the Desk.
+- The Desk's **+** is called **Clone Quickhack**, where it said Clone and Modify on the Desk, and so is the box that asks the new quickhack's name.
+- The command palette lists **Clear the Filter** while a view's filter is on, and no longer lists three Refresh commands it could not tell apart (each view's own Refresh button stays).
+- After **Play When a Quickhack Lands...**, the message starts with the save it needs, so it shows whole when folded.
 - The wiki's books open the page in a tab of the editor's integrated browser, which has its own Open in External Browser. An editor without one uses its Simple Browser as before.
 - **Connect an Assistant (MCP)...** has a **Connect** row for each assistant on your PC: Claude Code and Codex through their own commands, and Claude Desktop, Gemini CLI, Cursor, Windsurf and OpenCode by EDGEhack's entry in their own settings file, after keeping a copy of the file beside it. Each row says whether it is connected already. When the EDGE plugin already brings EDGEhack to Claude Code, nothing is added beside it, and an entry of your own as well is shown as connected twice, with the line that removes it to copy.
 
@@ -37,6 +39,9 @@ How to keep it (the Edgemodders convention):
 - The tiers' names in the Numbers table light up when pointed at and pressed, as the other buttons do.
 - The Project view's texts file opens in REDcode's editor, where VS Code showed it as a binary file.
 - The tier names in the Numbers table say what a click does: it shows that tier in the sections below, and Try Live gives V that tier.
+- The Quickhacks view's Vehicles row and vehicle hacks have an icon (a speedometer): the car they asked for is in no editor's icon set, so EDGEkit showed none.
+- The page's dropdowns use the page's font, not a smaller Arial.
+- The status effects list's last line says to filter, as its box does.
 
 ## 0.1.5 (2026-12-17)
 

@@ -140,6 +140,17 @@ test("every view has Filter... and Clear the Filter on its title bar, Quickhacks
   assert.equal(clearSearch?.group, clearFilter?.group, "the two share one place: one button");
   for (const view of ["desk", "project", "library"]) assert.equal(commands.get(`edgehack.${view}.search`), undefined, `${view} holds only names: no Search`);
   for (const [, c] of commands) assert.ok(!/\bfind\b/i.test(c.title), `no third verb: ${c.title}`);
+  // The command palette: each Clear command while it has something to clear (the owner's rule of 2026-12-23, as
+  // EDGEfx's), the funnels never, and no row of look-alike Refresh entries (EDGEweb's run of 2026-12-28).
+  const palette = new Map<string, string>(pkg.contributes.menus.commandPalette.map((m: { command: string; when: string }) => [m.command, m.when]));
+  for (const view of views) {
+    assert.equal(palette.get(`edgehack.${view}.clearFilter`), `edgehack.filtering.${view}`, `${view}: Clear the Filter in the palette while its filter is on`);
+    assert.equal(palette.get(`edgehack.${view}.filter`), "false");
+    assert.equal(palette.get(`edgehack.${view}.filterOn`), "false");
+  }
+  assert.equal(palette.get("edgehack.quickhacks.clearSearch"), "edgehack.searching.quickhacks");
+  const refreshes = [...commands].filter(([id, c]) => c.title === "Refresh" && palette.get(id) !== "false");
+  assert.deepEqual(refreshes.map(([id]) => id), [], "no Refresh entries the palette cannot tell apart");
 });
 
 test("a row folded while filtering stays folded through new words and Clear, until a new filter finds something in it (the owner, 2026-12-25)", () => {

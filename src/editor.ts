@@ -129,7 +129,7 @@ export class QuickhackEditor implements vscode.CustomTextEditorProvider {
     const name =
       given ??
       (await vscode.window.showInputBox({
-        title: `Clone and Modify ${familyName}, on the Desk`,
+        title: `Clone Quickhack: ${familyName}`,
         prompt: "The new quickhack's name, as players see it. It goes on the Desk until you add it to a project; its record names come from its name then.",
         placeHolder: "Spike Static",
         validateInput: (text) => (text ? deskNewHackProblem(root, keys, key, text) : undefined),
