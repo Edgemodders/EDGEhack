@@ -21,8 +21,9 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H2c Edit](#h2c-edit) | By hand, then in the game | H2 | 2026-11-05 | Pass, Parts A and B (EDGEhack 0.0.4). The Hacking tab's upload and duration differ from the inventory's: the game's own doing |
 | [H3.1 and H3c.1 Spikes](#h31-and-h3c1-spikes) | By hand, in the game | H3, H3c | 2026-12-04 | Pass, all steps, on game 2.5: a new quickhack beside Overheat, both functions, a status effect from a function, and On land for an enemy the hack spread to |
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
-| [The filled funnel and folded rows](#the-filled-funnel-and-folded-rows) | By hand in the F5 window | The EDGE views' rules, 2026-12-25 | 2026-12-25 | Built (EDGEhack 0.1.7); unit tests pass (217); not run |
-| [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part) | By hand in the F5 window; step 4 with the game | H7 | 2026-12-24 | Built (EDGEhack 0.1.7); unit tests pass (216); not run |
+| [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) | Unit tests with a scratch home; by hand, writing the owner's real settings | The EDGE tools' pattern, 2026-12-26 and 27 | 2026-12-28 | Built (EDGEhack 0.1.7); unit tests pass (226, 9 new); not run by hand |
+| [The filled funnel and folded rows](#the-filled-funnel-and-folded-rows) | By hand in the F5 window, or by script | The EDGE views' rules, 2026-12-25 | 2026-12-28 | All 8 steps as expected by EDGEweb's script on 35c211e; not run by the owner |
+| [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part) | By hand in the F5 window; step 4 with the game | H7 | 2026-12-28 | Steps 1 to 3 and 5 to 8 as expected by EDGEweb's script on 35c211e; step 9 is a look for the owner; step 4 needs the game, not run |
 | [H7.1 Visuals spike](#h71-visuals-spike) | By hand, in the game, with a REDnode app | H7 | 2026-12-23 | **Pass, all 12 steps** (app 0.1.1, REDnode 0.102.2): at the spot, attached to Chest (follows), moved by the app, ends with the burn or a set time, a death seen, a drone, a spread, a save load |
 | [Button states](#button-states) | By script (EDGEweb's), then by hand in the F5 window | The EDGE buttons, 2026-12-19 | 2026-12-23 | **Passed** (EDGEhack 0.1.6, 9bab916): all 5 steps by the owner, after EDGEweb's script run found three faults, fixed in 71e2ca1 |
 | [Search and Filter](#search-and-filter) | By script in an editor (EDGEweb's), the Quickhacks view with the game's TweakDB | The EDGE views' rule | 2026-12-23 | **Passed** (EDGEhack 0.1.6): all 14 steps by the owner on 3b63ee6, then the recheck of the one clear button and the texts file on 9bab916 |
@@ -60,10 +61,36 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 
 ## Waiting for a hand test
 
-- [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part): built 2026-12-24 in EDGEhack 0.1.7, not run.
-- [The tier names' tooltip](#button-states) (Current Tests EH9): built 2026-12-23 (2213a66), not run.
-- [The book in the side bar's header](#the-book-in-the-side-bars-header): built 2026-12-22, steps 1 and 2 wait on EDGEkit's next release (with the packaged copy since 2026-12-25).
-- [The filled funnel and folded rows](#the-filled-funnel-and-folded-rows) (Current Tests EH11): built 2026-12-25, not run.
+- [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) (Current Tests EH12): built 2026-12-28; its steps write the owner's real settings, so they are the owner's.
+- [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part) (Current Tests EH10): EDGEweb's script ran all but step 4 on 2026-12-28; step 9's look and step 4, with the game, are the owner's.
+- [The tier names' tooltip](#button-states) (Current Tests EH9): as expected by EDGEweb's script on 2026-12-28; whether that passes it is the owner's call.
+- [The book in the side bar's header](#the-book-in-the-side-bars-header): steps 1, 2 and 4 as expected in EDGEkit by EDGEweb's script on 2026-12-28 (the packaged copy); step 3 in VS Code, changed on 2026-12-25, not run again.
+- [The filled funnel and folded rows](#the-filled-funnel-and-folded-rows) (Current Tests EH11): all 8 steps as expected by EDGEweb's script on 2026-12-28; whether that passes it is the owner's call.
+
+## Connect an Assistant, a row for each assistant found
+
+EDGEhack 0.1.7, no game. The owner's yes of 2026-12-26 for every EDGE tool, with EDGEfx as the pattern: a **Connect ...** row for each assistant found on the PC, then the rows for any client; and EDGEchat's point, that a plugin already carrying the server is said and nothing is added beside it. Then the owner's yes of 2026-12-27, said again in this chat on 2026-12-28: Claude Desktop, Gemini CLI, Cursor, Windsurf and OpenCode, by an entry written into their own settings file after a backup, every other entry kept. `src/connect.ts` is EDGEfx's main e7bebd5 with the names changed; `connectAssistant` in `src/mcp.ts` follows EDGEfx's. Since this build an F5 window no longer copies the server file at start, only when a row is picked; an installed EDGEhack still refreshes it at each start. Details in [Assistants](assistants.html#connect-an-assistant).
+
+**By script, 2026-12-28:** 9 unit tests in `test/connect.test.ts`, with a scratch home folder and stand-in commands, never the real settings: what is found, connected for every session, in this folder only, through a plugin or twice; what each connect runs and in what order; the five apps' files written with a backup and every other entry kept, OpenCode's own shape; a file that is not plain JSON, read-only or a folder left as it was; each refusal. `EDGEHACK_CONNECT_HOME` points the list at a scratch home for a script that opens it.
+
+**Build:** F5 with **Run EDGEhack**, or the packaged copy. On the owner's PC the EDGE plugin carries `edgehack` and Claude Code also has an entry of EDGEhack's own, so its row says connected twice. Steps 2 to 8 write the owner's real settings.
+
+| # | Do | Should see |
+|---|---|---|
+| 1 | Desk view's **...** menu, **Connect an Assistant (MCP)...** | A **Connect** row for each assistant on the PC (Claude Code, and any of Codex, Claude Desktop, Gemini CLI, Cursor, Windsurf, OpenCode you have); a copy row for each but one the plugin connects; then **Copy a JSON entry** and **Reveal the server file**. **Connect Claude Code** says "connected twice: by the EDGE plugin (plugin:edge:edgehack) and by an entry of its own" |
+| 2 | **Connect Claude Code** | A warning that every tool runs twice and nothing was changed, with **Copy the Remove Command**. Copy it and paste it into a text file: one line, `claude mcp remove --scope user edgehack` (or two lines, with no `&&`). Whether to run it is yours |
+| 3 | If you have Codex: **Connect Codex** | "EDGEhack is connected to Codex." In a terminal, `codex mcp list` lists `edgehack` |
+| 4 | Open the list again | **Connect Codex** says connected |
+| 5 | Start a new Codex session in your project's folder and ask "Find Overheat in the game's quickhacks" | **Look:** does it answer from EDGEhack's tools? |
+| 6 | If you have Claude Desktop: **Connect Claude Desktop**; quit it from its icon by the clock and start it again; ask it the same | The message says where the entry went and names the copy it kept. **Look:** does Claude Desktop answer from EDGEhack's tools? |
+| 7 | If you have OpenCode: **Connect OpenCode**, then a new OpenCode session, the same question | **Look:** does it answer? Its `opencode.json` still has its other entries |
+| 8 | Any of Gemini CLI, Cursor or Windsurf you use: its **Connect** row, then the same question there | **Look:** does it answer? |
+
+### Results
+
+| Run | Result |
+|---|---|
+| 2026-12-28, by Claude: the build | Type check, build and unit tests pass (226, 9 new in `test/connect.test.ts`). The hand steps are not run |
 
 ## The filled funnel and folded rows
 
@@ -81,6 +108,12 @@ EDGEhack 0.1.7, in VS Code; the Quickhacks view needs the game's TweakDB. Two ru
 | 6 | Desk, Project and Library: **Filter...** with any word, then **Clear the Filter** | Each funnel is filled while the filter is on, an outline after |
 | 7 | Open a quickhack, **Add Effect...**, the **Status Effects** tab | Its box says **Filter by name, tag or type** (the owner's rule of 2026-12-26: a box that narrows rows is a Filter), and typing in it narrows the list as before |
 | 8 | Point at the **+** on the Desk view's title bar; then press it | Its tooltip says **Clone Quickhack** (the owner, 2026-12-26: "Clone and Modify on the Desk" was wordy and did not say what is cloned). The box it opens is titled **Clone Quickhack** too. Close it with Escape |
+
+### Results
+
+| Run | Result |
+|---|---|
+| 2026-12-28, EDGEweb's script: 35c211e packaged with `npm run package` (0.1.7), EDGEfx a74091b, REDcode fb1efd2, in EDGEkit, the game closed | **All 8 steps as expected**, the fold steps twice. The rule also held for the Damage Hack group and for a row of the Project view; with a search and a filter both on there is one Clear, the filter first. Seen beside it: after the Desk's **+**, the name box is still titled "Clone and Modify Overheat, on the Desk". Whether a script's run passes this test is the owner's call |
 
 ## H7.3 Visuals, the editor's part
 
@@ -105,6 +138,7 @@ EDGEhack 0.1.7, in VS Code; the game only for step 4. H7 (design, "H7 Visuals fr
 | Run | Result |
 |---|---|
 | 2026-12-24, by Claude: the build | Type check, build and unit tests pass (216, 6 new in `test/visuals.test.ts`). The smoke test passes, all 152 checks (real VS Code, REDbridge 0.23.0, the restored game; a stand-in REDcode), so the pages still draw and work with the new section; it has no Visuals checks of its own yet. The hand steps are not run yet |
+| 2026-12-28, EDGEweb's script on 35c211e (the set-up as in the filled funnel's run; "Blaze" cloned from Overheat, Blue Fire and Big Sparks in the project) | **Steps 1, 2, 3, 5, 6, 7 and 8 as expected** (`"atDeath": 3` is saved). Step 9's picture is on the owner's results page with its question. Step 4 needs the game: not run. Seen once at step 7: the notification is cut while folded ("...when it lands. Save it to ke..."), hiding the part that matters |
 
 ## The book in the side bar's header
 
@@ -128,6 +162,7 @@ Step 4 (2026-12-22, the owner's word to EDGEkit, passed on by EDGEweb): every bo
 | Run | Result |
 |---|---|
 | 2026-12-22, the owner, VS Code 1.151.1, F5 on 7a4157e | **Steps 3 and 4 pass.** Step 4: the views' books opened their pages in the integrated browser ("It all works"). The editor tab's book was not clear from the step's words, so the step now says where it is. Its first click showed only "Activating Extension" and nothing else: the window's log has the extension host unresponsive from 19:23:15 to 19:24:09, so no extension's command ran (which extension blocked it is not known: VS Code kept no profile; Developer: Show Running Extensions names one if it happens again). Clicked again after it recovered, it opened the page: "It works now". Step 3, read from the window's renderer log: no book in the side bar's header, and one error, "viewContainer/title is a proposed menu identifier", as expected. Steps 1 and 2 wait on EDGEkit's next release |
+| 2026-12-28, EDGEweb's script, the packaged copy of 35c211e (0.1.7) in EDGEkit | **Steps 1 and 2 as expected**, and no log line names `viewContainer/title`. Step 4 also held there. Step 3 needs VS Code: not run again since the 2026-12-25 change |
 
 ## H7.1 Visuals spike
 
@@ -199,6 +234,7 @@ EDGEhack 0.1.6, the editor's pages; no game needed for steps 1 to 5. The EDGE to
 | 2026-12-23, the owner, F5 on 9bab916 | **Pass, all 5 steps** ("EH8 all pass"), step 5's Look too: EDGEhack's buttons answer as EDGEfx's do. **The test has passed.** The owner asked what the tier names in the Numbers table are for, since clicking one seemed to do nothing: a click picks the tier the page's lower sections show (the game's records, Get it) and the tier Try Live gives V, all out of sight below; only the header's yellow shows where it is clicked. To make plain on the page |
 | 2026-12-26, the owner, on EDGEweb's Overnight Results page: the Look from EDGEweb's run of 2026-12-20 | To "Do EDGEhack's buttons answer as EDGEfx's do?" the owner answered: "Yes" |
 | 2026-12-23, by Claude: the tier names' tooltip (at the owner's yes) | Each tier name in the Numbers table has a tooltip, "Show Rare in the sections below; Try Live gives V Rare" (`src/editorHtml.ts`, a unit test in `test/desk.test.ts`; 210 tests pass). To check by hand: point at a tier name in the editor's Numbers table and read its tooltip |
+| 2026-12-28, EDGEweb's script on 35c211e, in EDGEkit | **The tooltip as expected:** all six tier names have it. It is a native tooltip, so the script read it from the title attribute. Whether a script's run passes this check is the owner's call |
 
 ## Search and Filter
 

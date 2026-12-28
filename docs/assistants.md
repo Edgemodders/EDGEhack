@@ -6,13 +6,34 @@ title: Assistants (MCP)
 
 EDGEhack has an MCP server, so an AI assistant such as Claude Code can make and change quickhacks with you. It can find and read the game's quickhacks, make new ones, change their costs, texts and effects, write their scripts, pack the mod, and try it live in the running game. The server runs without VS Code, and reads the game from your own install through REDbridge.
 
-## Connecting Claude Code
+## Connect an assistant
 
 1. In VS Code, open EDGEhack's Desk view, then its **...** menu, and pick **Connect an Assistant (MCP)...**. The command palette has it too.
-2. Pick **Connect Claude Code**. It registers EDGEhack for every Claude Code session.
-3. Start a new Claude Code session in the folder of your WolvenKit project. Claude Code's `/mcp` lists `edgehack` with its eight tools.
+2. The list has a **Connect ...** row for each assistant EDGEhack finds on your PC: Claude Code, Codex, Claude Desktop, Gemini CLI, Cursor, Windsurf and OpenCode. Pick yours. EDGEhack registers itself for every session of it, in place of an older registration: through Claude Code's and Codex's own commands, and for the others by writing its entry into their own settings file. It says "EDGEhack is connected to ...".
+3. Start a new session of it in the folder of your WolvenKit project. In Claude Code, `/mcp` lists `edgehack` with its eight tools.
 
-The other choices copy the command, or a JSON entry for another MCP client, or show the server file. VS Code's own agents (1.101 and later) see the tools without this.
+| Row | Shows when | What it does |
+|---|---|---|
+| **Connect Claude Code** | Claude Code is on the PC: its `claude` command, or its settings in your user folder | Runs `claude mcp add --scope user edgehack ...`, after removing EDGEhack's earlier registration, also one made for the open folder only |
+| **Connect Codex** | Codex is on the PC: its `codex` command, or its `.codex` folder | Runs `codex mcp add edgehack ...`, after removing EDGEhack's earlier one |
+| **Connect Claude Desktop** | `%APPDATA%\Claude` is there | Writes EDGEhack's entry into `claude_desktop_config.json`. Quit Claude Desktop from its icon by the clock and start it again |
+| **Connect Gemini CLI** | `.gemini` in your user folder | Writes it into `.gemini\settings.json`. Start a new session |
+| **Connect Cursor** | `.cursor` in your user folder | Writes it into `.cursor\mcp.json`. Cursor takes it at its next start, or in its settings' MCP list |
+| **Connect Windsurf** | `.codeium\windsurf` in your user folder | Writes it into `mcp_config.json` there. Refresh Windsurf's MCP list, or start it again |
+| **Connect OpenCode** | `.config\opencode` in your user folder | Writes it into `opencode.json` there, in OpenCode's own shape. Start a new session |
+| **Copy the ... command**, **Copy the ... entry** | With each assistant found | Copies the same registration: a line to paste in a terminal, or the entry to paste into the app's settings file yourself |
+| **Copy a JSON entry** | Always | Copies the server's entry for another MCP client's settings file |
+| **Reveal the server file** | Always | Shows `edgehack-mcp.cjs` in Explorer |
+
+Each **Connect ...** row says how EDGEhack reaches that assistant now: **connected**, **connected in this folder only**, or **connected by the EDGE plugin**. In the last case the plugin already brings EDGEhack's tools to Claude Code, and EDGEhack adds nothing: a second registration beside it would run every tool twice. The row then has no copy row either. When the plugin carries EDGEhack and Claude Code has an entry of EDGEhack's own too, the row says **connected twice**: every tool runs twice. Picking it changes nothing and offers **Copy the Remove Command**, the line that takes away the entry of its own and leaves the plugin's. EDGEhack never removes it itself, since some keep their own on purpose, such as a newer server than the plugin's.
+
+Before EDGEhack writes into an app's settings file, it keeps the file as it was beside it (`<file>.<date and time>.edgehack-backup`), and every other entry in it stays. A file that is not plain JSON, such as one with comments, or one that cannot be written, is left as it is: EDGEhack says so and offers **Copy the Entry**, to add it yourself. EDGEhack finds these apps by their settings folder alone, without starting them, so an app removed with its folder left behind still has a row.
+
+When an assistant's command is not on the PATH, EDGEhack also looks where its installers put it. If it is not there either (Claude Code's VS Code extension keeps its own), EDGEhack says so and offers **Copy the Command**, to run it where the assistant works. When Node 20 or later is not on the PATH, the server runs with VS Code's own Node, and EDGEhack says so: connect again if VS Code moves. If an assistant refuses the new registration after the old one was removed, EDGEhack says that it has none now.
+
+VS Code's own chat (VS Code 1.101 and later, with its AI features on) is given the server by EDGEhack with no step of yours, and then the list's grey line says so. Claude Code does not read what EDGEhack gives the editor, in any editor, so it needs its **Connect** row. EDGEkit turns the editor's own chat off.
+
+An installed EDGEhack refreshes the server file at each start. A development window (F5) leaves it alone, and puts it in place only when you pick a row in the list.
 
 The server works in the project of the folder it starts in. A call can name another project. With no project, new quickhacks go on EDGEhack's Desk, as they do in the editor.
 

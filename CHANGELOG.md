@@ -28,6 +28,7 @@ How to keep it (the Edgemodders convention):
 - **Add Effect...**'s box for the status effects says Filter, as every box that narrows a list does in the EDGE tools.
 - The Desk's **+** is called **Clone Quickhack**, where it said Clone and Modify on the Desk.
 - The wiki's books open the page in a tab of the editor's integrated browser, which has its own Open in External Browser. An editor without one uses its Simple Browser as before.
+- **Connect an Assistant (MCP)...** has a **Connect** row for each assistant on your PC: Claude Code and Codex through their own commands, and Claude Desktop, Gemini CLI, Cursor, Windsurf and OpenCode by EDGEhack's entry in their own settings file, after keeping a copy of the file beside it. Each row says whether it is connected already. When the EDGE plugin already brings EDGEhack to Claude Code, nothing is added beside it, and an entry of your own as well is shown as connected twice, with the line that removes it to copy.
 
 **Fixed**
 

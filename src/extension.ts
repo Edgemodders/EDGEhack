@@ -79,8 +79,10 @@ export function activate(context: vscode.ExtensionContext): void {
   };
 
   // The MCP server for assistants (H4.5): copied where a Claude Code registration finds it, and offered to
-  // the editor's own agents where VS Code has MCP support.
-  installServer(context.extensionPath, (line) => log.appendLine(line));
+  // the editor's own agents where VS Code has MCP support. Refreshed by an installed EDGEhack at each start, never by
+  // an F5 window, whose work in progress would then run in the modder's assistant (EDGEfx's e7bebd5, EDGEfab's
+  // b90ce1d). Connect an Assistant puts it in place for a pick that uses it, in either.
+  if (context.extensionMode !== vscode.ExtensionMode.Development) installServer(context.extensionPath, (line) => log.appendLine(line));
   const version = String((context.extension.packageJSON as { version?: string }).version ?? "");
 
   context.subscriptions.push(
