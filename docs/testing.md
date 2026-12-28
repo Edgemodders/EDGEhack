@@ -23,7 +23,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
 | [Six fixes from EDGEweb's run of 2026-12-28](#six-fixes-from-edgewebs-run-of-2026-12-28) | By script in an editor (EDGEweb's); one look | EDGEweb's findings | 2026-12-28 | Built (EDGEhack 0.1.7); unit tests (226) and the smoke test pass; not run |
 | [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) | Unit tests with a scratch home; by hand, writing the owner's real settings | The EDGE tools' pattern, 2026-12-26 and 27 | 2026-12-28 | Built (EDGEhack 0.1.7); unit tests pass (226, 9 new); not run by hand |
-| [The filled funnel and folded rows](#the-filled-funnel-and-folded-rows) | By hand in the F5 window, or by script | The EDGE views' rules, 2026-12-25 | 2026-12-28 | All 8 steps as expected by EDGEweb's script on 35c211e; not run by the owner |
+| [The filled funnel and folded rows](#the-filled-funnel-and-folded-rows) | By hand in the F5 window, or by script | The EDGE views' rules, 2026-12-25 | 2026-12-28 | **Passed** (EDGEhack 0.1.7, 35c211e): all 8 steps by EDGEweb's script, which the owner accepted as the pass on 2026-12-28 |
 | [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part) | By hand in the F5 window; step 4 with the game | H7 | 2026-12-28 | Steps 1 to 3 and 5 to 8 as expected by EDGEweb's script on 35c211e; step 9 is a look for the owner; step 4 needs the game, not run |
 | [H7.1 Visuals spike](#h71-visuals-spike) | By hand, in the game, with a REDnode app | H7 | 2026-12-23 | **Pass, all 12 steps** (app 0.1.1, REDnode 0.102.2): at the spot, attached to Chest (follows), moved by the app, ends with the burn or a set time, a death seen, a drone, a spread, a save load |
 | [Button states](#button-states) | By script (EDGEweb's), then by hand in the F5 window | The EDGE buttons, 2026-12-19 | 2026-12-23 | **Passed** (EDGEhack 0.1.6, 9bab916): all 5 steps by the owner, after EDGEweb's script run found three faults, fixed in 71e2ca1 |
@@ -65,9 +65,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 - [Six fixes from EDGEweb's run of 2026-12-28](#six-fixes-from-edgewebs-run-of-2026-12-28): built 2026-12-28, for EDGEweb's script; step 4 is a look for the owner.
 - [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) (Current Tests EH12): built 2026-12-28; its steps write the owner's real settings, so they are the owner's.
 - [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part) (Current Tests EH10): EDGEweb's script ran all but step 4 on 2026-12-28; step 9's look and step 4, with the game, are the owner's.
-- [The tier names' tooltip](#button-states) (Current Tests EH9): as expected by EDGEweb's script on 2026-12-28; whether that passes it is the owner's call.
 - [The book in the side bar's header](#the-book-in-the-side-bars-header): steps 1, 2 and 4 as expected in EDGEkit by EDGEweb's script on 2026-12-28 (the packaged copy); step 3 in VS Code, changed on 2026-12-25, not run again.
-- [The filled funnel and folded rows](#the-filled-funnel-and-folded-rows) (Current Tests EH11): all 8 steps as expected by EDGEweb's script on 2026-12-28; whether that passes it is the owner's call.
 
 ## Six fixes from EDGEweb's run of 2026-12-28
 
@@ -137,6 +135,7 @@ EDGEhack 0.1.7, in VS Code; the Quickhacks view needs the game's TweakDB. Two ru
 | Run | Result |
 |---|---|
 | 2026-12-28, EDGEweb's script: 35c211e packaged with `npm run package` (0.1.7), EDGEfx a74091b, REDcode fb1efd2, in EDGEkit, the game closed | **All 8 steps as expected**, the fold steps twice. The rule also held for the Damage Hack group and for a row of the Project view; with a search and a filter both on there is one Clear, the filter first. Seen beside it: after the Desk's **+**, the name box is still titled "Clone and Modify Overheat, on the Desk". Whether a script's run passes this test is the owner's call |
+| 2026-12-28, the owner | **Passed.** The owner, asked whether the script's run passes it: "Yes, the script runs pass EH9 and EH11". The test has passed |
 
 ## H7.3 Visuals, the editor's part
 
@@ -258,6 +257,7 @@ EDGEhack 0.1.6, the editor's pages; no game needed for steps 1 to 5. The EDGE to
 | 2026-12-26, the owner, on EDGEweb's Overnight Results page: the Look from EDGEweb's run of 2026-12-20 | To "Do EDGEhack's buttons answer as EDGEfx's do?" the owner answered: "Yes" |
 | 2026-12-23, by Claude: the tier names' tooltip (at the owner's yes) | Each tier name in the Numbers table has a tooltip, "Show Rare in the sections below; Try Live gives V Rare" (`src/editorHtml.ts`, a unit test in `test/desk.test.ts`; 210 tests pass). To check by hand: point at a tier name in the editor's Numbers table and read its tooltip |
 | 2026-12-28, EDGEweb's script on 35c211e, in EDGEkit | **The tooltip as expected:** all six tier names have it. It is a native tooltip, so the script read it from the title attribute. Whether a script's run passes this check is the owner's call |
+| 2026-12-28, the owner | **Passed.** "Yes, the script runs pass EH9 and EH11". The tier names' tooltip has passed |
 
 ## Search and Filter
 
