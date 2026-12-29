@@ -21,10 +21,11 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H2c Edit](#h2c-edit) | By hand, then in the game | H2 | 2026-11-05 | Pass, Parts A and B (EDGEhack 0.0.4). The Hacking tab's upload and duration differ from the inventory's: the game's own doing |
 | [H3.1 and H3c.1 Spikes](#h31-and-h3c1-spikes) | By hand, in the game | H3, H3c | 2026-12-04 | Pass, all steps, on game 2.5: a new quickhack beside Overheat, both functions, a status effect from a function, and On land for an enemy the hack spread to |
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
-| [Six fixes from EDGEweb's run of 2026-12-28](#six-fixes-from-edgewebs-run-of-2026-12-28) | By script in an editor (EDGEweb's); one look | EDGEweb's findings | 2026-12-28 | Built (EDGEhack 0.1.7); unit tests (226) and the smoke test pass; not run |
-| [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) | Unit tests with a scratch home; by hand, writing the owner's real settings | The EDGE tools' pattern, 2026-12-26 and 27 | 2026-12-28 | Built (EDGEhack 0.1.7); unit tests pass (226, 9 new); not run by hand |
+| [Six fixes from EDGEweb's run of 2026-12-28](#six-fixes-from-edgewebs-run-of-2026-12-28) | By script in an editor (EDGEweb's); one look | EDGEweb's findings | 2026-12-28 | **Passed by EDGEweb's run** (EDGEhack 0.1.7, d1e33ab), all 6 steps; step 3's words corrected |
+| [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) | Unit tests with a scratch home; by hand, writing the owner's real settings | The EDGE tools' pattern, 2026-12-26 and 27 | 2026-12-28 | Steps 1 and 2 passed by EDGEweb's run (d1e33ab, a made-up settings folder); steps 3 to 8 the owner's, not run |
 | [The filled funnel and folded rows](#the-filled-funnel-and-folded-rows) | By hand in the F5 window, or by script | The EDGE views' rules, 2026-12-25 | 2026-12-28 | **Passed** (EDGEhack 0.1.7, 35c211e): all 8 steps by EDGEweb's script, which the owner accepted as the pass on 2026-12-28 |
 | [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part) | By hand in the F5 window; step 4 with the game | H7 | 2026-12-28 | Steps 1 to 3 and 5 to 8 as expected by EDGEweb's script on 35c211e; step 9's Look answered "Yes" by the owner; step 4 needs the game, not run |
+| [The book in the side bar's header](#the-book-in-the-side-bars-header) | By hand in VS Code, then by script in EDGEkit and VS Code (EDGEweb's) | The EDGE tools' header book, 2026-12-22 | 2026-12-28 | **Passed by EDGEweb's run** (EDGEhack 0.1.7: steps 1, 2 and 4 in EDGEkit on 35c211e, step 3 in VS Code on d1e33ab), after the owner's steps 3 and 4 on 2026-12-22 |
 | [H7.1 Visuals spike](#h71-visuals-spike) | By hand, in the game, with a REDnode app | H7 | 2026-12-23 | **Pass, all 12 steps** (app 0.1.1, REDnode 0.102.2): at the spot, attached to Chest (follows), moved by the app, ends with the burn or a set time, a death seen, a drone, a spread, a save load |
 | [Button states](#button-states) | By script (EDGEweb's), then by hand in the F5 window | The EDGE buttons, 2026-12-19 | 2026-12-23 | **Passed** (EDGEhack 0.1.6, 9bab916): all 5 steps by the owner, after EDGEweb's script run found three faults, fixed in 71e2ca1 |
 | [Search and Filter](#search-and-filter) | By script in an editor (EDGEweb's), the Quickhacks view with the game's TweakDB | The EDGE views' rule | 2026-12-23 | **Passed** (EDGEhack 0.1.6): all 14 steps by the owner on 3b63ee6, then the recheck of the one clear button and the texts file on 9bab916 |
@@ -62,10 +63,8 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 
 ## Waiting for a hand test
 
-- [Six fixes from EDGEweb's run of 2026-12-28](#six-fixes-from-edgewebs-run-of-2026-12-28): built 2026-12-28, for EDGEweb's script; step 4 is a look for the owner.
-- [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) (Current Tests EH12): built 2026-12-28; its steps write the owner's real settings, so they are the owner's.
+- [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) (Current Tests EH12): steps 1 and 2 passed by EDGEweb's run on 2026-12-28; steps 3 to 8 write the owner's real settings, so they are the owner's.
 - [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part) (Current Tests EH10): every step but step 4 done on 2026-12-28 (EDGEweb's script, and the owner's "Yes" to step 9's look); step 4, Play with the game running, is the owner's.
-- [The book in the side bar's header](#the-book-in-the-side-bars-header): steps 1, 2 and 4 as expected in EDGEkit by EDGEweb's script on 2026-12-28 (the packaged copy); step 3 in VS Code, changed on 2026-12-25, not run again.
 
 ## Six fixes from EDGEweb's run of 2026-12-28
 
@@ -77,7 +76,7 @@ EDGEhack 0.1.7, no game for steps 1 to 5. EDGEweb's script found these beside it
 |---|---|---|
 | 1 | Desk view's **+**, pick Overheat | The name box is titled **Clone Quickhack: Overheat**. Escape |
 | 2 | Open a quickhack, **Add Effect...**, the **Status Effects** tab, nothing typed | The list ends with "N more. Filter to narrow them." |
-| 3 | Quickhacks view: the **Vehicles** row, opened | The row and each vehicle hack have an icon (a speedometer), in EDGEkit too |
+| 3 | Quickhacks view: the **Vehicles** row, opened | The **Vehicles** row has an icon (a speedometer), in EDGEkit too. Each vehicle hack shows the game's own picture, and the speedometer only where the game has none (wording corrected 2026-12-28: it said every hack had the speedometer) |
 | 4 | Open a quickhack made by Clone and Modify; look at a dropdown (an added effect's Who, or Visuals' On land) beside a text box | **Look:** is the dropdown's text the same font and size as the text box's? |
 | 5 | Command palette, type `EDGEhack: `. Then **Filter...** on the Desk with any word and look again; then **Clear the Filter** and look again | No **Refresh** entry. While the Desk's filter is on, **EDGEhack: Clear the Filter** is listed, and running it clears that filter; after, it is gone |
 | 6 | In EDGEfx's Project view, right-click an effect, **Play When a Quickhack Lands...**, pick a quickhack | The message begins "Save <quickhack> to keep it" and shows whole while folded |
@@ -87,6 +86,7 @@ EDGEhack 0.1.7, no game for steps 1 to 5. EDGEweb's script found these beside it
 | Run | Result |
 |---|---|
 | 2026-12-28, by Claude: the build | Type check, build and unit tests pass (226). The smoke test passes (real VS Code, REDbridge 0.23.0, the game; a stand-in REDcode). The steps are not run |
+| 2026-12-28, EDGEweb's run on d1e33ab, in EDGEkit | **Passed by EDGEweb's run, all 6 steps.** Step 4's Look judged by EDGEweb from the picture: every dropdown and text box has the same font. Step 3: the Vehicles row has the speedometer, and its four hacks (Emergency Brake, Floor It, Self-destruct, Take Control) the game's own pictures, as the tree means; only the step's words were off, corrected the same day. Listed in the dashboard's `nextRelease.byRun` |
 
 ## Connect an Assistant, a row for each assistant found
 
@@ -112,6 +112,7 @@ EDGEhack 0.1.7, no game. The owner's yes of 2026-12-26 for every EDGE tool, with
 | Run | Result |
 |---|---|
 | 2026-12-28, by Claude: the build | Type check, build and unit tests pass (226, 9 new in `test/connect.test.ts`). The hand steps are not run |
+| 2026-12-28, EDGEweb's run on d1e33ab, in EDGEkit, a made-up settings folder (`EDGEHACK_CONNECT_HOME`) | **Steps 1 and 2 passed by EDGEweb's run:** connected twice said, and the remove line copied, not run. Seen beside it: at that width the Claude Code row's state is cut at its end. Steps 3 to 8 write real assistants' settings and stay the owner's |
 
 ## The filled funnel and folded rows
 
@@ -186,6 +187,7 @@ Step 4 (2026-12-22, the owner's word to EDGEkit, passed on by EDGEweb): every bo
 |---|---|
 | 2026-12-22, the owner, VS Code 1.151.1, F5 on 7a4157e | **Steps 3 and 4 pass.** Step 4: the views' books opened their pages in the integrated browser ("It all works"). The editor tab's book was not clear from the step's words, so the step now says where it is. Its first click showed only "Activating Extension" and nothing else: the window's log has the extension host unresponsive from 19:23:15 to 19:24:09, so no extension's command ran (which extension blocked it is not known: VS Code kept no profile; Developer: Show Running Extensions names one if it happens again). Clicked again after it recovered, it opened the page: "It works now". Step 3, read from the window's renderer log: no book in the side bar's header, and one error, "viewContainer/title is a proposed menu identifier", as expected. Steps 1 and 2 wait on EDGEkit's next release |
 | 2026-12-28, EDGEweb's script, the packaged copy of 35c211e (0.1.7) in EDGEkit | **Steps 1 and 2 as expected**, and no log line names `viewContainer/title`. Step 4 also held there. Step 3 needs VS Code: not run again since the 2026-12-25 change |
+| 2026-12-28, EDGEweb's run on d1e33ab, VS Code 1.151.1 | **Step 3 as expected:** only "..." in the side bar's header, each view's book in place, no log line naming `viewContainer/title`. **The test has passed**, by EDGEweb's runs (steps 1 to 4) and the owner's of 2026-12-22 (steps 3 and 4 before the change). Listed in `nextRelease.byRun` |
 
 ## H7.1 Visuals spike
 
