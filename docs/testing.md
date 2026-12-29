@@ -24,7 +24,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [Six fixes from EDGEweb's run of 2026-12-28](#six-fixes-from-edgewebs-run-of-2026-12-28) | By script in an editor (EDGEweb's); one look | EDGEweb's findings | 2026-12-28 | **Passed by EDGEweb's run** (EDGEhack 0.1.7, d1e33ab), all 6 steps; step 3's words corrected |
 | [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) | Unit tests with a scratch home; by hand, writing the owner's real settings | The EDGE tools' pattern, 2026-12-26 and 27 | 2026-12-28 | Steps 1 and 2 passed by EDGEweb's run (d1e33ab, a made-up settings folder); steps 3 to 8 the owner's, not run |
 | [The filled funnel and folded rows](#the-filled-funnel-and-folded-rows) | By hand in the F5 window, or by script | The EDGE views' rules, 2026-12-25 | 2026-12-28 | **Passed** (EDGEhack 0.1.7, 35c211e): all 8 steps by EDGEweb's script, which the owner accepted as the pass on 2026-12-28 |
-| [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part) | By hand in the F5 window; step 4 with the game | H7 | 2026-12-28 | Steps 1 to 3 and 5 to 8 as expected by EDGEweb's script on 35c211e; step 9's Look answered "Yes" by the owner; step 4 needs the game, not run |
+| [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part) | By hand in the F5 window; step 4 with the game | H7 | 2026-12-29 | **Passed** (EDGEhack 0.1.7, 35c211e): steps 1 to 8 by EDGEweb's runs (step 4 in the game on 2026-12-29), step 9's Look by the owner ("Yes") |
 | [The book in the side bar's header](#the-book-in-the-side-bars-header) | By hand in VS Code, then by script in EDGEkit and VS Code (EDGEweb's) | The EDGE tools' header book, 2026-12-22 | 2026-12-28 | **Passed by EDGEweb's run** (EDGEhack 0.1.7: steps 1, 2 and 4 in EDGEkit on 35c211e, step 3 in VS Code on d1e33ab), after the owner's steps 3 and 4 on 2026-12-22 |
 | [H7.1 Visuals spike](#h71-visuals-spike) | By hand, in the game, with a REDnode app | H7 | 2026-12-23 | **Pass, all 12 steps** (app 0.1.1, REDnode 0.102.2): at the spot, attached to Chest (follows), moved by the app, ends with the burn or a set time, a death seen, a drone, a spread, a save load |
 | [Button states](#button-states) | By script (EDGEweb's), then by hand in the F5 window | The EDGE buttons, 2026-12-19 | 2026-12-23 | **Passed** (EDGEhack 0.1.6, 9bab916): all 5 steps by the owner, after EDGEweb's script run found three faults, fixed in 71e2ca1 |
@@ -64,7 +64,6 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 ## Waiting for a hand test
 
 - [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) (Current Tests EH12): steps 1 and 2 passed by EDGEweb's run on 2026-12-28; steps 3 to 8 write the owner's real settings, so they are the owner's.
-- [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part) (Current Tests EH10): every step but step 4 done on 2026-12-28 (EDGEweb's script, and the owner's "Yes" to step 9's look); step 4, Play with the game running, is the owner's.
 
 ## Six fixes from EDGEweb's run of 2026-12-28
 
@@ -163,6 +162,7 @@ EDGEhack 0.1.7, in VS Code; the game only for step 4. H7 (design, "H7 Visuals fr
 | 2026-12-24, by Claude: the build | Type check, build and unit tests pass (216, 6 new in `test/visuals.test.ts`). The smoke test passes, all 152 checks (real VS Code, REDbridge 0.23.0, the restored game; a stand-in REDcode), so the pages still draw and work with the new section; it has no Visuals checks of its own yet. The hand steps are not run yet |
 | 2026-12-28, EDGEweb's script on 35c211e (the set-up as in the filled funnel's run; "Blaze" cloned from Overheat, Blue Fire and Big Sparks in the project) | **Steps 1, 2, 3, 5, 6, 7 and 8 as expected** (`"atDeath": 3` is saved). Step 9's picture is on the owner's results page with its question. Step 4 needs the game: not run. Seen once at step 7: the notification is cut while folded ("...when it lands. Save it to ke..."), hiding the part that matters (fixed in 9754fa7) |
 | 2026-12-28, the owner, on EDGEweb's Overnight Results page: step 9's Look | To "Does it say plainly what plays, where, for how long and what happens at death?" the owner answered: "Yes". Only step 4, with the game, is left |
+| 2026-12-29, EDGEweb's run in the game (EDGEhack 0.1.7 at 35c211e, EDGEfx f911039, REDnode 0.105.3) | **Step 4 passed by EDGEweb's run:** Play beside On land put the effect on the ground in front of V about 2 seconds later, as EDGEfx's own Play Live does (its project's blue_fire is a plain copy of the game's fire, so it burned orange: the file, not a fault). **The test has passed.** Seen beside it: a looping effect goes on burning after Play, and the page has no Stop; EDGEfx's **Stop What Plays in the Game** ends it |
 
 ## The book in the side bar's header
 
