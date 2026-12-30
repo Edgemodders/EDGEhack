@@ -23,7 +23,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
 | [Stop, the filled magnifier and the short twice](#stop-the-filled-magnifier-and-the-short-twice) | By script (EDGEweb's), step 3 with the game | The owner's yes, 2026-12-29 | 2026-12-30 | **Passed by EDGEweb's run** (EDGEhack 0.1.7, ab29495), all 3 steps, step 3 in the game |
 | [Six fixes from EDGEweb's run of 2026-12-28](#six-fixes-from-edgewebs-run-of-2026-12-28) | By script in an editor (EDGEweb's); one look | EDGEweb's findings | 2026-12-28 | **Passed by EDGEweb's run** (EDGEhack 0.1.7, d1e33ab), all 6 steps; step 3's words corrected |
-| [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) | Unit tests with a scratch home; by hand, writing the owner's real settings | The EDGE tools' pattern, 2026-12-26 and 27 | 2026-12-30 | Steps 1 and 2 passed by EDGEweb's run (d1e33ab, a made-up settings folder); steps 3, 4, 5, 7 and 8 skipped, not tried (the owner has none of those apps); step 6, Claude Desktop, the owner's, not run |
+| [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) | Unit tests with a scratch home; by hand, writing the owner's real settings | The EDGE tools' pattern, 2026-12-26 and 27 | 2026-12-30 | **Passed** (EDGEhack 0.1.7): steps 1 and 2 by EDGEweb's run, step 6 (Claude Desktop) by the owner; steps 3, 4, 5, 7 and 8 skipped, not tried (the owner has none of those apps) |
 | [The filled funnel and folded rows](#the-filled-funnel-and-folded-rows) | By hand in the F5 window, or by script | The EDGE views' rules, 2026-12-25 | 2026-12-28 | **Passed** (EDGEhack 0.1.7, 35c211e): all 8 steps by EDGEweb's script, which the owner accepted as the pass on 2026-12-28 |
 | [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part) | By hand in the F5 window; step 4 with the game | H7 | 2026-12-29 | **Passed** (EDGEhack 0.1.7, 35c211e): steps 1 to 8 by EDGEweb's runs (step 4 in the game on 2026-12-29), step 9's Look by the owner ("Yes") |
 | [The book in the side bar's header](#the-book-in-the-side-bars-header) | By hand in VS Code, then by script in EDGEkit and VS Code (EDGEweb's) | The EDGE tools' header book, 2026-12-22 | 2026-12-28 | **Passed by EDGEweb's run** (EDGEhack 0.1.7: steps 1, 2 and 4 in EDGEkit on 35c211e, step 3 in VS Code on d1e33ab), after the owner's steps 3 and 4 on 2026-12-22 |
@@ -64,7 +64,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 
 ## Waiting for a hand test
 
-- [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) (Current Tests EH12): steps 1 and 2 passed by EDGEweb's run on 2026-12-28; steps 3, 4, 5, 7 and 8 skipped, not tried (the owner has none of those apps); step 6, Claude Desktop, writes the owner's real settings, so it is theirs.
+- H7.3 Visuals, the playing: being built (the owner's yes of 2026-12-30, before 0.1.7).
 
 ## Stop, the filled magnifier and the short twice
 
@@ -134,6 +134,7 @@ EDGEhack 0.1.7, no game. The owner's yes of 2026-12-26 for every EDGE tool, with
 | 2026-12-28, by Claude: the build | Type check, build and unit tests pass (226, 9 new in `test/connect.test.ts`). The hand steps are not run |
 | 2026-12-28, EDGEweb's run on d1e33ab, in EDGEkit, a made-up settings folder (`EDGEHACK_CONNECT_HOME`) | **Steps 1 and 2 passed by EDGEweb's run:** connected twice said, and the remove line copied, not run. Seen beside it: at that width the Claude Code row's state is cut at its end. Steps 3 to 8 write real assistants' settings and stay the owner's |
 | 2026-12-30, the owner's word (on REDcode's Current Tests page, passed on by EDGEweb) | **Steps 3, 4, 5, 7 and 8 skipped, not tried:** the owner has no Codex, Gemini CLI, Cursor, Windsurf or OpenCode ("I Don't have Codex, we can skip"; "I don't have any of those, we can skip"). They are not passed: those apps' rows rest on the unit tests alone. Step 6, Claude Desktop, is left for the owner. Also since that day the owner's Claude Code has only the EDGE plugin's copy of EDGEhack's server |
+| 2026-12-30, the owner | **Step 6 passed:** "EH12 passes" (Connect Claude Desktop). **The test has passed**: steps 1 and 2 by EDGEweb's run, step 6 by the owner, steps 3, 4, 5, 7 and 8 skipped, not tried (the owner has none of those apps) |
 
 ## The filled funnel and folded rows
 
