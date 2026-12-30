@@ -23,7 +23,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
 | [Stop, the filled magnifier and the short twice](#stop-the-filled-magnifier-and-the-short-twice) | By script (EDGEweb's), step 3 with the game | The owner's yes, 2026-12-29 | 2026-12-30 | Steps 1 and 2 passed by EDGEweb's run (ab29495); step 3, with the game, not run |
 | [Six fixes from EDGEweb's run of 2026-12-28](#six-fixes-from-edgewebs-run-of-2026-12-28) | By script in an editor (EDGEweb's); one look | EDGEweb's findings | 2026-12-28 | **Passed by EDGEweb's run** (EDGEhack 0.1.7, d1e33ab), all 6 steps; step 3's words corrected |
-| [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) | Unit tests with a scratch home; by hand, writing the owner's real settings | The EDGE tools' pattern, 2026-12-26 and 27 | 2026-12-28 | Steps 1 and 2 passed by EDGEweb's run (d1e33ab, a made-up settings folder); steps 3 to 8 the owner's, not run |
+| [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) | Unit tests with a scratch home; by hand, writing the owner's real settings | The EDGE tools' pattern, 2026-12-26 and 27 | 2026-12-30 | Steps 1 and 2 passed by EDGEweb's run (d1e33ab, a made-up settings folder); steps 3, 4, 5, 7 and 8 skipped, not tried (the owner has none of those apps); step 6, Claude Desktop, the owner's, not run |
 | [The filled funnel and folded rows](#the-filled-funnel-and-folded-rows) | By hand in the F5 window, or by script | The EDGE views' rules, 2026-12-25 | 2026-12-28 | **Passed** (EDGEhack 0.1.7, 35c211e): all 8 steps by EDGEweb's script, which the owner accepted as the pass on 2026-12-28 |
 | [H7.3 Visuals, the editor's part](#h73-visuals-the-editors-part) | By hand in the F5 window; step 4 with the game | H7 | 2026-12-29 | **Passed** (EDGEhack 0.1.7, 35c211e): steps 1 to 8 by EDGEweb's runs (step 4 in the game on 2026-12-29), step 9's Look by the owner ("Yes") |
 | [The book in the side bar's header](#the-book-in-the-side-bars-header) | By hand in VS Code, then by script in EDGEkit and VS Code (EDGEweb's) | The EDGE tools' header book, 2026-12-22 | 2026-12-28 | **Passed by EDGEweb's run** (EDGEhack 0.1.7: steps 1, 2 and 4 in EDGEkit on 35c211e, step 3 in VS Code on d1e33ab), after the owner's steps 3 and 4 on 2026-12-22 |
@@ -65,7 +65,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 ## Waiting for a hand test
 
 - [Stop, the filled magnifier and the short twice](#stop-the-filled-magnifier-and-the-short-twice): steps 1 and 2 passed by EDGEweb's run on 2026-12-30; step 3 waits for EDGEweb's next game session.
-- [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) (Current Tests EH12): steps 1 and 2 passed by EDGEweb's run on 2026-12-28; steps 3 to 8 write the owner's real settings, so they are the owner's.
+- [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) (Current Tests EH12): steps 1 and 2 passed by EDGEweb's run on 2026-12-28; steps 3, 4, 5, 7 and 8 skipped, not tried (the owner has none of those apps); step 6, Claude Desktop, writes the owner's real settings, so it is theirs.
 
 ## Stop, the filled magnifier and the short twice
 
@@ -114,11 +114,11 @@ EDGEhack 0.1.7, no game. The owner's yes of 2026-12-26 for every EDGE tool, with
 
 **By script, 2026-12-28:** 9 unit tests in `test/connect.test.ts`, with a scratch home folder and stand-in commands, never the real settings: what is found, connected for every session, in this folder only, through a plugin or twice; what each connect runs and in what order; the five apps' files written with a backup and every other entry kept, OpenCode's own shape; a file that is not plain JSON, read-only or a folder left as it was; each refusal. `EDGEHACK_CONNECT_HOME` points the list at a scratch home for a script that opens it.
 
-**Build:** F5 with **Run EDGEhack**, or the packaged copy. On the owner's PC the EDGE plugin carries `edgehack` and Claude Code also has an entry of EDGEhack's own, so its row says connected twice. Steps 2 to 8 write the owner's real settings.
+**Build:** F5 with **Run EDGEhack**, or the packaged copy. Steps 1 and 2 run on a made-up settings folder (`EDGEHACK_CONNECT_HOME`) where the EDGE plugin carries `edgehack` and Claude Code has an entry of EDGEhack's own too, so its row says connected twice. On the owner's PC, since 2026-12-30, only the plugin's copy is left (the owner removed the hand-added one), so there Claude Code's row says **connected by the EDGE plugin (plugin:edge:edgehack)** and picking it adds nothing. Steps 3 to 8 write the owner's real settings. The owner has Claude Code and Claude Desktop only (their word on REDcode's Current Tests page, 2026-12-30: no Codex, Gemini CLI, Cursor, Windsurf or OpenCode), so of those only step 6 is theirs; the others are skipped, not tried.
 
 | # | Do | Should see |
 |---|---|---|
-| 1 | Desk view's **...** menu, **Connect an Assistant (MCP)...** | A **Connect** row for each assistant on the PC (Claude Code, and any of Codex, Claude Desktop, Gemini CLI, Cursor, Windsurf, OpenCode you have); a copy row for each but one the plugin connects; then **Copy a JSON entry** and **Reveal the server file**. **Connect Claude Code** says "connected twice (EDGE plugin and own entry)", whole, and its line below names plugin:edge:edgehack (shortened on 2026-12-29: the longer words were cut) |
+| 1 | Desk view's **...** menu, **Connect an Assistant (MCP)...** (on the made-up settings folder) | A **Connect** row for each assistant there (Claude Code, and any of Codex, Claude Desktop, Gemini CLI, Cursor, Windsurf, OpenCode); a copy row for each but one the plugin connects; then **Copy a JSON entry** and **Reveal the server file**. **Connect Claude Code** says "connected twice (EDGE plugin and own entry)", whole, and its line below names plugin:edge:edgehack (shortened on 2026-12-29: the longer words were cut) |
 | 2 | **Connect Claude Code** | A warning that every tool runs twice and nothing was changed, with **Copy the Remove Command**. Copy it and paste it into a text file: one line, `claude mcp remove --scope user edgehack` (or two lines, with no `&&`). Whether to run it is yours |
 | 3 | If you have Codex: **Connect Codex** | "EDGEhack is connected to Codex." In a terminal, `codex mcp list` lists `edgehack` |
 | 4 | Open the list again | **Connect Codex** says connected |
@@ -133,6 +133,7 @@ EDGEhack 0.1.7, no game. The owner's yes of 2026-12-26 for every EDGE tool, with
 |---|---|
 | 2026-12-28, by Claude: the build | Type check, build and unit tests pass (226, 9 new in `test/connect.test.ts`). The hand steps are not run |
 | 2026-12-28, EDGEweb's run on d1e33ab, in EDGEkit, a made-up settings folder (`EDGEHACK_CONNECT_HOME`) | **Steps 1 and 2 passed by EDGEweb's run:** connected twice said, and the remove line copied, not run. Seen beside it: at that width the Claude Code row's state is cut at its end. Steps 3 to 8 write real assistants' settings and stay the owner's |
+| 2026-12-30, the owner's word (on REDcode's Current Tests page, passed on by EDGEweb) | **Steps 3, 4, 5, 7 and 8 skipped, not tried:** the owner has no Codex, Gemini CLI, Cursor, Windsurf or OpenCode ("I Don't have Codex, we can skip"; "I don't have any of those, we can skip"). They are not passed: those apps' rows rest on the unit tests alone. Step 6, Claude Desktop, is left for the owner. Also since that day the owner's Claude Code has only the EDGE plugin's copy of EDGEhack's server |
 
 ## The filled funnel and folded rows
 
