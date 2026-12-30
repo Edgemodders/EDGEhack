@@ -149,6 +149,15 @@ test("every view has Filter... and Clear the Filter on its title bar, Quickhacks
     assert.equal(palette.get(`edgehack.${view}.filterOn`), "false");
   }
   assert.equal(palette.get("edgehack.quickhacks.clearSearch"), "edgehack.searching.quickhacks");
+  // The magnifier is filled while a search is on, as the funnel (the owner's rule, 2026-12-28): EDGEweb's shared font, carried in media/.
+  assert.deepEqual(commands.get("edgehack.quickhacks.searchOn"), { command: "edgehack.quickhacks.searchOn", title: "Search...", category: "EDGEhack", icon: "$(edgehack-search-filled)" });
+  assert.equal(on("edgehack.quickhacks.search", "quickhacks")?.when, "view == edgehack.quickhacks && !edgehack.searching.quickhacks");
+  assert.equal(on("edgehack.quickhacks.searchOn", "quickhacks")?.when, "view == edgehack.quickhacks && edgehack.searching.quickhacks");
+  assert.equal(palette.get("edgehack.quickhacks.searchOn"), "false", "the twin stays out of the palette");
+  const icon = pkg.contributes.icons["edgehack-search-filled"];
+  assert.deepEqual(icon.default, { fontPath: "./media/edge-search-filled.ttf", fontCharacter: "\\E001" });
+  assert.ok(fs.statSync(icon.default.fontPath).size > 0, "the font is in the repo");
+  assert.ok(!fs.readFileSync(".vscodeignore", "utf8").split(/\r?\n/).some((l) => /^media\b/.test(l)), "and the VSIX carries media/");
   const refreshes = [...commands].filter(([id, c]) => c.title === "Refresh" && palette.get(id) !== "false");
   assert.deepEqual(refreshes.map(([id]) => id), [], "no Refresh entries the palette cannot tell apart");
 });

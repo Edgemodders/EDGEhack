@@ -250,15 +250,19 @@ export function activate(context: vscode.ExtensionContext): void {
       }
     }),
     // Search decides what is in the Quickhacks view; Filter narrows what each view shows (the EDGE rule of
-    // 2026-12-20, src/viewFilter.ts). A text given as an argument skips the box, for the smoke test.
-    vscode.commands.registerCommand("edgehack.quickhacks.search", async (given?: unknown) => {
-      const text = typeof given === "string" ? given : await vscode.window.showInputBox({
-        title: "Search Quickhacks",
-        prompt: "Loose words, parts of names or what a quickhack does, such as fire, blind or shock: each must begin a word of its names, texts or effects. Empty clears it.",
-        value: quickhacks.searchText,
-      });
-      if (text !== undefined) quickhacks.setSearch(text);
-    }),
+    // 2026-12-20, src/viewFilter.ts). A text given as an argument skips the box, for the smoke test. The magnifier is
+    // filled while a search is on, as the funnel for a filter (the owner's rule for every EDGE tool, 2026-12-28, with
+    // EDGEweb's shared icon font media/edge-search-filled.ttf): two commands, one box.
+    ...["edgehack.quickhacks.search", "edgehack.quickhacks.searchOn"].map((command) =>
+      vscode.commands.registerCommand(command, async (given?: unknown) => {
+        const text = typeof given === "string" ? given : await vscode.window.showInputBox({
+          title: "Search Quickhacks",
+          prompt: "Loose words, parts of names or what a quickhack does, such as fire, blind or shock: each must begin a word of its names, texts or effects. Empty clears it.",
+          value: quickhacks.searchText,
+        });
+        if (text !== undefined) quickhacks.setSearch(text);
+      }),
+    ),
     vscode.commands.registerCommand("edgehack.quickhacks.clearSearch", () => quickhacks.setSearch("")),
     ...(
       [

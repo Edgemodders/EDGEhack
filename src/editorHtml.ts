@@ -326,6 +326,8 @@ export interface VisualsState {
   effects: ProjectEffect[];
   /** EDGEfx is installed, so Open and Play go to it. */
   edgefx: boolean;
+  /** Play was pressed on this page and not stopped since, so Stop shows beside it (EDGEweb's run, 2026-12-29: a looping effect plays on). */
+  playing?: boolean;
 }
 
 /**
@@ -346,7 +348,7 @@ export function renderVisuals(fam: Family, doc: QuickhackDoc, s: VisualsState): 
   const none = s.effects.length ? "" : `<p class="foot">The project has no effects yet. Make one in EDGEfx (its Create view, or Clone to the Desk then Add to Project), and it shows here.</p>`;
   const row = `<p class="family"><label>On land: <select data-visual-effect title="An effect made in EDGEfx, in this project's archive folder">${options}</select></label>${
     v
-      ? ` <button data-visual-open title="Opens the effect ${s.edgefx ? "in EDGEfx" : "in REDcode"}">Open</button>${s.edgefx ? ` <button data-visual-play title="Plays the effect in front of V through EDGEfx's Play Live, without the quickhack">Play</button>` : ""}`
+      ? ` <button data-visual-open title="Opens the effect ${s.edgefx ? "in EDGEfx" : "in REDcode"}">Open</button>${s.edgefx ? ` <button data-visual-play title="Plays the effect in front of V through EDGEfx's Play Live, without the quickhack">Play</button>${s.playing ? ` <button data-visual-stop title="Stops what EDGEfx plays in the game, as its Stop What Plays in the Game does: a looping effect plays on until stopped">Stop</button>` : ""}` : ""}`
       : ""
   }</p>`;
   if (!v) return `${row}${none}`;

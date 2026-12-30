@@ -59,7 +59,7 @@ test('how each reaches EDGEhack: for every session, in this folder only, or thro
     write(path.join(dir, '.mcp.json'), { mcpServers: { edgehack: {} } });
     assert.equal(pluginWith(home, 'edgehack'), 'plugin:edge:edgehack', 'servers in a file the manifest names');
     const [withPlugin] = await findAssistants(home, commands(['claude']).run);
-    assert.match(stateOf(withPlugin), /connected twice: by the EDGE plugin \(plugin:edge:edgehack\) and by an entry of its own/, 'its own entry is in .claude.json too');
+    assert.equal(stateOf(withPlugin), 'connected twice (EDGE plugin and own entry)', 'its own entry is in .claude.json too');
     write(path.join(home, '.claude.json'), {});
     const [pluginOnly] = await findAssistants(home, commands(['claude']).run);
     assert.equal(stateOf(pluginOnly), 'connected by the EDGE plugin (plugin:edge:edgehack)');
@@ -195,12 +195,13 @@ test('connecting refuses, and says why: a plugin has it, a %VARIABLE% path, no c
   assert.ok(!plugin.ok && /already connects EDGEhack to Claude Code \(plugin:edge:edgehack\)/.test(plugin.said) && /run every tool twice/.test(plugin.said));
   // Connected twice, by the plugin and by an entry of its own: said, and the remove line only offered to copy.
   const twice = { id: 'claude' as const, name: 'Claude Code', cli: true, connected: { user: true, here: false, plugin: 'plugin:edge:edgehack' } };
-  assert.match(stateOf(twice), /^connected twice: by the EDGE plugin \(plugin:edge:edgehack\) and by an entry of its own$/);
+  assert.equal(stateOf(twice), 'connected twice (EDGE plugin and own entry)');
+  assert.ok(stateOf(twice).length <= 45, 'short enough for the list to show it whole');
   const both = await connect(twice, c.run, NODE, FILE);
   assert.ok(!both.ok && /runs twice/.test(both.said) && /Nothing was changed/.test(both.said));
   assert.equal(both.copy, 'claude mcp remove --scope user edgehack');
   const hereToo = { ...twice, connected: { user: false, here: true, plugin: 'plugin:edge:edgehack' } };
-  assert.match(stateOf(hereToo), /and by an entry of its own in this folder$/);
+  assert.equal(stateOf(hereToo), 'connected twice (EDGE plugin and own entry in this folder)');
   const local = await connect(hereToo, c.run, NODE, FILE, 'E:\\Mods\\Proj');
   assert.equal(local.copy, 'claude mcp remove --scope local edgehack');
   assert.match(local.said, /\(the local one in this folder\)/);

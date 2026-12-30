@@ -86,6 +86,10 @@ test("the Visuals section: None and the project's effects, then the row's choice
   for (const d of ["data-visual-where", "data-visual-length", "data-visual-death", "data-visual-from", "data-visual-open", "data-visual-play"]) assert.match(html, new RegExp(d), d);
   assert.doesNotMatch(html, /data-visual-seconds/, "Plays on has no seconds");
   assert.doesNotMatch(renderVisuals(fam, doc, { inProject: true, effects, edgefx: false }), /data-visual-play/, "Play needs EDGEfx");
+  // Stop beside Play once it was pressed (EDGEweb's run, 2026-12-29: a looping effect plays on), and not before.
+  assert.doesNotMatch(html, /data-visual-stop/, "no Stop before Play");
+  assert.match(renderVisuals(fam, doc, { inProject: true, effects, edgefx: true, playing: true }), /data-visual-play[^>]*>Play<\/button> <button data-visual-stop[^>]*>Stop<\/button>/);
+  assert.doesNotMatch(renderVisuals(fam, doc, { inProject: true, effects, edgefx: false, playing: true }), /data-visual-stop/, "Stop needs EDGEfx too");
   assert.match(renderVisuals(fam, withVisualChange(doc, { effect: "my_mod\\fx\\gone.effect" }), { inProject: true, effects, edgefx: true }), /gone\.effect \(not in the project\)/);
   assert.match(renderVisuals(fam, doc, { inProject: false, effects: [], edgefx: true }), /add it to a project first/);
   assert.match(renderEditor(fam, doc, { all: new Map() }, 1), /<h2>Visuals<\/h2>[\s\S]*REDnode #76/, "the page says it waits on REDnode's playEffect");

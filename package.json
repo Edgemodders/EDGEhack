@@ -39,6 +39,15 @@
   "main": "./dist/extension.js",
   "activationEvents": [],
   "contributes": {
+    "icons": {
+      "edgehack-search-filled": {
+        "description": "A search is on",
+        "default": {
+          "fontPath": "./media/edge-search-filled.ttf",
+          "fontCharacter": "\\E001"
+        }
+      }
+    },
     "viewsContainers": {
       "activitybar": [
         {
@@ -136,6 +145,12 @@
         "title": "Search...",
         "category": "EDGEhack",
         "icon": "$(search)"
+      },
+      {
+        "command": "edgehack.quickhacks.searchOn",
+        "title": "Search...",
+        "category": "EDGEhack",
+        "icon": "$(edgehack-search-filled)"
       },
       {
         "command": "edgehack.quickhacks.clearSearch",
@@ -412,7 +427,12 @@
         },
         {
           "command": "edgehack.quickhacks.search",
-          "when": "view == edgehack.quickhacks",
+          "when": "view == edgehack.quickhacks && !edgehack.searching.quickhacks",
+          "group": "navigation@0.5"
+        },
+        {
+          "command": "edgehack.quickhacks.searchOn",
+          "when": "view == edgehack.quickhacks && edgehack.searching.quickhacks",
           "group": "navigation@0.5"
         },
         {
@@ -664,6 +684,10 @@
         {
           "command": "edgehack.quickhacks.clearSearch",
           "when": "edgehack.searching.quickhacks"
+        },
+        {
+          "command": "edgehack.quickhacks.searchOn",
+          "when": "false"
         },
         {
           "command": "edgehack.openEffect",

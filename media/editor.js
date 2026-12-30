@@ -457,6 +457,7 @@
     if (ev.target.closest("[data-script-remove]")) vscode.postMessage({ scriptRemove: true });
     if (ev.target.closest("[data-visual-open]")) vscode.postMessage({ visualOpen: true });
     if (ev.target.closest("[data-visual-play]")) vscode.postMessage({ visualPlay: true });
+    if (ev.target.closest("[data-visual-stop]")) vscode.postMessage({ visualStop: true });
     if (ev.target.closest("[data-line-add]")) vscode.postMessage({ lineAdd: true });
     const lineRemove = ev.target.closest("[data-line-remove]");
     if (lineRemove) vscode.postMessage({ lineRemove: Number(lineRemove.dataset.lineRemove) });

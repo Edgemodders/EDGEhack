@@ -29,6 +29,9 @@ How to keep it (the Edgemodders convention):
 - The Desk's **+** is called **Clone Quickhack**, where it said Clone and Modify on the Desk, and so is the box that asks the new quickhack's name.
 - The command palette lists **Clear the Filter** while a view's filter is on, and no longer lists three Refresh commands it could not tell apart (each view's own Refresh button stays).
 - After **Play When a Quickhack Lands...**, the message starts with the save it needs, so it shows whole when folded.
+- The Quickhacks view's magnifier is filled while a search is on, as the funnel is while a filter is on.
+- **Visuals**' **Play** is followed by a **Stop** beside it, which ends what EDGEfx plays in the game: a looping effect went on burning.
+- **Connect an Assistant**'s Claude Code row says "connected twice (EDGE plugin and own entry)", short enough to show whole.
 - The wiki's books open the page in a tab of the editor's integrated browser, which has its own Open in External Browser. An editor without one uses its Simple Browser as before.
 - **Connect an Assistant (MCP)...** has a **Connect** row for each assistant on your PC: Claude Code and Codex through their own commands, and Claude Desktop, Gemini CLI, Cursor, Windsurf and OpenCode by EDGEhack's entry in their own settings file, after keeping a copy of the file beside it. Each row says whether it is connected already. When the EDGE plugin already brings EDGEhack to Claude Code, nothing is added beside it, and an entry of your own as well is shown as connected twice, with the line that removes it to copy.
 

@@ -129,7 +129,8 @@ export const entryText = (id: Assistant['id'], runner: { command: string; env: R
 
 /** What a row says of how EDGEhack reaches the assistant now. */
 export function stateOf(a: Assistant): string {
-  if (a.connected.plugin && (a.connected.user || a.connected.here)) return `connected twice: by the EDGE plugin (${a.connected.plugin}) and by an entry of its own${a.connected.user ? '' : ' in this folder'}`;
+  // Short, so the list shows it whole (EDGEweb's run, 2026-12-28: the longer words were cut); the row's detail names the plugin.
+  if (a.connected.plugin && (a.connected.user || a.connected.here)) return `connected twice (EDGE plugin and own entry${a.connected.user ? '' : ' in this folder'})`;
   if (a.connected.plugin) return `connected by the EDGE plugin (${a.connected.plugin})`;
   if (a.connected.user) return 'connected';
   if (a.connected.here) return 'connected in this folder only';

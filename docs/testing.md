@@ -21,6 +21,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H2c Edit](#h2c-edit) | By hand, then in the game | H2 | 2026-11-05 | Pass, Parts A and B (EDGEhack 0.0.4). The Hacking tab's upload and duration differ from the inventory's: the game's own doing |
 | [H3.1 and H3c.1 Spikes](#h31-and-h3c1-spikes) | By hand, in the game | H3, H3c | 2026-12-04 | Pass, all steps, on game 2.5: a new quickhack beside Overheat, both functions, a status effect from a function, and On land for an enemy the hack spread to |
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
+| [Stop, the filled magnifier and the short twice](#stop-the-filled-magnifier-and-the-short-twice) | By script (EDGEweb's), step 3 with the game | The owner's yes, 2026-12-29 | 2026-12-29 | Built (EDGEhack 0.1.7); unit tests (226) and the smoke test pass; not run |
 | [Six fixes from EDGEweb's run of 2026-12-28](#six-fixes-from-edgewebs-run-of-2026-12-28) | By script in an editor (EDGEweb's); one look | EDGEweb's findings | 2026-12-28 | **Passed by EDGEweb's run** (EDGEhack 0.1.7, d1e33ab), all 6 steps; step 3's words corrected |
 | [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) | Unit tests with a scratch home; by hand, writing the owner's real settings | The EDGE tools' pattern, 2026-12-26 and 27 | 2026-12-28 | Steps 1 and 2 passed by EDGEweb's run (d1e33ab, a made-up settings folder); steps 3 to 8 the owner's, not run |
 | [The filled funnel and folded rows](#the-filled-funnel-and-folded-rows) | By hand in the F5 window, or by script | The EDGE views' rules, 2026-12-25 | 2026-12-28 | **Passed** (EDGEhack 0.1.7, 35c211e): all 8 steps by EDGEweb's script, which the owner accepted as the pass on 2026-12-28 |
@@ -63,7 +64,26 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 
 ## Waiting for a hand test
 
+- [Stop, the filled magnifier and the short twice](#stop-the-filled-magnifier-and-the-short-twice): built 2026-12-29, for EDGEweb's runs (step 3 with the game).
 - [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) (Current Tests EH12): steps 1 and 2 passed by EDGEweb's run on 2026-12-28; steps 3 to 8 write the owner's real settings, so they are the owner's.
+
+## Stop, the filled magnifier and the short twice
+
+EDGEhack 0.1.7, the game only for step 3. At the owner's yes to all four on 2026-12-29: **Stop** beside **Visuals**' **Play** once it was pressed (EDGEweb's run of EH10 step 4: a looping effect plays on, and the page had no Stop), running EDGEfx's `edgefx.stop`; the Quickhacks view's magnifier filled while a search is on (the owner's rule for every tool, 2026-12-28, with EDGEweb's shared font `media/edge-search-filled.ttf`, 23d438b6, and the twin command `edgehack.quickhacks.searchOn`, kept out of the palette); and Connect an Assistant's twice state shortened to "connected twice (EDGE plugin and own entry)", the plugin named in the row's line below. Unit tests in `test/visuals.test.ts`, `test/viewFilter.test.ts` (with the font in the repo and the VSIX carrying `media/`) and `test/connect.test.ts`; 226 pass. `npm run package` carries the font; the smoke test passes.
+
+**Build:** F5 with **Run EDGEhack**, or `npm run package` for EDGEkit. Step 2 on a made-up settings folder (`EDGEHACK_CONNECT_HOME`) with the EDGE plugin carrying `edgehack` and an entry of its own in `.claude.json`. Step 3 with the game running and a save loaded, EDGEfx installed, and a project quickhack whose Visuals plays a looping effect.
+
+| # | Do | Should see |
+|---|---|---|
+| 1 | Quickhacks: **Search...** `fire`; then **Clear the Search** | While the search is on, the magnifier on the title bar is filled (solid), the size of the outline one, in the theme's colour; after Clear, the outline again. The command palette lists **EDGEhack: Search...** once |
+| 2 | **Connect an Assistant (MCP)...** | Claude Code's row says **connected twice (EDGE plugin and own entry)**, whole, and its line below names plugin:edge:edgehack |
+| 3 | Open the quickhack, **Visuals**, **Play**; wait for the effect; then **Stop** | After Play, a **Stop** button beside it. Stop ends the effect in the game, and the Stop button goes |
+
+### Results
+
+| Run | Result |
+|---|---|
+| 2026-12-29, by Claude: the build | Type check, build and unit tests pass (226). `npm run package` carries `media/edge-search-filled.ttf`. The smoke test passes (real VS Code, REDbridge 0.23.0, the game; a stand-in REDcode). The steps are not run |
 
 ## Six fixes from EDGEweb's run of 2026-12-28
 
@@ -97,7 +117,7 @@ EDGEhack 0.1.7, no game. The owner's yes of 2026-12-26 for every EDGE tool, with
 
 | # | Do | Should see |
 |---|---|---|
-| 1 | Desk view's **...** menu, **Connect an Assistant (MCP)...** | A **Connect** row for each assistant on the PC (Claude Code, and any of Codex, Claude Desktop, Gemini CLI, Cursor, Windsurf, OpenCode you have); a copy row for each but one the plugin connects; then **Copy a JSON entry** and **Reveal the server file**. **Connect Claude Code** says "connected twice: by the EDGE plugin (plugin:edge:edgehack) and by an entry of its own" |
+| 1 | Desk view's **...** menu, **Connect an Assistant (MCP)...** | A **Connect** row for each assistant on the PC (Claude Code, and any of Codex, Claude Desktop, Gemini CLI, Cursor, Windsurf, OpenCode you have); a copy row for each but one the plugin connects; then **Copy a JSON entry** and **Reveal the server file**. **Connect Claude Code** says "connected twice (EDGE plugin and own entry)", whole, and its line below names plugin:edge:edgehack (shortened on 2026-12-29: the longer words were cut) |
 | 2 | **Connect Claude Code** | A warning that every tool runs twice and nothing was changed, with **Copy the Remove Command**. Copy it and paste it into a text file: one line, `claude mcp remove --scope user edgehack` (or two lines, with no `&&`). Whether to run it is yours |
 | 3 | If you have Codex: **Connect Codex** | "EDGEhack is connected to Codex." In a terminal, `codex mcp list` lists `edgehack` |
 | 4 | Open the list again | **Connect Codex** says connected |

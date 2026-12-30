@@ -46,6 +46,8 @@ export class QuickhackEditor implements vscode.CustomTextEditorProvider {
   private readonly panels = new Map<string, Set<vscode.WebviewPanel>>();
   /** The mod files being written after a save, by document: Pack and Play waits for them. */
   private readonly writing = new Map<string, Promise<void>>();
+  /** The documents whose Visuals Play was pressed and not stopped since: their page shows Stop beside Play. */
+  private readonly visualPlaying = new Set<string>();
 
   constructor(private readonly hub: Hub) {}
 
@@ -460,6 +462,7 @@ export class QuickhackEditor implements vscode.CustomTextEditorProvider {
         visualSet?: { field: "where" | "length" | "death" | "seconds" | "from"; value: string | number };
         visualOpen?: boolean;
         visualPlay?: boolean;
+        visualStop?: boolean;
         open?: string;
         pack?: boolean;
         addToProject?: boolean;
@@ -605,6 +608,15 @@ export class QuickhackEditor implements vscode.CustomTextEditorProvider {
             if (!e) throw new Error(`The effect ${v?.effect ?? ""} is not in the project's archive folder.`);
             if (vs.edgefx) await vscode.commands.executeCommand(m.visualPlay ? "edgefx.play" : "edgefx.openEffect", edgefxRow(e.file, e.path));
             else await vscode.commands.executeCommand("vscode.open", vscode.Uri.file(e.file));
+            if (m.visualPlay && vs.edgefx) {
+              this.visualPlaying.add(document.uri.toString());
+              await w.postMessage({ visualsHtml: renderVisuals(fam, current(), await this.visualsState(document)) });
+            }
+          }
+          if (m.visualStop) {
+            this.visualPlaying.delete(document.uri.toString());
+            await vscode.commands.executeCommand("edgefx.stop");
+            await w.postMessage({ visualsHtml: renderVisuals(fam, current(), await this.visualsState(document)) });
           }
           if (m.addToProject) {
             await document.save();
@@ -684,9 +696,10 @@ export class QuickhackEditor implements vscode.CustomTextEditorProvider {
   /** What the Visuals section shows (H7): the project's EDGEfx effects, read from its archive folder. */
   private async visualsState(document: vscode.TextDocument): Promise<VisualsState & { project?: ProjectRef }> {
     const edgefx = !!vscode.extensions.getExtension(EDGEFX_ID);
+    const playing = this.visualPlaying.has(document.uri.toString());
     const project = placeOfFile(document.fileName) ? undefined : (await redcode()).project();
-    if (!project || !isInside(document.fileName, project.dir)) return { inProject: false, effects: [], edgefx };
-    return { inProject: true, effects: projectEffects(project.archive), edgefx, project };
+    if (!project || !isInside(document.fileName, project.dir)) return { inProject: false, effects: [], edgefx, playing };
+    return { inProject: true, effects: projectEffects(project.archive), edgefx, project, playing };
   }
 
   /** How the game hands out a family's tiers, or undefined (logged) when it could not be read. */

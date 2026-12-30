@@ -105,7 +105,7 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
       label: `$(plug) Connect ${a.name}`,
       description: stateOf(a),
       detail: a.connected.plugin && (a.connected.user || a.connected.here)
-        ? "Every tool runs twice. Pick it for the line that removes EDGEhack's own entry, leaving the plugin's."
+        ? `Every tool runs twice: ${a.connected.plugin} and an entry of EDGEhack's own. Pick it for the line that removes the own entry, leaving the plugin's.`
         : a.connected.plugin
         ? `Nothing to do: the plugin brings EDGEhack's tools to ${a.name}. A second registration would run every tool twice.`
         : a.config
