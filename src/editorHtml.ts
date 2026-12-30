@@ -3,7 +3,7 @@
 // page's script (media/editor.js) sends the changes to the host, which edits the document.
 import { LINE_MAX, type IconLook, type QuickhackDoc, type TierField } from "./document";
 import { DEFAULT_DISABLED_TEXT, ScriptFunction } from "./scripts";
-import { effectOf, VISUALS_PENDING, type ProjectEffect } from "./visuals";
+import { effectOf, VISUALS_NOTE, type ProjectEffect } from "./visuals";
 import { LOOKS } from "./ownIcons";
 import { PROMPTS, WORDS } from "./iconPrompts";
 import { ADDED_FIELDS, DAMAGE_TYPES, type AddedField } from "./document";
@@ -474,7 +474,7 @@ ${getIt}
 </section>
 <section><h2>Visuals</h2>
 <div data-visuals>${renderVisuals(fam, doc, visuals ?? { inProject: !desk, effects: [], edgefx: false })}</div>
-<p class="foot">An effect made in EDGEfx plays on the target when the hack lands. The effect is EDGEfx's file in the project: EDGEhack only names it. ${esc(VISUALS_PENDING)}</p>
+<p class="foot">An effect made in EDGEfx plays on the target when the hack lands. The effect is EDGEfx's file in the project: EDGEhack only names it. ${esc(VISUALS_NOTE)}</p>
 </section>
 <h2 class="game">What the game has for this tier</h2>
 ${panels}

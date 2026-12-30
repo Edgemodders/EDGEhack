@@ -11,6 +11,7 @@ import { newDoc, newHackDoc, parseDoc, printDoc, withScripts } from "../src/docu
 import { docFile, scriptEntries } from "../src/projectDocs";
 import { addFunction, exportsOf, itemsOf, lineOf, mainSource, manifestOf, packageDir, packageId, REDNODE_NEEDED, scriptFileName, writeScriptPackage } from "../src/scripts";
 import { renderScripts } from "../src/editorHtml";
+import { withVisualChange } from "../src/visuals";
 import type { ProjectRef } from "../src/types";
 import { fetchRecord, fetchText } from "./fixture";
 
@@ -143,6 +144,78 @@ test("the package is written from the quickhacks with a script, and taken away w
   fs.rmSync(docFile(project, other.id));
   writeScriptPackage(project, await scriptEntries(project, async () => fam, { doc: withScripts(doc, undefined), fam }));
   assert.deepEqual(fs.readdirSync(dir).sort(), [doc.scripts!.file, "static_skull.mjs"].sort());
+});
+
+test("H7: a visual plays on land after the modder's own onLand, on the tiers it covers, and neither stops the other", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ehvisual-"));
+  fs.mkdirSync(path.join(dir, "node_modules", "rednode"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "node_modules", "rednode", "package.json"), JSON.stringify({ name: "rednode", type: "module", main: "index.js" }));
+  fs.writeFileSync(path.join(dir, "node_modules", "rednode", "index.js"), "export const defined = []; export const quickhacks = { async define(items, fns) { defined.push({ items, fns }); return async () => {}; } };");
+  fs.writeFileSync(path.join(dir, "d.mjs"), "export const seen = []; export async function onLand(t, h) { seen.push(h.tier); }");
+  fs.writeFileSync(path.join(dir, "f.mjs"), "export async function onLand() { throw new Error('boom'); }");
+  const visual = (tiers: unknown[]) => ({ effect: "my_mod\\fx\\blue_fire.effect", where: "target" as const, atDeath: 2, tiers: tiers as never });
+  fs.writeFileSync(
+    path.join(dir, "main.mjs"),
+    mainSource([
+      { name: "D", items: ["Items.D", "Items.DLvl2"], file: "d.mjs", visual: visual(["own", { seconds: 6 }]) },
+      { name: "E", items: ["Items.E", "Items.ELvl2"], visual: { ...visual([null, "own"]), where: "spot", atDeath: "on" } },
+      { name: "F", items: ["Items.F"], file: "f.mjs", visual: visual(["own"]) },
+    ]),
+  );
+  const errors: string[] = [];
+  const error = console.error;
+  console.error = (m: string) => void errors.push(m);
+  try {
+    await import(pathToFileURL(path.join(dir, "main.mjs")).href);
+    const { defined } = (await import(pathToFileURL(path.join(dir, "node_modules", "rednode", "index.js")).href)) as { defined: { items: string[]; fns: { onLand?: (t: unknown, h: unknown) => Promise<void> } }[] };
+    assert.equal(defined.length, 3, "a quickhack with only a visual is defined too");
+    const played: [string, unknown][] = [];
+    const target = { playEffect: async (p: string, o: unknown) => void played.push([p, o]) };
+    await defined[0].fns.onLand!(target, { tier: 2 });
+    const { seen } = (await import(pathToFileURL(path.join(dir, "d.mjs")).href)) as { seen: number[] };
+    assert.deepEqual(seen, [2], "the modder's own onLand ran first");
+    assert.deepEqual(played, [["my_mod\\fx\\blue_fire.effect", { where: "target", until: { seconds: 6 }, atDeath: 2 }]], "tier 2: as long as the hack's effect lasts there");
+    await defined[1].fns.onLand!(target, { tier: 1 });
+    assert.equal(played.length, 1, "below the tier it starts from, nothing plays");
+    await defined[1].fns.onLand!(target, { tier: 2 });
+    assert.deepEqual(played[1][1], { where: "spot", until: "own", atDeath: "on" });
+    await defined[2].fns.onLand!(target, { tier: 1 });
+    assert.equal(played.length, 3, "the modder's onLand failing does not stop the visual");
+    assert.match(errors.join("\n"), /F: its onLand: boom/);
+    await defined[1].fns.onLand!({}, { tier: 2 });
+    assert.match(errors.join("\n"), /E: its visual needs REDnode 0\.105\.1 or later/, "an older REDnode is said, not thrown");
+    await defined[0].fns.onLand!({ playEffect: async () => { throw new Error("no handle"); } }, { tier: 1 });
+    assert.match(errors.join("\n"), /D: its visual my_mod\\fx\\blue_fire\.effect: no handle/);
+  } finally {
+    console.error = error;
+  }
+});
+
+test("H7: the package is written for a quickhack with only a visual, and needs REDnode 0.105.1", async () => {
+  const project = scratchProject();
+  const fam = await family();
+  const dir = packageDir(project);
+  const doc = withVisualChange(newDoc("My Mod", "Zap"), { effect: "my_mod\\fx\\blue_fire.effect" });
+  // Its effect not in the project: nothing is written for it.
+  assert.deepEqual(await scriptEntries(project, async () => fam, { doc, fam }), []);
+  fs.mkdirSync(path.join(project.archive, "my_mod", "fx"), { recursive: true });
+  fs.writeFileSync(path.join(project.archive, "my_mod", "fx", "blue_fire.effect"), "");
+  const entries = await scriptEntries(project, async () => fam, { doc, fam });
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].file, undefined);
+  assert.deepEqual(entries[0].visual, { effect: "my_mod\\fx\\blue_fire.effect", where: "target", atDeath: 1, tiers: ["own", "own"] });
+  const r = writeScriptPackage(project, entries);
+  assert.equal(r.dir, dir);
+  const manifest = JSON.parse(fs.readFileSync(path.join(dir, "rednode-app.json"), "utf8")) as { requires: { rednode: string }; description: string };
+  assert.equal(manifest.requires.rednode, ">=0.105.1");
+  assert.match(manifest.description, /scripts and visuals/);
+  assert.match(fs.readFileSync(path.join(dir, "main.mjs"), "utf8"), /script: undefined, items: \["Items\.ZapProgram", "Items\.ZapLvl1Program"\], visual: /);
+  // A script file named but missing keeps the visual, and says the script is missing.
+  const both = withScripts(doc, { file: "gone.mjs" });
+  const kept = writeScriptPackage(project, await scriptEntries(project, async () => fam, { doc: both, fam }));
+  assert.deepEqual(kept.missing, [both.name || fam.name]);
+  assert.match(fs.readFileSync(path.join(dir, "main.mjs"), "utf8"), /script: undefined[^\n]*visual: /);
+  assert.doesNotMatch(fs.readFileSync(path.join(dir, "main.mjs"), "utf8"), /gone\.mjs/);
 });
 
 test("a main.mjs EDGEhack did not make is left alone", () => {

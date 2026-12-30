@@ -20,7 +20,7 @@ import { addFunction, exportsOf, packageDir, scriptFileName, type ScriptFunction
 import { liveLimits, stopTrying, tryLive, yamlToOps } from "./tryLive";
 import { newItemPath, writeTweaks } from "./tweaks";
 import type { ProjectRef } from "./types";
-import { projectEffects, visualWarnings, VISUALS_PENDING } from "./visuals";
+import { projectEffects, visualWarnings, VISUALS_NOTE } from "./visuals";
 import { itemOfFile, libraryItems, libraryToProject, readLibraryRoot, savedInLibrary, type LibraryItem } from "./library";
 
 export interface ToolHost {
@@ -148,7 +148,7 @@ export async function describeHack(host: ToolHost, a: { key?: string; file?: str
     }
     // Visuals (H7): the EDGEfx effects a visual can name (hack_edit's visual change), and any it names that has gone.
     const effects = place.project ? projectEffects(place.project.archive) : undefined;
-    const visuals = effects ? { effectsInProject: effects.map((e) => e.path), warnings: visualWarnings(place.doc, effects), note: VISUALS_PENDING } : undefined;
+    const visuals = effects ? { effectsInProject: effects.map((e) => e.path), warnings: visualWarnings(place.doc, effects), note: VISUALS_NOTE } : undefined;
     return { file: place.file, where: whereOf(place), version: place.library?.asset.version, project: place.project?.dir, document: place.doc, ...(await review(host, place.doc, fam)), script, visuals, family: familySummary(fam) };
   }
   if (!a.key) throw new Error("Pass key (a quickhack from hack_find, such as Overheat) or file (a document).");

@@ -9,8 +9,8 @@ import { renderEditor, renderVisuals } from "../src/editorHtml";
 import { projectQuickhacks, visualRow } from "../src/projectTree";
 import { projectFilesOf } from "../src/projectDocs";
 import { Records } from "../src/records";
-import { readFamily } from "../src/read";
-import { effectOf, projectEffects, visualWarnings, withVisualChange } from "../src/visuals";
+import { mainEffect, readFamily } from "../src/read";
+import { effectOf, projectEffects, visualEntry, visualWarnings, withVisualChange } from "../src/visuals";
 import type { ProjectRef } from "../src/types";
 import { fetchRecord, fetchText } from "./fixture";
 
@@ -92,7 +92,28 @@ test("the Visuals section: None and the project's effects, then the row's choice
   assert.doesNotMatch(renderVisuals(fam, doc, { inProject: true, effects, edgefx: false, playing: true }), /data-visual-stop/, "Stop needs EDGEfx too");
   assert.match(renderVisuals(fam, withVisualChange(doc, { effect: "my_mod\\fx\\gone.effect" }), { inProject: true, effects, edgefx: true }), /gone\.effect \(not in the project\)/);
   assert.match(renderVisuals(fam, doc, { inProject: false, effects: [], edgefx: true }), /add it to a project first/);
-  assert.match(renderEditor(fam, doc, { all: new Map() }, 1), /<h2>Visuals<\/h2>[\s\S]*REDnode #76/, "the page says it waits on REDnode's playEffect");
+  assert.match(renderEditor(fam, doc, { all: new Map() }, 1), /<h2>Visuals<\/h2>[\s\S]*REDnode 0\.105\.1 or later/, "the page says the player needs REDnode 0.105.1");
+  assert.doesNotMatch(renderEditor(fam, doc, { all: new Map() }, 1), /#76/, "no longer waiting on REDnode #76");
+});
+
+test("H7: what main.mjs plays: the effect, where, at death, and how long on each tier from the one it starts at", async () => {
+  const fam = await family();
+  const effects = [{ file: "x", path: "my_mod\\fx\\blue_fire.effect", name: "blue_fire" }];
+  const base = newDoc("My Mod", "Zap");
+  assert.equal(visualEntry(fam, base, effects), undefined, "no visual");
+  const doc = withVisualChange(base, { effect: "MY_MOD\\fx\\Blue_Fire.effect" });
+  assert.equal(visualEntry(fam, doc, []), undefined, "its effect not in the project: nothing is written for it");
+  assert.deepEqual(visualEntry(fam, doc, effects), { effect: "my_mod\\fx\\blue_fire.effect", where: "target", atDeath: 1, tiers: ["own", "own"] }, "the project's path, and the defaults");
+  const later = withVisualChange(doc, { where: "spot", atDeath: "on", from: "Items.ZapLvl1Program" }, "Items.ZapProgram");
+  assert.deepEqual(visualEntry(fam, later, effects), { effect: "my_mod\\fx\\blue_fire.effect", where: "spot", atDeath: "on", tiers: [null, "own"] }, "nothing below the tier it starts from");
+  // As long as the hack's main effect lasts: the modder's own duration on a tier wins over the game's.
+  const hack = withVisualChange(doc, { length: "hack" });
+  const own = { ...hack, tiers: { ...hack.tiers, "Items.ZapProgram": { duration: 7 } } };
+  const tiers = visualEntry(fam, own, effects)!.tiers;
+  assert.deepEqual(tiers[0], { seconds: 7 });
+  const game = [...fam.tiers].filter((t) => t.item).sort((a, b) => a.rank - b.rank)[1];
+  const gameSeconds = mainEffect(game.effects)?.duration?.base;
+  assert.deepEqual(tiers[1], typeof gameSeconds === "number" && Number.isFinite(gameSeconds) && gameSeconds > 0 ? { seconds: gameSeconds } : "own", "the game's duration, or its own length when the tier has none");
 });
 
 test("the Project view shows the effect a quickhack plays, and Remove from Project never takes EDGEfx's file", () => {

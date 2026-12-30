@@ -11,6 +11,7 @@ import type { ResolvedAdded } from "./effects";
 import { ProjectResult, writeProject, yamlFile } from "./projectFiles";
 import { atlasPaths, iconsDir, IconWriter, onDisk, writeOwnIcons } from "./ownIcons";
 import { itemsOf, ScriptEntry, writeScriptPackage } from "./scripts";
+import { projectEffects, visualEntry, type ProjectEffect } from "./visuals";
 
 /** A family by its key, as the hub reads it. */
 export type FamilyOf = (key: string) => Promise<Family>;
@@ -80,9 +81,9 @@ export function projectFilesOf(project: ProjectRef, id: string): string[] {
 }
 
 /**
- * The project's quickhacks with a script, for main.mjs (H3c.3): every document in the project, with
- * `current` in place of its saved copy, and without `leaving` (Remove from Project). A document that
- * cannot be read, or whose family cannot, is left out.
+ * The project's quickhacks with a script or a visual, for main.mjs (H3c.3, H7): every document in the project,
+ * with `current` in place of its saved copy, and without `leaving` (Remove from Project). A document that
+ * cannot be read, or whose family cannot, is left out; so is a visual whose effect the project lacks.
  */
 export async function scriptEntries(project: ProjectRef, familyOf: FamilyOf, current?: { doc: QuickhackDoc; fam: Family }, leaving?: string): Promise<ScriptEntry[]> {
   const docs = projectDocs(project)
@@ -90,11 +91,15 @@ export async function scriptEntries(project: ProjectRef, familyOf: FamilyOf, cur
     .filter((d): d is QuickhackDoc => !!d && d.id !== current?.doc.id && d.id !== leaving);
   if (current) docs.push(current.doc);
   const entries: ScriptEntry[] = [];
+  let effects: ProjectEffect[] | undefined;
   for (const doc of docs.sort((a, b) => a.id.localeCompare(b.id))) {
-    if (!doc.scripts) continue;
+    if (!doc.scripts && !doc.visuals?.length) continue;
     try {
       const fam = doc === current?.doc ? current.fam : await familyOf(doc.family);
-      entries.push({ name: doc.name || fam.name, items: itemsOf(fam, doc), file: doc.scripts.file, disabledText: doc.scripts.disabledText });
+      effects ??= projectEffects(project.archive);
+      const visual = visualEntry(fam, doc, effects);
+      if (!doc.scripts && !visual) continue;
+      entries.push({ name: doc.name || fam.name, items: itemsOf(fam, doc), file: doc.scripts?.file, disabledText: doc.scripts?.disabledText, ...(visual ? { visual } : {}) });
     } catch {
       // its family could not be read: left out until it can
     }

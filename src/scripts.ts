@@ -5,7 +5,8 @@
 //
 //   <quickhack id>.mjs     the modder's, one per quickhack. EDGEhack writes a function into it only when
 //                          the modder presses Add for it, and never changes what is there
-//   main.mjs               EDGEhack's: defines every quickhack of the project that has a script, with
+//   main.mjs               EDGEhack's: defines every quickhack of the project that has a script or a
+//                          visual (H7: an EDGEfx effect played on land, REDnode 0.105.1 or later), with
 //                          its items lowest tier first. Written again at each save
 //   rednode-app.json       EDGEhack's: the package's manifest
 //   quickhacks.d.ts        EDGEhack's: the types the script files name in their JSDoc
@@ -17,6 +18,7 @@ import type { ProjectRef } from "./types";
 import type { QuickhackDoc } from "./document";
 import type { Family } from "./read";
 import { newItemPath } from "./tweaks";
+import { REDNODE_FOR_VISUALS, type VisualEntry } from "./visuals";
 
 export const SCRIPT_FUNCTIONS = ["canUse", "onLand"] as const;
 export type ScriptFunction = (typeof SCRIPT_FUNCTIONS)[number];
@@ -119,27 +121,34 @@ export function itemsOf(fam: Family, doc: QuickhackDoc): string[] {
     .map((t) => (doc.newHack ? newItemPath(doc, t) : (t.item as string)));
 }
 
-/** One quickhack in main.mjs. */
+/** One quickhack in main.mjs: its script, its visual (H7), or both. */
 export interface ScriptEntry {
   /** As players see it, for the log. */
   name: string;
   items: string[];
-  /** The script file's name in the package. */
-  file: string;
+  /** The script file's name in the package, when it has a script. */
+  file?: string;
   disabledText?: string;
+  /** The effect played when it lands (H7), from `visualEntry`. */
+  visual?: VisualEntry;
 }
 
-/** main.mjs: defines each quickhack with the functions its file exports. */
+/**
+ * main.mjs: defines each quickhack with the functions its file exports and its visual. With a visual, On land runs
+ * the modder's own function first, then plays the effect on the target through REDnode's `target.playEffect`, on
+ * the tiers it covers (`hack.tier` is the place in `items`, from 1). A failure in either is logged, never thrown,
+ * so one does not stop the other.
+ */
 export function mainSource(entries: ScriptEntry[]): string {
-  const imports = entries.map((e, i) => `import * as script${i} from ${JSON.stringify(`./${e.file}`)};`).join("\n");
+  const imports = entries.flatMap((e, i) => (e.file ? [`import * as script${i} from ${JSON.stringify(`./${e.file}`)};`] : [])).join("\n");
   const list = entries
     .map(
       (e, i) =>
-        `  { name: ${JSON.stringify(e.name)}, script: script${i}, items: [${e.items.map((item) => JSON.stringify(item)).join(", ")}]${e.disabledText ? `, disabledText: ${JSON.stringify(e.disabledText)}` : ""} },`,
+        `  { name: ${JSON.stringify(e.name)}, script: ${e.file ? `script${i}` : "undefined"}, items: [${e.items.map((item) => JSON.stringify(item)).join(", ")}]${e.disabledText ? `, disabledText: ${JSON.stringify(e.disabledText)}` : ""}${e.visual ? `, visual: ${JSON.stringify(e.visual)}` : ""} },`,
     )
     .join("\n");
-  return `// ${MADE_BY}: written again each time a quickhack with a script is saved. Change the quickhacks'
-// own script files, not this one.
+  return `// ${MADE_BY}: written again each time a quickhack with a script or a visual is saved. Change the
+// quickhacks' own script files, not this one.
 import { quickhacks } from "rednode";
 ${imports}
 
@@ -148,26 +157,47 @@ ${list}
 ];
 
 for (const h of hacks) {
-  const canUse = typeof h.script.canUse === "function" ? h.script.canUse : undefined;
-  const onLand = typeof h.script.onLand === "function" ? h.script.onLand : undefined;
-  if (!canUse && !onLand) {
+  const canUse = typeof h.script?.canUse === "function" ? h.script.canUse : undefined;
+  const ownLand = typeof h.script?.onLand === "function" ? h.script.onLand : undefined;
+  const visual = h.visual;
+  if (!canUse && !ownLand && !visual) {
     console.warn(\`\${h.name}: its script exports neither canUse nor onLand, so it does nothing\`);
     continue;
   }
+  const onLand = !visual ? ownLand : async (target, hack) => {
+    if (ownLand) {
+      try {
+        await ownLand(target, hack);
+      } catch (err) {
+        console.error(\`\${h.name}: its onLand: \${err?.message ?? err}\`);
+      }
+    }
+    const until = visual.tiers[hack.tier - 1];
+    if (until == null) return;
+    if (typeof target.playEffect !== "function") {
+      console.error(\`\${h.name}: its visual needs REDnode 0.105.1 or later\`);
+      return;
+    }
+    try {
+      await target.playEffect(visual.effect, { where: visual.where, until, atDeath: visual.atDeath });
+    } catch (err) {
+      console.error(\`\${h.name}: its visual \${visual.effect}: \${err?.message ?? err}\`);
+    }
+  };
   quickhacks.define(h.items, { canUse, onLand, disabledText: h.disabledText }).catch((err) => console.error(\`\${h.name}: \${err.message}\`));
 }
 `;
 }
 
-/** The package's manifest. */
-export function manifestOf(modName: string): Record<string, unknown> {
+/** The package's manifest: a visual needs a newer REDnode than a script does. */
+export function manifestOf(modName: string, visuals = false): Record<string, unknown> {
   return {
     id: packageId(modName),
     name: `${modName} quickhacks`,
     version: "1.0.0",
-    description: `The quickhacks' scripts of ${modName}. ${MADE_BY}.`,
+    description: `The quickhacks' ${visuals ? "scripts and visuals" : "scripts"} of ${modName}. ${MADE_BY}.`,
     main: "main.mjs",
-    requires: { rednode: REDNODE_NEEDED },
+    requires: { rednode: visuals ? REDNODE_FOR_VISUALS : REDNODE_NEEDED },
   };
 }
 
@@ -195,6 +225,12 @@ export interface QuickhackTarget {
   damage(amount: number): Promise<boolean>;
   /** A status effect on them from V, such as "BaseStatusEffect.ContagionPoisonLvl2". False when they are gone. */
   addEffect(effect: string): Promise<boolean>;
+  /**
+   * Plays an .effect on them (REDnode 0.105.1 or later): attached to their chest ("target", the default) or where they
+   * stand ("spot"); for its own length, a number of seconds, or while a status effect's tag stays; at death it ends
+   * after atDeath seconds (1 by default) or plays on ("on"). A quickhack's Visuals section does this for you.
+   */
+  playEffect?(path: string, options?: { where?: "target" | "spot"; until?: "own" | { seconds: number } | string; atDeath?: number | "on" }): Promise<{ stop(): Promise<void>; ended: Promise<string> }>;
 }
 
 /** Which of the quickhack's hacks it is. */
@@ -231,17 +267,18 @@ export interface PackageResult {
 }
 
 /**
- * Writes the mod's REDnode package from the quickhacks that have a script: main.mjs, the manifest and the
- * types, beside the script files. With none, takes away EDGEhack's own files and leaves the modder's.
- * A main.mjs or manifest EDGEhack did not make is left alone, with an error.
+ * Writes the mod's REDnode package from the quickhacks that have a script or a visual: main.mjs, the manifest and
+ * the types, beside the script files. With none, takes away EDGEhack's own files and leaves the modder's.
+ * A main.mjs or manifest EDGEhack did not make is left alone, with an error. A quickhack whose script file is
+ * missing keeps its visual.
  */
 export function writeScriptPackage(project: Pick<ProjectRef, "resources" | "modName">, entries: ScriptEntry[]): PackageResult {
   const dir = packageDir(project);
   const result: PackageResult = { created: [], missing: [] };
-  const present = entries.filter((e) => {
-    const there = fs.existsSync(path.join(dir, e.file));
-    if (!there) result.missing.push(e.name);
-    return there;
+  const present = entries.flatMap((e): ScriptEntry[] => {
+    if (!e.file || fs.existsSync(path.join(dir, e.file))) return [e];
+    result.missing.push(e.name);
+    return e.visual ? [{ ...e, file: undefined }] : [];
   });
   const own = [MAIN, MANIFEST, TYPES].map((f) => path.join(dir, f));
   for (const f of own.slice(0, 2)) {
@@ -257,7 +294,7 @@ export function writeScriptPackage(project: Pick<ProjectRef, "resources" | "modN
     fs.writeFileSync(file, text);
   };
   write(own[0], mainSource(present));
-  write(own[1], `${JSON.stringify(manifestOf(project.modName), null, 2)}\n`);
+  write(own[1], `${JSON.stringify(manifestOf(project.modName, present.some((e) => e.visual)), null, 2)}\n`);
   write(own[2], TYPES_SOURCE);
   result.dir = dir;
   return result;

@@ -667,7 +667,7 @@ export class QuickhackEditor implements vscode.CustomTextEditorProvider {
       this.hub.log.appendLine(`Saved ${doc.id}: ${result.yaml ?? "no YAML, nothing changed"}${result.texts ? `, texts in ${result.texts}` : ""}${result.scripts ? `, scripts in ${result.scripts}` : ""}`);
       announceCreated(project.dir, result.created);
       if (result.missingScripts?.length) {
-        say(`Saved, but the script file of ${result.missingScripts.join(", ")} is not there, so the mod's REDnode package leaves ${result.missingScripts.length === 1 ? "it" : "them"} out. Add a function on ${result.missingScripts.length === 1 ? "its" : "their"} page to make it again.`, true);
+        say(`Saved, but the script file of ${result.missingScripts.join(", ")} is not there, so the mod's REDnode package leaves ${result.missingScripts.length === 1 ? "its script" : "their scripts"} out (a visual still plays). Add a function on ${result.missingScripts.length === 1 ? "its" : "their"} page to make it again.`, true);
         return;
       }
       say(result.yaml ? `Saved: ${path.relative(project.dir, result.yaml)}${result.texts ? ", and its texts" : ""}${result.scripts ? ", and the mod's REDnode package" : ""}.` : "Saved. It changes nothing yet, so there are no mod files.");

@@ -21,6 +21,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H2c Edit](#h2c-edit) | By hand, then in the game | H2 | 2026-11-05 | Pass, Parts A and B (EDGEhack 0.0.4). The Hacking tab's upload and duration differ from the inventory's: the game's own doing |
 | [H3.1 and H3c.1 Spikes](#h31-and-h3c1-spikes) | By hand, in the game | H3, H3c | 2026-12-04 | Pass, all steps, on game 2.5: a new quickhack beside Overheat, both functions, a status effect from a function, and On land for an enemy the hack spread to |
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
+| [H7.3 Visuals, the playing](#h73-visuals-the-playing) | Step 1 in the editor; the rest in the game after Pack and Play | H7 | 2026-12-30 | Built (EDGEhack 0.1.7); unit tests (229) and the smoke test pass; not run |
 | [Stop, the filled magnifier and the short twice](#stop-the-filled-magnifier-and-the-short-twice) | By script (EDGEweb's), step 3 with the game | The owner's yes, 2026-12-29 | 2026-12-30 | **Passed by EDGEweb's run** (EDGEhack 0.1.7, ab29495), all 3 steps, step 3 in the game |
 | [Six fixes from EDGEweb's run of 2026-12-28](#six-fixes-from-edgewebs-run-of-2026-12-28) | By script in an editor (EDGEweb's); one look | EDGEweb's findings | 2026-12-28 | **Passed by EDGEweb's run** (EDGEhack 0.1.7, d1e33ab), all 6 steps; step 3's words corrected |
 | [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) | Unit tests with a scratch home; by hand, writing the owner's real settings | The EDGE tools' pattern, 2026-12-26 and 27 | 2026-12-30 | **Passed** (EDGEhack 0.1.7): steps 1 and 2 by EDGEweb's run, step 6 (Claude Desktop) by the owner; steps 3, 4, 5, 7 and 8 skipped, not tried (the owner has none of those apps) |
@@ -64,7 +65,30 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 
 ## Waiting for a hand test
 
-- H7.3 Visuals, the playing: being built (the owner's yes of 2026-12-30, before 0.1.7).
+- [H7.3 Visuals, the playing](#h73-visuals-the-playing): built 2026-12-30; step 1 in the editor, the rest in the game after Pack and Play.
+
+## H7.3 Visuals, the playing
+
+EDGEhack 0.1.7, then the game. Built on 2026-12-30 at the owner's yes, before 0.1.7, now that REDnode's `playEffect` is out (REDnode #76, closed 2026-12-27, released in REDnode 0.105.1). The mod's REDnode package (`main.mjs`) defines every quickhack of the project with a script or a visual; On land runs the quickhack's own onLand first, if it has one, then plays the visual on the target with `target.playEffect`: where the row says, for its own length or as long as the hack's main effect lasts on that tier (the modder's duration or the game's), ending at death as the row says, and only from the tier it starts at. A failure in either is logged in the mod's log, never thrown. A package with a visual requires REDnode `>=0.105.1`. A visual whose effect the project lacks is left out, with the page's warning. `visualEntry` in `src/visuals.ts`, `mainSource` in `src/scripts.ts`, `scriptEntries` in `src/projectDocs.ts`; the page's note now says how it plays.
+
+**By script, 2026-12-30:** 229 unit tests pass, 3 new: `visualEntry` (no visual, a missing effect, the defaults, a later first tier, the modder's and the game's durations), the package for a quickhack with only a visual (`requires` `>=0.105.1`, a missing script file keeping the visual), and `main.mjs` run against a stand-in REDnode (the modder's onLand first, the tier's length, nothing below the first tier, a failing onLand not stopping the visual, an older REDnode and a failed play said in the log). The smoke test passes. Not run in the game.
+
+**Build:** F5 with **Run EDGEhack**, or `npm run package`. **The window needs:** REDcode with REDbridge, a REDcode project open, EDGEfx with an effect in that project (Blue Fire, **Add to Project** from its Desk), and a quickhack made by Clone and Modify from Overheat in the project, with **Visuals**' **On land** set to Blue Fire. **The game:** REDnode 0.105.1 or later, a save loaded, enemies near. Step 2's Pack and Play installs the mod into the game: a write into the game folder, so it needs the owner's word (or the owner's own hands).
+
+| # | Do | Should see |
+|---|---|---|
+| 1 | Save the quickhack (Ctrl+S) | The message says the mod's REDnode package was written. In the project, `source/resources/red4ext/plugins/REDnode/apps/<mod>/main.mjs` names the quickhack with `visual: { "effect": "<mod>\\fx\\blue_fire.effect", ... }`, and `rednode-app.json` requires REDnode `>=0.105.1` |
+| 2 | **Pack and Play** | REDcode packs and installs the mod, the effect in its archive |
+| 3 | In the game, upload the quickhack on an enemy | When it lands, Blue Fire plays on the enemy's chest and follows them as they move. **Look:** does the effect play on the enemy when the hack lands? |
+| 4 | Back in the editor: **Where** At the spot it landed, **How long** As long as the hack's main effect lasts; save, Pack and Play; upload it again | The fire stays where the enemy stood, about 1 m up, and ends when the hack's effect would (its tier's duration) |
+| 5 | **At death** Ends after, `3`; save, Pack and Play; upload it and kill the enemy while it plays | The fire goes about 3 s after the death |
+| 6 | **Tiers** from Rare; save, Pack and Play; upload the Common tier, then the Rare tier | No fire for Common; the fire for Rare |
+
+### Results
+
+| Run | Result |
+|---|---|
+| 2026-12-30, by Claude: the build | Type check, build and unit tests pass (229, 3 new). The smoke test passes (real VS Code, REDbridge 0.23.0, the game; a stand-in REDcode). Not run in the game |
 
 ## Stop, the filled magnifier and the short twice
 
