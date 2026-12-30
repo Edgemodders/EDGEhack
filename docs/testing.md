@@ -21,7 +21,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H2c Edit](#h2c-edit) | By hand, then in the game | H2 | 2026-11-05 | Pass, Parts A and B (EDGEhack 0.0.4). The Hacking tab's upload and duration differ from the inventory's: the game's own doing |
 | [H3.1 and H3c.1 Spikes](#h31-and-h3c1-spikes) | By hand, in the game | H3, H3c | 2026-12-04 | Pass, all steps, on game 2.5: a new quickhack beside Overheat, both functions, a status effect from a function, and On land for an enemy the hack spread to |
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
-| [H7.3 Visuals, the playing](#h73-visuals-the-playing) | Step 1 in the editor; the rest in the game after Pack and Play | H7 | 2026-12-30 | Built (EDGEhack 0.1.7); unit tests (229) and the smoke test pass; not run |
+| [H7.3 Visuals, the playing](#h73-visuals-the-playing) | Step 1 in the editor; the rest in the game after Pack and Play | H7 | 2026-12-30 | Step 1 passed by EDGEweb's run (81160de); steps 2 to 6, in the game, not run |
 | [Stop, the filled magnifier and the short twice](#stop-the-filled-magnifier-and-the-short-twice) | By script (EDGEweb's), step 3 with the game | The owner's yes, 2026-12-29 | 2026-12-30 | **Passed by EDGEweb's run** (EDGEhack 0.1.7, ab29495), all 3 steps, step 3 in the game |
 | [Six fixes from EDGEweb's run of 2026-12-28](#six-fixes-from-edgewebs-run-of-2026-12-28) | By script in an editor (EDGEweb's); one look | EDGEweb's findings | 2026-12-28 | **Passed by EDGEweb's run** (EDGEhack 0.1.7, d1e33ab), all 6 steps; step 3's words corrected |
 | [Connect an Assistant, a row for each assistant found](#connect-an-assistant-a-row-for-each-assistant-found) | Unit tests with a scratch home; by hand, writing the owner's real settings | The EDGE tools' pattern, 2026-12-26 and 27 | 2026-12-30 | **Passed** (EDGEhack 0.1.7): steps 1 and 2 by EDGEweb's run, step 6 (Claude Desktop) by the owner; steps 3, 4, 5, 7 and 8 skipped, not tried (the owner has none of those apps) |
@@ -65,7 +65,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 
 ## Waiting for a hand test
 
-- [H7.3 Visuals, the playing](#h73-visuals-the-playing): built 2026-12-30; step 1 in the editor, the rest in the game after Pack and Play.
+- [H7.3 Visuals, the playing](#h73-visuals-the-playing) (Current Tests EH13): step 1 passed by EDGEweb's run on 2026-12-30; steps 2 to 6 in the game, waiting for the owner's word on installing the test mod.
 
 ## H7.3 Visuals, the playing
 
@@ -89,6 +89,7 @@ EDGEhack 0.1.7, then the game. Built on 2026-12-30 at the owner's yes, before 0.
 | Run | Result |
 |---|---|
 | 2026-12-30, by Claude: the build | Type check, build and unit tests pass (229, 3 new). The smoke test passes (real VS Code, REDbridge 0.23.0, the game; a stand-in REDcode). Not run in the game |
+| 2026-12-30, EDGEweb's run on 81160de (main at 4b49fc0), a scratch project | **Step 1 passed by EDGEweb's run:** a quickhack from Overheat (Blaze) with Blue Fire; the save said "EDGEhack added 3 files to the project: …/apps/hackvisuals/main.mjs, …/rednode-app.json, …/quickhacks.d.ts"; main.mjs names Blaze with `visual {"effect":"hackvisuals\\fx\\blue_fire.effect","where":"target","atDeath":1,"tiers":["own",…]}`, and rednode-app.json requires rednode `>=0.105.1`. Steps 2 to 6 wait for the owner's word on writing the test mod into the game folder |
 
 ## Stop, the filled magnifier and the short twice
 
