@@ -78,7 +78,7 @@ EDGEhack 0.1.7, then the game. Built on 2026-12-30 at the owner's yes, before 0.
 | # | Do | Should see |
 |---|---|---|
 | 1 | Save the quickhack (Ctrl+S) | The message says the mod's REDnode package was written. In the project, `source/resources/red4ext/plugins/REDnode/apps/<mod>/main.mjs` names the quickhack with `visual: { "effect": "<mod>\\fx\\blue_fire.effect", ... }`, and `rednode-app.json` requires REDnode `>=0.105.1` |
-| 2 | **Pack and Play** | REDcode packs and installs the mod, the effect in its archive |
+| 2 | With the game closed, REDcode's **Pack and Install** (or **Pack and Play**, then its **Install for Next Start**); start the game and load a save | REDcode packs and installs the mod: the effect in its archive, and the mod's REDnode package. With the game running, Pack and Play swaps in only the archive (REDcode's changelog), so the package needs the install and a start. After the test, REDcode's **Uninstall** takes the mod out again; EDGEhack removes nothing itself. Whether a changed `main.mjs` takes without a restart in steps 4 to 6 is unverified: restart between them |
 | 3 | In the game, upload the quickhack on an enemy | When it lands, Blue Fire plays on the enemy's chest and follows them as they move. **Look:** does the effect play on the enemy when the hack lands? |
 | 4 | Back in the editor: **Where** At the spot it landed, **How long** As long as the hack's main effect lasts; save, Pack and Play; upload it again | The fire stays where the enemy stood, about 1 m up, and ends when the hack's effect would (its tier's duration) |
 | 5 | **At death** Ends after, `3`; save, Pack and Play; upload it and kill the enemy while it plays | The fire goes about 3 s after the death |
