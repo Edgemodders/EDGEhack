@@ -1,0 +1,43 @@
+# Publishes a released version to Open VSX only, as marketplace.yml does for the VS Code Marketplace.
+# For a version that is released already (its tag exists, so release.yml refuses it) but that Open VSX
+# refused at the time, such as 0.1.7 on 2026-12-31 ("sign the publisher agreement"). Open VSX gets the
+# copy for EDGEkit, with the side bar's header book (tools/package-extension.mjs), so it is packaged
+# again from the release's tag, as release.yml's "Package it for EDGEkit" does. --skip-duplicate makes
+# a second run harmless.
+name: Open VSX only
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The released version that goes to Open VSX (for example 0.1.7)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  openvsx:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: v${{ inputs.version }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Package it for EDGEkit
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          test "$(node -p "require('./package.json').version")" = "${VERSION}"
+          mkdir -p dist/open-vsx
+          out="${GITHUB_WORKSPACE}/dist/open-vsx/edgehack-${VERSION}.vsix"
+          node tools/package-extension.mjs --out "${out}"
+          git diff --exit-code package.json
+          echo "OPENVSX=${out}" >> "$GITHUB_ENV"
+      - name: Open VSX
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: node_modules/.bin/ovsx publish "${OPENVSX}" --pat "${OVSX_PAT}" --skip-duplicate
