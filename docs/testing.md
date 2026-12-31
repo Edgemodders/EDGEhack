@@ -84,6 +84,8 @@ EDGEhack 0.1.7, then the game. Built on 2026-12-30 at the owner's yes, before 0.
 | 5 | **At death** Ends after, `3`; save, Pack and Play; upload it and kill the enemy while it plays | The fire goes about 3 s after the death |
 | 6 | **Tiers** from Rare; save, Pack and Play; upload the Common tier, then the Rare tier | No fire for Common; the fire for Rare |
 
+**One install for steps 3 to 6 (2026-12-30):** four quickhacks from Overheat in the same project, each with Blue Fire on land: A with the defaults, B at the spot for the hack's length, C ending 3 s after death, D from Rare. Save each, one Pack and Install with the game closed, give V all four in the game (REDnode's Console, `game.player.addItem`), then steps 3 to 6 on A, B, C and D with no restart between them. REDcode's **Uninstall** after.
+
 ### Results
 
 | Run | Result |
