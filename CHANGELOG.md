@@ -11,6 +11,20 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+## 0.1.7 (2026-12-31)
+
+<!-- nexus
+New: Visuals: an effect made in EDGEfx plays on the enemy when your quickhack lands, with a Stop beside Play
+New: Search the game's quickhacks by what they do ("fire", "blind"), and Filter every view by name
+New: Connect an Assistant has a row for each assistant app it finds on your PC
+Changed: One clear button for a search and a filter; the funnel and magnifier fill while one is on
+Changed: Folded rows stay folded through a filter; the Desk's + is Clone Quickhack
+Changed: Buttons answer as in every EDGE tool; wiki books open in the editor's own browser
+Fixed: The project's game-format texts file opens in REDcode's editor, not as a binary file
+Fixed: The vehicle hacks' row has an icon, and the page's dropdowns use the page's font
+Needs: REDnode 0.105.1 or later in the player's game for a mod with a visual
+-->
+
 **New**
 
 - **Search...** in the Quickhacks view: loose words, parts of names or what a quickhack does ("fire", "blind", "shock" find the hacks that burn, blind or shock), in its texts and effects as well as its names. Its hits stay in the view until **Clear the Search**.
