@@ -37,6 +37,12 @@
     "tweakdb"
   ],
   "main": "./dist/extension.js",
+  "edgemodders": {
+    "opens": [
+      { "tweakdb": { "type": "Item", "flat": "itemType", "is": "ItemType.Prt_Program" }, "command": "edgehack.openQuickhack" },
+      { "tweakdb": { "type": "ObjectAction", "flat": "isQuickHack", "is": true }, "command": "edgehack.openQuickhack" }
+    ]
+  },
   "activationEvents": [],
   "contributes": {
     "icons": {
