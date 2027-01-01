@@ -51,6 +51,11 @@ export interface RedBridgeOptions {
   dotnetRoot?: string;
   /** Each line of the bridge's log (its stderr), and the client's own notes. */
   log?: (line: string) => void;
+  /**
+   * Ends the process after this long without a call, and starts it again at the next one: an idle REDbridge holds
+   * about 1 GB (EDGEhack #7, REDcode's idle stop; 15 minutes in an MCP server). Unset: it runs until stopped.
+   */
+  idleMs?: number;
 }
 
 interface Waiting {
@@ -65,6 +70,9 @@ export class RedBridge {
   private buffer = Buffer.alloc(0);
   private nextId = 1;
   private readonly waiting = new Map<number, Waiting>();
+  private idle: NodeJS.Timeout | undefined;
+  /** When the last call ended, for free()'s quiet time. */
+  private lastCall = 0;
 
   constructor(readonly options: RedBridgeOptions) {
     this.client = clientOver((method, params) => this.call(method, params), () => this.running);
@@ -74,23 +82,60 @@ export class RedBridge {
     return this.child !== undefined && this.child.exitCode === null && this.child.signalCode === null;
   }
 
+  /** The REDbridge process's id while it runs, for Stop REDbridge's answer. */
+  get pid(): number | undefined {
+    return this.running ? this.child?.pid : undefined;
+  }
+
   /** Calls a method, starting the bridge first if it is not running. Rejects with the bridge's own message when the call fails. */
   call(method: string, params: Record<string, unknown> = {}): Promise<unknown> {
     if (!this.running) this.start();
+    clearTimeout(this.idle);
     const id = this.nextId++;
     const body = JSON.stringify({ jsonrpc: "2.0", id, method, params });
-    return new Promise((resolve, reject) => {
+    const done = (): void => {
+      this.lastCall = Date.now();
+      this.countIdle();
+    };
+    return new Promise<unknown>((resolve, reject) => {
       this.waiting.set(id, { resolve, reject });
       this.child!.stdin!.write(`Content-Length: ${Buffer.byteLength(body, "utf8")}\r\n\r\n${body}`, "utf8");
-    });
+    }).finally(done);
   }
 
   /** Ends the process; calls still waiting fail. */
   stop(): void {
+    clearTimeout(this.idle);
     const child = this.child;
     this.child = undefined;
     child?.kill();
     this.failAll(new Error("REDbridge was stopped."));
+  }
+
+  /**
+   * Ends the process now to free its memory, as the idle time does: the next call starts it again (REDcode's Stop
+   * REDbridge, EDGEhack #7). Kept while a call runs or ended less than `quietMs` ago ("busy"); "off" when it is not
+   * running. EDGEhack's client opens no documents, so REDcode's "documents" never comes from here.
+   */
+  free(quietMs = 0): "freed" | "off" | "busy" {
+    if (!this.running) return "off";
+    if (this.waiting.size > 0 || Date.now() - this.lastCall < quietMs) return "busy";
+    this.stop();
+    this.options.log?.("REDbridge was ended to free its memory (Stop REDbridge). The next call starts it again.");
+    return "freed";
+  }
+
+  /** Counts the idle time from now, when no call is waiting. */
+  private countIdle(): void {
+    clearTimeout(this.idle);
+    const ms = this.options.idleMs;
+    if (!ms || this.waiting.size > 0 || !this.running) return;
+    this.idle = setTimeout(() => {
+      if (this.waiting.size > 0 || !this.running) return;
+      this.stop();
+      this.options.log?.(`REDbridge was idle for ${Math.round(ms / 60_000)} minutes and was ended to free its memory. The next call starts it again.`);
+    }, ms);
+    this.idle.unref?.();
   }
 
   private start(): void {

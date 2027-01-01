@@ -23,6 +23,7 @@ import { TEXT_FIELDS, type Change } from "../../../src/edits";
 import { findBridge, findDotnet, findGame, vscodeUserSettings } from "../../../src/locate";
 import { projectAt } from "../../../src/project";
 import { RedBridge, rednodeBridge } from "../../../src/redbridge";
+import { answerFree } from "../../../src/bridgeFree";
 import { describeHack, editHack, findHacks, listEffects, newHack, packHack, scriptHack, tryHack, type ToolHost } from "../../../src/tools";
 import type { BridgeClient, ProjectRef } from "../../../src/types";
 
@@ -48,11 +49,13 @@ async function bridge(): Promise<BridgeClient> {
     const game = findGame(arg("--game"), { settings });
     if (!game) throw new Error("The Cyberpunk 2077 folder was not found. Pass --game or set EDGEHACK_GAME_PATH.");
     log(`REDbridge ${exe.path} (${exe.from}), game ${game.path} (${game.from})`);
-    own = new RedBridge({ exe: exe.path, gamePath: game.path, dotnetRoot: findDotnet({ settings }), log });
+    // Ended after 15 idle minutes and at REDcode's Stop REDbridge, started again at the next call (EDGEhack #7).
+    own = new RedBridge({ exe: exe.path, gamePath: game.path, dotnetRoot: findDotnet({ settings }), log, idleMs: 15 * 60_000 });
   }
   return own.client;
 }
 if (shared) log("using REDnode's REDbridge");
+else answerFree(() => own, () => "assistant");
 
 const local = process.env.LOCALAPPDATA ?? path.join(os.homedir(), "AppData", "Local");
 const core = new HackCore({ storage: path.join(local, "EDGEhack", "mcp"), bridge, log });

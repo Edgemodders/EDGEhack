@@ -21,6 +21,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H2c Edit](#h2c-edit) | By hand, then in the game | H2 | 2026-11-05 | Pass, Parts A and B (EDGEhack 0.0.4). The Hacking tab's upload and duration differ from the inventory's: the game's own doing |
 | [H3.1 and H3c.1 Spikes](#h31-and-h3c1-spikes) | By hand, in the game | H3, H3c | 2026-12-04 | Pass, all steps, on game 2.5: a new quickhack beside Overheat, both functions, a status effect from a function, and On land for an enemy the hack spread to |
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
+| [#7 and #8: REDbridge freed, and the records EDGEhack opens](#7-and-8-redbridge-freed-and-the-records-edgehack-opens) | Unit tests, an end-to-end script; then by script in an editor (EDGEweb's) | EDGEhack #7, #8 | 2027-01-01 | Built (EDGEhack 0.1.8); unit tests (236) and the end-to-end check of #7 pass; steps not run |
 | [H7.3 Visuals, the playing](#h73-visuals-the-playing) | Step 1 in the editor; the rest in the game after Pack and Play | H7 | 2026-12-30 | **Passed by EDGEweb's run** (EDGEhack 0.1.7, 81160de, REDnode 0.107.0), all 6 steps, steps 2 to 6 in the game |
 | [Stop, the filled magnifier and the short twice](#stop-the-filled-magnifier-and-the-short-twice) | By script (EDGEweb's), step 3 with the game | The owner's yes, 2026-12-29 | 2026-12-30 | **Passed by EDGEweb's run** (EDGEhack 0.1.7, ab29495), all 3 steps, step 3 in the game |
 | [Six fixes from EDGEweb's run of 2026-12-28](#six-fixes-from-edgewebs-run-of-2026-12-28) | By script in an editor (EDGEweb's); one look | EDGEweb's findings | 2026-12-28 | **Passed by EDGEweb's run** (EDGEhack 0.1.7, d1e33ab), all 6 steps; step 3's words corrected |
@@ -65,7 +66,31 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 
 ## Waiting for a hand test
 
-Nothing is waiting: every test of 0.1.7's changes has passed (2026-12-30).
+- [#7 and #8: REDbridge freed, and the records EDGEhack opens](#7-and-8-redbridge-freed-and-the-records-edgehack-opens): built 2027-01-01 in EDGEhack 0.1.8, for EDGEweb's script.
+
+## #7 and #8: REDbridge freed, and the records EDGEhack opens
+
+EDGEhack 0.1.8, no game (REDbridge reads the game's files). At the owner's yes of 2027-01-01 to both requests.
+
+- **#7 (from REDcode, asked for by the owner on 2026-12-31):** each REDbridge holds about 1 GB. Inside VS Code EDGEhack uses REDcode's, which REDcode already stops. The assistant server, run outside VS Code, starts its own: `RedBridge` (`src/redbridge.ts`) now ends it after `idleMs` without a call (15 minutes in the server) and on `free()`, and starts it again at the next call; `src/bridgeFree.ts` answers REDcode's **Stop REDbridge** (`free-request.json` and `free\<id>\<pid>.json` in `%LOCALAPPDATA%\REDcode`, REDcode's docs/api.md), taken from REDcode's `answerFree`.
+- **#8 (from the EDGEmods session, with the owner's yes):** `edgemodders.opens` in package.json claims items of type `ItemType.Prt_Program` and object actions with `isQuickHack` (people's, devices' and vehicles') for `edgehack.openQuickhack`, as REDcode's API page shows. The menu entry on REDcode's TweakDB records stays, for records not claimed.
+
+**By script, 2027-01-01:** 236 unit tests pass, 6 new: the idle end and the restart, `free()` (off, busy during a call and within the quiet time, freed), the Stop REDbridge answer (freed as EDGEhack's assistant, once per request, busy, none running, a stale request, a bad id, asked by the process itself, the folder gone), and the `opens` declaration against the catalog's tests. End to end (scratchpad `free-e2e.mjs`): the built server with the real REDbridge 0.23.0 and the game, `LOCALAPPDATA` pointed at a scratch folder so no other program was asked: `hack_find` started its REDbridge; a request written after 5.5 s was answered `{"tool":"EDGEhack","where":"assistant","result":"freed"}` in `free\<id>\<pid>.json`, the process had ended, and `hack_describe` started it again and answered. PASS.
+
+**Build:** `npm run package` (0.1.8), or F5 with **Run EDGEhack**; REDcode 0.10.20 or later for **Stop REDbridge** and Open In...
+
+| # | Do | Should see |
+|---|---|---|
+| 1 | In REDcode's TweakDB view, filter `Items.OverheatProgram` and click the record | It opens in EDGEhack's read-only page for Overheat (the claim's click). Its tooltip says EDGEhack opens it |
+| 2 | Right-click `QuickHack.OverheatHack`, then a device hack's action (such as `DeviceAction.TakeControlCamera`) | **Open In...** lists EDGEhack for both |
+| 3 | Right-click a record EDGEhack does not claim, such as a quickhack's status effect (`BaseStatusEffect.OverheatLevel2`) | **Open in EDGEhack** is still in the menu |
+| 4 | Start EDGEhack's assistant server outside VS Code (`node <server file> --project <a scratch project>` from an MCP client), make one call, wait 5 s, then run **REDcode: Stop REDbridge** | REDcode's message counts EDGEhack's assistant's REDbridge as stopped; the next call starts it again |
+
+### Results
+
+| Run | Result |
+|---|---|
+| 2027-01-01, by Claude: the build | Type check, build and unit tests pass (236, 6 new); the end-to-end check of #7 passes (above). Steps 1 to 4 not run |
 
 ## H7.3 Visuals, the playing
 

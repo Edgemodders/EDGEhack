@@ -11,6 +11,14 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+**Changed**
+
+- The assistant server (`@edgemodders/edgehack-mcp`), run outside VS Code, ends its REDbridge after 15 minutes without a call, and when REDcode's **Stop REDbridge** asks, and starts it again at the next call. Each REDbridge holds about 1 GB. Inside VS Code, EDGEhack uses REDcode's REDbridge, as before (EDGEhack #7).
+
+**Other**
+
+- EDGEhack tells the other EDGE tools which records it opens: quickhack items and quickhack actions, people's, devices' and vehicles'. So REDcode's TweakDB view opens such a record in EDGEhack with a click, and its **Open In...** and EDGEdb list EDGEhack for them (EDGEhack #8).
+
 ## 0.1.7 (2026-12-31)
 
 <!-- nexus

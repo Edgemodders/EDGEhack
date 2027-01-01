@@ -14,7 +14,7 @@ test("edgemodders.opens claims quickhack items and quickhack actions (people's, 
   const commands = new Set((pkg.contributes.commands as { command: string }[]).map((c) => c.command));
   for (const o of opens) {
     assert.ok(commands.has(o.command), `${o.command} is a command EDGEhack contributes`);
-    assert.equal(o.files, undefined, "EDGEhack opens no game files: an entry has tweakdb or files, not both");
+    assert.equal((o as { files?: unknown }).files, undefined, "EDGEhack opens no game files: an entry has tweakdb or files, not both");
   }
   // The menu entry stays for records REDcode does not claim for EDGEhack (such as a quickhack's status effect): on a
   // claimed one (viewItem tweakRecord.claimed) REDcode's own Open In... lists EDGEhack instead.

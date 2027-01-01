@@ -90,6 +90,42 @@ test("a bridge that ends fails its waiting call, and the next call starts it aga
   assert.equal(((await bridge.call("echo")) as { method: string }).method, "echo");
 });
 
+test("#7: an idle bridge ends after its idle time and starts again at the next call", async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ehbridge-"));
+  const script = path.join(dir, "fake.cjs");
+  fs.writeFileSync(script, FAKE);
+  const log: string[] = [];
+  const bridge = new RedBridge({ exe: process.execPath, args: [script], log: (l) => log.push(l), idleMs: 300 });
+  t.after(() => bridge.stop());
+  await bridge.call("echo");
+  assert.equal(bridge.running, true);
+  assert.equal(typeof bridge.pid, "number");
+  await new Promise((r) => setTimeout(r, 150));
+  await bridge.call("echo");
+  await new Promise((r) => setTimeout(r, 200));
+  assert.equal(bridge.running, true, "a call resets the idle time");
+  await new Promise((r) => setTimeout(r, 250));
+  assert.equal(bridge.running, false, "idle for its whole time: ended");
+  assert.equal(bridge.pid, undefined);
+  assert.ok(log.some((l) => /was idle for \d+ minutes and was ended/.test(l)), log.join("\n"));
+  assert.equal(((await bridge.call("echo")) as { method: string }).method, "echo", "the next call starts it again");
+});
+
+test("#7: free() ends a quiet bridge, keeps a busy one, and says off when none runs", async (t) => {
+  const { bridge, log } = fakeBridge();
+  t.after(() => bridge.stop());
+  assert.equal(bridge.free(), "off");
+  await bridge.call("echo");
+  assert.equal(bridge.free(5000), "busy", "a call ended less than the quiet time ago");
+  const slow = bridge.call("split");
+  assert.equal(bridge.free(0), "busy", "a call is running");
+  await slow;
+  assert.equal(bridge.free(0), "freed");
+  assert.equal(bridge.running, false);
+  assert.ok(log.some((l) => /ended to free its memory \(Stop REDbridge\)/.test(l)));
+  assert.equal(((await bridge.call("echo")) as { method: string }).method, "echo", "the next call starts it again");
+});
+
 test("a REDbridge.exe that is not there gives a message naming it", async () => {
   const bridge = new RedBridge({ exe: path.join(os.tmpdir(), "no-such-folder", "REDbridge.exe") });
   await assert.rejects(bridge.call("bridge.info"), /REDbridge could not start .*no-such-folder/);
