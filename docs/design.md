@@ -254,7 +254,7 @@ Each phase ends with a hand test by the owner (and an in-game test where marked)
 | **H5 Library** | Add to Library and the Library view (after EDGEbuilder agrees the `quickhack` kind) | Hand test |
 | **H6 First release** | 0.1.0 on the Marketplace, Open VSX, GitHub and Nexus Mods; the player guide; the README rule; the Nexus page. The owner chose on 2026-11-08 to release only after every phase above, as planned | The release gate: every hand test passed |
 | **H7 Visuals from EDGEfx** | Proposed on 2026-12-20, agreed by the owner on 2026-12-21: an effect made in EDGEfx plays when the quickhack lands, through H3c's On land (see [H7 Visuals from EDGEfx: agreed](#h7-visuals-from-edgefx-agreed)). The spike first, once the game folder is restored | Spike in the game, then a hand test and in the game |
-| **H8 The Netrunner bench** | Scheduled by the owner on 2027-01-02: quickhack crafting in the game, a name and added effects per crafted copy, costed against V's Netrunner level; a REDnode app released on its own, in native ink if it can be, else an immersive REDnode app (see [H8 The Netrunner bench: plan](#h8-the-netrunner-bench-plan)). The plan is for the owner to agree; the spike first | Spike in the game, then in the game |
+| **H8 The Netrunner bench** | Scheduled and agreed by the owner on 2027-01-02: quickhack crafting in the game, a name and added effects per crafted copy, costed against V's Netrunner level; a REDnode app released on its own, in native ink if it can be, else an immersive REDnode app (see [H8 The Netrunner bench: plan](#h8-the-netrunner-bench-plan)). The spike first | Spike in the game, then in the game |
 
 Device and vehicle quickhacks are read in H1 and edited after H3, once the people's ones work.
 
@@ -999,7 +999,7 @@ Decided by the owner on 2026-12-21: the recommendation in every row.
 
 ## H8 The Netrunner bench: plan
 
-The owner's idea of 2026-11-10, **scheduled as EDGEhack's next work on 2027-01-02** ("Yes, netrunner bench"). This section is the plan, for the owner to agree; nothing here is built. The owner's first answers stay below it as they were given.
+The owner's idea of 2026-11-10, **scheduled as EDGEhack's next work on 2027-01-02** ("Yes, netrunner bench"). **Agreed by the owner on 2027-01-02** ("yes"), with the recommendation in each row of "For the owner to decide" as the decision: the spike first, the bench built as an immersive REDnode app first, the short effect list, and a crafted copy that falls back to the game's plain quickhack if the bench is removed. The owner's first answers stay below it as they were given.
 
 The owner added on 2027-01-02: **if it can't be done with native UI (or REDnode's native UI kit), it can be an immersive REDnode app.**
 
