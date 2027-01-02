@@ -1022,16 +1022,26 @@ At a crafting bench, on the quickhack tab, the player picks one of the game's qu
 
 The spike tries the first and falls back in that order. Whichever draws it, the rest of the bench (the rule, the effects, the copies) is the same code.
 
+**REDnode's answers (its session, 2027-01-02, against REDnode main 537b4de):**
+
+| Way | Today |
+|---|---|
+| Native ink | **Not possible yet.** `ink.mount` takes only `"hud"`; REDnodeInk.reds keeps the HUD's and the hub's and pause menu's roots, no crafting one; markup's `onclick` fires nothing until I3, which is neither started nor scheduled (it waits for the owner's order). `ink.read`, `ink.at` and `ink.inspect` find the crafting menu's widgets, read only |
+| Semi-native | S1 passed (2026-12-27); S1b is next on that line; S2 to S6 and SN1 to SN5 are not started. SN3's own check is a panel over the crafting menu, and **SN5 is the Netrunner bench sample**: H8 is already that line's intended first user. No date: the owner's order |
+| Immersive | `ui.immersive` goes in REDnode's next release, 0.107.x, after RN63 (the owner's one-minute look) and the owner's go |
+
+So today only the immersive way can be built. **Recommended:** build the bench as an immersive REDnode app, with its drawing kept apart from the rest, and move it into the crafting menu (semi-native, or native ink) when REDnode's SN3 or I3 come, without changing the rest.
+
 ### What is hard, whichever way draws it
 
 These decide whether the bench can work at all, so the spike answers them first. All unverified.
 
 | Question | Why it is hard | What the spike tries |
 |---|---|---|
-| **Which copy landed** | REDnode's On land gives the quickhack's item record and tier (`hack.item`, `hack.tier`), not which crafted copy V has in the cyberdeck. Two copies of Overheat with different effects look the same there | Read the cyberdeck's program slots (their item ids) when the hack lands, and map the hack to the copy in its slot |
-| **A copy's own record** | Another way: each crafted copy gets a record of its own (a clone of the game's item with its own added effects), written live through REDnode's TweakDB writes at each save load from the bench's saved data, as Try Live writes records today | Make one such record live, give it to V, upload it, and see its effects land |
+| **Which copy landed** | REDnode's On land gives the quickhack's item record and tier (`hack.item`, `hack.tier`, `spread`, `byV`, `action`, `id`), not which crafted copy V has in the cyberdeck: the hook wraps `CompleteAction` on the action record, so two copies on one record look the same (REDnode's session, 2027-01-02) | Use a copy's own record (next row). If that fails, the ask to REDnode is the uploaded item's ItemID in On land, which needs a new reading of how the game picks the action from the deck's slot |
+| **A copy's own record** | REDnode's recommended route: each crafted copy gets a record of its own (a `tweakdb.clone` of the game's item and its action, with its own added effects), set again after each save load from the bench's saved data, as Try Live writes records today. On land then tells the copies apart by record, and `quickhacks.define` takes the new items | Make one such record live, give it to V, craft it at the bench, slot it in the deck, upload it, and see its effects land. Whether the crafting screen and the deck's slots take a record cloned at run time is the question |
 | **Its name** | The game reads its text tables at load, so a name written live does not show (EDGEhack's live names spike, 2026-11-11). A copy's name may need another way: a name the game keeps per item, a tooltip line, or the name shown only by the bench | Try each on one copy, and see where the name shows: the inventory, the cyberdeck screen, the wheel |
-| **Kept with the save** | A copy's name and effects must come back after a load, and go with a save to another PC. Where REDnode keeps a package's data per save is to be read | Save, load, and see the copy come back |
+| **Kept with the save** | A copy's name and effects must come back after a load, and go with a save to another PC. REDnode has no store kept in the save: only game facts (`quests.setFact`, whole numbers, saved in the save) and `pkg.dataDir` (files, not per save) | REDnode's workaround: each copy gets a number, kept in a fact; its name and effects are in a file in `dataDir` keyed by that number. A real per-save store would be a REDnode request, after the owner agrees the plan. The spike checks a copy comes back after a load (a save moved to another PC would lose the file: to note) |
 | **Costs at craft time** | The extra components must be taken when the game crafts, and Craft refused over budget | Read the craft event, take components from V's inventory, and try refusing a craft |
 | **V's Netrunner level** | A stat read through REDnode | Read it, and see it change with a respec |
 
@@ -1058,6 +1068,7 @@ These decide whether the bench can work at all, so the spike answers them first.
 | Question | Recommended |
 |---|---|
 | Start with the spike (H8.1) before anything else is built | Yes: the hard questions above decide whether the bench can work, and which way draws it |
+| How it is drawn first | As an immersive REDnode app (the only way REDnode can do today, once its 0.107.x is released), moved into the crafting menu when REDnode's SN3 or I3 come. The bench is SN5, the semi-native line's planned sample, so asking REDnode to schedule that line is the owner's choice too |
 | The effects it offers | Other quickhacks' effects and a short list of status effects that suit quickhacks (burn, poison, bleed, blind, slow, short circuit and the like), not all of the game's status effects, so the list stays short for players |
 | The cost rule's first values | Written with the spike's numbers, for the owner to agree: each effect costs components in proportion to its strength and tier, and skill points that add up against the Netrunner level |
 | Where the name shows | Wherever the spike finds it can, at least on the item's card in the inventory; decided after the spike |
