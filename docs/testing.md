@@ -21,6 +21,7 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 | [H2c Edit](#h2c-edit) | By hand, then in the game | H2 | 2026-11-05 | Pass, Parts A and B (EDGEhack 0.0.4). The Hacking tab's upload and duration differ from the inventory's: the game's own doing |
 | [H3.1 and H3c.1 Spikes](#h31-and-h3c1-spikes) | By hand, in the game | H3, H3c | 2026-12-04 | Pass, all steps, on game 2.5: a new quickhack beside Overheat, both functions, a status effect from a function, and On land for an enemy the hack spread to |
 | [H3.3 New](#h33-new) | By hand, then in the game | H3 | 2026-11-06 | Pass |
+| [H8.1 Netrunner bench spike](#h81-netrunner-bench-spike) | In the game, with a REDnode app and EDGEhack's redscript | H8 | 2027-01-02 | Written (app 0.1.0); the stand-in check passes; not run in the game |
 | [#7 and #8: REDbridge freed, and the records EDGEhack opens](#7-and-8-redbridge-freed-and-the-records-edgehack-opens) | Unit tests, an end-to-end script; then by script in an editor (EDGEweb's) | EDGEhack #7, #8 | 2027-01-01 | **Passed by EDGEweb's run** (EDGEhack 0.1.8, 6000afd, REDcode 0.10.20), all 4 steps |
 | [H7.3 Visuals, the playing](#h73-visuals-the-playing) | Step 1 in the editor; the rest in the game after Pack and Play | H7 | 2026-12-30 | **Passed by EDGEweb's run** (EDGEhack 0.1.7, 81160de, REDnode 0.107.0), all 6 steps, steps 2 to 6 in the game |
 | [Stop, the filled magnifier and the short twice](#stop-the-filled-magnifier-and-the-short-twice) | By script (EDGEweb's), step 3 with the game | The owner's yes, 2026-12-29 | 2026-12-30 | **Passed by EDGEweb's run** (EDGEhack 0.1.7, ab29495), all 3 steps, step 3 in the game |
@@ -66,7 +67,38 @@ A step whose result is something to look at (the owner's rule, 2026-12-07) says 
 
 ## Waiting for a hand test
 
-Nothing is waiting: every test of 0.1.8's changes has passed (2027-01-01).
+- [H8.1 Netrunner bench spike](#h81-netrunner-bench-spike) (Current Tests EH16): written 2027-01-02, in the game; it needs its zip installed through EDGEdeck first (the owner's word).
+
+## H8.1 Netrunner bench spike
+
+In the game, no EDGEhack needed. The app **EDGEhack bench spike** 0.1.0 (`E:\Modding\Cyberpunk 2077\Projects\EDGEhack_H8_spike`, zip `EDGEhack_H8_spike-0.1.0.zip`: the app under `red4ext\plugins\REDnode\apps\edgehack-bench-spike`, and EDGEhack's shared `r6\scripts\EDGEhack\NewQuickhacks.reds`) answers what decides whether the bench can work ([design, "H8 The Netrunner bench: plan"](design.html#h8-the-netrunner-bench-plan)), on the game's Overheat (Rare). Each crafted copy is a record of its own, cloned live from `Items.OverheatLvl2Program` with an action of its own (`Items.EHBenchSpikeCopy<n>`, `QuickHack.EHBenchSpikeCopy<n>Hack`), made again at every start of the app from `copies.json` in its data folder, before a save loads. It changes V's inventory and the fact `edgehack_bench_spike_copies` only when its buttons say so.
+
+**Checked outside the game (2027-01-02):** against a stand-in REDnode (scratchpad `h8/run.mjs`): the app loads, makes and keeps a copy, clones and sets its records, defines its landing, and every button runs, the immersive bench crafting one; 14 checks pass. What the game does with each is what the steps find.
+
+**Before:** REDnode 0.107.4 or later in the game (immersive mode), with Codeware. EDGEdeck installs the zip (a write into the game folder: the owner's word). A save with V able to use quickhacks, a cyberdeck with a free slot, a crafting bench nearby, and enemies to scan. F10, switch on **EDGEhack bench spike**.
+
+| # | Do | Should see |
+|---|---|---|
+| 1 | Press **Netrunner level** | The log gives a level. **Look:** does it match the Netrunner skill on V's Character screen? |
+| 2 | **Give 60 components**, then **Take 30 components** | V has 60 more Rare quickhack components, then 30 fewer, said in the log |
+| 3 | Name **Blue Spark**, kind **Own action name**, no effect; **Make and give** | Every step of the copy says ok. **Look:** in the inventory's quickhacks, is there a copy named **Blue Spark**, or does it say Overheat? |
+| 4 | Put Blue Spark in the cyberdeck; scan an enemy and upload it | It is in the quickhack wheel, and the log says `LANDED copy #1 "Blue Spark"` with its own item and action. **Look:** what name does the wheel show? |
+| 5 | Name **Poison Spark**, kind **Overheat's action name**, effect `BaseStatusEffect.ContagionPoisonLvl2`; **Make and give**; slot it and upload it | Whether it shows in the wheel at all, and whether the log says copy #2 landed and the poison was added (it keeps Overheat's action name, so the game may treat it as Overheat) |
+| 6 | **Teach its schematic** (for the last copy); open a crafting bench's quickhack tab | **Look:** is the copy listed, and can it be crafted? |
+| 7 | With the crafting bench's quickhack tab open, press **Read the crafting menu** (F10 over the menu) | The log lists widget paths that look like the middle panel, for a later native panel |
+| 8 | Close the crafting menu. **Open the bench (immersive)**; name it, pick an effect, **Craft here** | Only the bench window shows, REDnode's launcher hidden. It takes the extra components and gives V the copy |
+| 9 | Open the crafting bench's menu, then **Open the bench (immersive)** again | Whether the bench shows over the crafting menu. REDnode's docs say a game menu ends immersive mode |
+| 10 | **Write the fact**; save; quit to the main menu; load that save | The log says `LOADED`, the fact matches the copies, and V still has each copy. **Look:** do the copies keep their names in the inventory? |
+| 11 | Quit the game, start it again, load the save | The same as step 10: the app made the copies' records again before the load |
+| 12 | **Forget all copies**; quit, start again and load | The case of the bench removed: what becomes of the copies in V's inventory (gone, the game's plain Overheat, or something broken). Say what you see |
+
+After: REDcode's or EDGEdeck's uninstall of the spike's mod takes the app and the script out; step 12 leaves no copies kept.
+
+### Results
+
+| Run | Result |
+|---|---|
+| 2027-01-02, by Claude: written | The stand-in check passes (14). Not run in the game |
 
 ## #7 and #8: REDbridge freed, and the records EDGEhack opens
 
