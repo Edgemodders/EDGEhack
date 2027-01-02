@@ -254,6 +254,7 @@ Each phase ends with a hand test by the owner (and an in-game test where marked)
 | **H5 Library** | Add to Library and the Library view (after EDGEbuilder agrees the `quickhack` kind) | Hand test |
 | **H6 First release** | 0.1.0 on the Marketplace, Open VSX, GitHub and Nexus Mods; the player guide; the README rule; the Nexus page. The owner chose on 2026-11-08 to release only after every phase above, as planned | The release gate: every hand test passed |
 | **H7 Visuals from EDGEfx** | Proposed on 2026-12-20, agreed by the owner on 2026-12-21: an effect made in EDGEfx plays when the quickhack lands, through H3c's On land (see [H7 Visuals from EDGEfx: agreed](#h7-visuals-from-edgefx-agreed)). The spike first, once the game folder is restored | Spike in the game, then a hand test and in the game |
+| **H8 The Netrunner bench** | Scheduled by the owner on 2027-01-02: quickhack crafting in the game, a name and added effects per crafted copy, costed against V's Netrunner level; a REDnode app released on its own, in native ink if it can be, else an immersive REDnode app (see [H8 The Netrunner bench: plan](#h8-the-netrunner-bench-plan)). The plan is for the owner to agree; the spike first | Spike in the game, then in the game |
 
 Device and vehicle quickhacks are read in H1 and edited after H3, once the people's ones work.
 
@@ -996,9 +997,76 @@ Decided by the owner on 2026-12-21: the recommendation in every row.
 | When it plays | On land only, at first |
 | When its target dies (decided 2026-12-23, after the spike's step 8 showed an effect playing on, on the body) | A choice per visual, **At death** (the owner: "it COULD end when they die or not. It's a configuration thing"): **Ends after** a number of seconds, 1 s by default and at least 1 ("it makes a little sense it would keep burning briefly"), or **Plays on** to its own end |
 
-## In-game add-on: the Netrunner bench (proposed)
+## H8 The Netrunner bench: plan
 
-The owner's idea of 2026-11-10: quickhack crafting in the game, on the crafting screen's quickhack tab, whose middle panel is empty but for a placeholder picture. A REDnode app, released on its own, that reuses EDGEhack's parts. Not scheduled; its place in the order is to be agreed.
+The owner's idea of 2026-11-10, **scheduled as EDGEhack's next work on 2027-01-02** ("Yes, netrunner bench"). This section is the plan, for the owner to agree; nothing here is built. The owner's first answers stay below it as they were given.
+
+The owner added on 2027-01-02: **if it can't be done with native UI (or REDnode's native UI kit), it can be an immersive REDnode app.**
+
+### What the player does
+
+At a crafting bench, on the quickhack tab, the player picks one of the game's quickhacks to craft, as today. The bench adds, in the tab's empty middle panel:
+
+1. **A name** for this crafted copy.
+2. **Effects** to add to it: other quickhacks' effects and status effects, from a list.
+3. **The cost**: the components and the skill points the additions take, against V's Netrunner level as the budget. Over budget, Craft is refused until effects come off.
+4. **Craft** makes the copy. Its name shows where the game shows a quickhack's name, and its effects land with it, on that copy only.
+
+### Three ways to draw it, in order
+
+| Way | What it is, in REDnode today (read on 2027-01-02, REDnode main d3094b0) | Verdict |
+|---|---|---|
+| **1. Native ink** | REDnode's `ink` API builds into the game's own UI, drawn by the engine: I1 and I2 passed in the game (the driver, layout, the game look, bound values, the language; `docs/ink.md`). **Clicks, lists and text input in menus are its phase I3, not built**; today a click reaches Node only through a listener class, and fires 12 to 14 times | The owner's first choice. Possible once REDnode's I3 is built, or if the spike shows the listener and the game's own text input are enough for one panel |
+| **2. Semi-native app** | A REDnode page that looks like the game's UI and shows on a game event, with the game's cursor carried across, no F10 (`docs/semi-native.md`, designed with this bench in mind). Spike S1 passed in the game on 2026-12-27: the copy sits on the game's cursor and keeps up, but drifts near the corners, where the game bends its menus. The cursor crossing over the crafting menu (SN3) and showing on a game button (S4) are not built | Close to native, if REDnode's SN3 and S4 come |
+| **3. Immersive REDnode app** | A REDnode app with the `immersive` permission shows only its own windows, REDnode's launcher and tools hidden (`ui.immersive(true)`, on REDnode's main, not released yet). Opened from the crafting bench (a key while it is open) or the app's own key | The owner's fallback (2027-01-02). Works with what REDnode has now, or nearly |
+
+The spike tries the first and falls back in that order. Whichever draws it, the rest of the bench (the rule, the effects, the copies) is the same code.
+
+### What is hard, whichever way draws it
+
+These decide whether the bench can work at all, so the spike answers them first. All unverified.
+
+| Question | Why it is hard | What the spike tries |
+|---|---|---|
+| **Which copy landed** | REDnode's On land gives the quickhack's item record and tier (`hack.item`, `hack.tier`), not which crafted copy V has in the cyberdeck. Two copies of Overheat with different effects look the same there | Read the cyberdeck's program slots (their item ids) when the hack lands, and map the hack to the copy in its slot |
+| **A copy's own record** | Another way: each crafted copy gets a record of its own (a clone of the game's item with its own added effects), written live through REDnode's TweakDB writes at each save load from the bench's saved data, as Try Live writes records today | Make one such record live, give it to V, upload it, and see its effects land |
+| **Its name** | The game reads its text tables at load, so a name written live does not show (EDGEhack's live names spike, 2026-11-11). A copy's name may need another way: a name the game keeps per item, a tooltip line, or the name shown only by the bench | Try each on one copy, and see where the name shows: the inventory, the cyberdeck screen, the wheel |
+| **Kept with the save** | A copy's name and effects must come back after a load, and go with a save to another PC. Where REDnode keeps a package's data per save is to be read | Save, load, and see the copy come back |
+| **Costs at craft time** | The extra components must be taken when the game crafts, and Craft refused over budget | Read the craft event, take components from V's inventory, and try refusing a craft |
+| **V's Netrunner level** | A stat read through REDnode | Read it, and see it change with a respec |
+
+### What it is made of
+
+| Part | Where |
+|---|---|
+| **The bench app** | A REDnode package released on its own (the owner: the bench must not need EDGEhack; EDGEhack is for modders, the bench for players), with its own Nexus page. Players need REDnode, not EDGEhack |
+| **The effect list and the cost rule** | Taken from EDGEhack's core, which runs without VS Code already (H4.4): the effect pool (`src/effects.ts`) and a new rule, reading TweakDB live in the game instead of through REDbridge |
+| **Overrides for modders** | The owner: modders can override the rule in EDGEhack. How the bench reads an override without EDGEhack is to be settled: most likely a flat EDGEhack writes on the effect's record, which the bench reads from TweakDB |
+
+### Steps
+
+| Step | What | Test |
+|---|---|---|
+| **H8.1 Spike** | A REDnode app (outside this repo's extension, as H7.1's was) that answers the table above on one quickhack: draw in the crafting screen's middle panel each way it can (native ink first), read the Netrunner level, tell which crafted copy landed or make a copy's own record, give one copy a name and see where it shows, take extra components at craft, and keep all of it across a save load | In the game, by the owner or EDGEweb with the owner's word |
+| **H8.2 The way chosen** | From the spike and what REDnode has by then: native ink, semi-native or immersive. Any REDnode change it needs (I3's text input, SN3, a per-save store) goes to REDnode as a `request` issue, after the owner agrees | The owner's choice |
+| **H8.3 The rule** | The cost rule and the effect list in EDGEhack's core, with unit tests, and the override EDGEhack writes | Unit tests, and a hand test of the override in EDGEhack |
+| **H8.4 The bench** | The app: the panel, the copies, the costs, the names | In the game |
+| **H8.5 Release** | Its own Nexus page and EDGEweb's wiki pages; EDGEhack's release for the override | The release gate, as for EDGEhack |
+
+### For the owner to decide
+
+| Question | Recommended |
+|---|---|
+| Start with the spike (H8.1) before anything else is built | Yes: the hard questions above decide whether the bench can work, and which way draws it |
+| The effects it offers | Other quickhacks' effects and a short list of status effects that suit quickhacks (burn, poison, bleed, blind, slow, short circuit and the like), not all of the game's status effects, so the list stays short for players |
+| The cost rule's first values | Written with the spike's numbers, for the owner to agree: each effect costs components in proportion to its strength and tier, and skill points that add up against the Netrunner level |
+| Where the name shows | Wherever the spike finds it can, at least on the item's card in the inventory; decided after the spike |
+| If the bench is removed | A crafted copy stays in the save as the game's plain quickhack, without its name and effects. Nothing breaks |
+| What it is called | **Netrunner bench** for now, the owner's working name |
+
+### The owner's first answers (2026-11-10)
+
+The owner's idea of 2026-11-10: quickhack crafting in the game, on the crafting screen's quickhack tab, whose middle panel is empty but for a placeholder picture. A REDnode app, released on its own, that reuses EDGEhack's parts.
 
 What the player does: names the quickhack they craft, and adds effects to it, other quickhacks' effects and added ones. Each effect has a component cost and a skill cost. V's Netrunner skill level is the budget: a recipe scoring 54 cannot be crafted while Netrunner is 50, until effects come off.
 
@@ -1010,7 +1078,7 @@ What the player does: names the quickhack they craft, and adds effects to it, ot
 | Which quickhacks? | The game's own only, not ones made with EDGEhack |
 | How are effect costs set? | By a rule, which modders can override in EDGEhack. The bench must not need EDGEhack: EDGEhack is for modders, the bench is for players |
 | Is the name per crafted item, or the recipe's? | Per crafted item |
-| Native ink or an overlay panel? | Native ink only. Overlay apps that act like part of the game's UI (shown on a game event or a click on a game button, with the game's cursor carried across, no F10) come as a REDnode ticket of the owner's |
+| Native ink or an overlay panel? | Native ink only. Overlay apps that act like part of the game's UI (shown on a game event or a click on a game button, with the game's cursor carried across, no F10) come as a REDnode ticket of the owner's. **On 2027-01-02:** if native UI or REDnode's native UI kit can't do it, an immersive REDnode app |
 
 **What it needs (unverified, from what is known today):** clicks and text input in the game's own UI, REDnode's I3 Input, which is not built; per-item effects applied when the hack lands (REDnode #42's `onLand`), keyed by the crafted item and kept with the save; reading V's Netrunner skill; taking the extra components at craft time; and the parts of EDGEhack it reuses (the effect pool, the cost rule) in a core that runs without VS Code, reading TweakDB live in the game instead of through REDbridge. A spike first: draw in the crafting screen's middle panel, read the Netrunner level, find an id for each crafted item, and give one item its own name.
 
