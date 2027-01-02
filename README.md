@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://edgemodders.github.io/EDGEhack/"><img src="docs/assets/brand/badges/docs.svg" alt="docs: read the docs"></a>
-  <img src="docs/assets/brand/badges/status.svg" alt="status: 0.1.7 released">
+  <img src="docs/assets/brand/badges/status.svg" alt="status: 0.1.8 released">
   <img src="docs/assets/brand/badges/game.svg" alt="game: Cyberpunk 2077">
   <img src="docs/assets/brand/badges/vscode.svg" alt="runs in: VS Code">
   <a href="LICENSE"><img src="docs/assets/brand/badges/license.svg" alt="license: MIT"></a>
@@ -24,7 +24,7 @@ A quickhack editor for Cyberpunk 2077, as a VS Code extension in the EDGE family
 **[Guide](https://edgemodders.ai/wiki/edgehack/)** &middot; [Docs](https://edgemodders.github.io/EDGEhack/) &middot; [Design](docs/design.md) &middot; [Changelog](CHANGELOG.md) &middot; [Tests](docs/testing.md)
 
 > [!NOTE]
-> **Status: 0.1.7 released on 2026-12-31, for game 2.5 and 2.51**, a preview: on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=edgemodders.edgehack), GitHub, Open VSX, Nexus Mods and npm. New: **Visuals**, an effect made in EDGEfx played on the enemy when your quickhack lands (a mod with one needs REDnode 0.105.1 or later in the player's game); Search and Filter in every view; Connect an Assistant for Claude Code, Codex, Claude Desktop, Gemini CLI, Cursor, Windsurf and OpenCode. Needs REDcode 0.10.16 and REDbridge 0.18.0 or later. Open any quickhack in plain words, change it, or Clone and Modify it into a new one with effects from any other, icons of your own (uploaded or drawn by OpenAI) and scripts run by REDnode; try it live in the running game; keep it in the EDGE Library; and let Claude Code or REDagent make quickhacks with you. On the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=edgemodders.edgehack), [Open VSX](https://open-vsx.org/extension/edgemodders/edgehack), [GitHub releases](https://github.com/Edgemodders/EDGEhack/releases) and npm (`@edgemodders/edgehack-mcp`). [Guide](https://edgemodders.ai/wiki/edgehack/)
+> **Status: 0.1.8 released on 2027-01-01, for game 2.5 and 2.51**, a preview: on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=edgemodders.edgehack), GitHub, Nexus Mods and npm (Open VSX waits on its maintenance). New in 0.1.8: the assistant server frees its REDbridge when idle, and REDcode's TweakDB view offers EDGEhack for a quickhack's records. New in 0.1.7: **Visuals**, an effect made in EDGEfx played on the enemy when your quickhack lands (a mod with one needs REDnode 0.105.1 or later in the player's game); Search and Filter in every view; Connect an Assistant for Claude Code, Codex, Claude Desktop, Gemini CLI, Cursor, Windsurf and OpenCode. Needs REDcode 0.10.16 and REDbridge 0.18.0 or later. Open any quickhack in plain words, change it, or Clone and Modify it into a new one with effects from any other, icons of your own (uploaded or drawn by OpenAI) and scripts run by REDnode; try it live in the running game; keep it in the EDGE Library; and let Claude Code or REDagent make quickhacks with you. On the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=edgemodders.edgehack), [Open VSX](https://open-vsx.org/extension/edgemodders/edgehack), [GitHub releases](https://github.com/Edgemodders/EDGEhack/releases) and npm (`@edgemodders/edgehack-mcp`). [Guide](https://edgemodders.ai/wiki/edgehack/)
 
 ## Repo layout
 

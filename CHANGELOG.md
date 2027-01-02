@@ -11,6 +11,13 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+## 0.1.8 (2027-01-01)
+
+<!-- nexus
+Changed: The assistant server stops its REDbridge after 15 idle minutes, and when REDcode asks, to free memory
+Other: REDcode's TweakDB view and other EDGE tools now offer EDGEhack for a quickhack's records
+-->
+
 **Changed**
 
 - The assistant server (`@edgemodders/edgehack-mcp`), run outside VS Code, ends its REDbridge after 15 minutes without a call, and when REDcode's **Stop REDbridge** asks, and starts it again at the next call. Each REDbridge holds about 1 GB. Inside VS Code, EDGEhack uses REDcode's REDbridge, as before (EDGEhack #7).
